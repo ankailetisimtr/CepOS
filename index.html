@@ -275,7 +275,7 @@ textarea.in{min-height:64px;resize:vertical}
 .ins-acc{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.ins-lock{border-color:var(--bad);margin-top:8px}.ins-lock b{color:var(--bad)}
 .ins-2k{border-color:var(--accent);margin:-2px 0 10px}.ins-2k b{color:var(--accent)}.ins-cmp{margin-top:10px}.ins-cmp-t{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}.ins-cmp-t b{font-size:18px}
 .ins-cmp tr.ins-cmp-kotu td,.ins-cmp tr.ins-cmp-imei td{background:color-mix(in srgb,var(--bad) 8%,transparent)}.ins-cmp tr.ins-cmp-iyi td{background:color-mix(in srgb,var(--good) 8%,transparent)}
-.qrc-pr{margin-top:10px}.ch-l{border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:720px}.ch-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}.ch-r:first-child{border-top:0}.ch-m{flex:1;min-width:0}.ch-m .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-t{white-space:nowrap}.ch-x .ch-t{text-decoration:line-through;color:var(--muted)}.pm-l{max-height:62vh;overflow:auto;margin:6px 0}.pm-e{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.pm-e:first-child{border-top:0}.pm-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,var(--bg));color:var(--muted)}.pm-e.good .pm-i{color:var(--good)}.pm-e.bad .pm-i{color:var(--bad)}.pm-e.warn .pm-i{color:var(--warn)}.pm-b{flex:1;min-width:0}.qrc-t th,.qrc-t td{border-bottom:1px solid #ddd;padding:4px 6px}
+.qrc-pr{margin-top:10px}.qr-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}.qr-bar span,.qr-dot{background:var(--muted)}.qr-don{background:var(--good)!important}.qr-red{background:var(--bad)!important}.qr-sure{background:var(--muted)!important}.qr-acik{background:var(--warn)!important}.qr-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.qr-t td,.qr-t th{white-space:nowrap}.ch-l{border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:720px}.ch-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}.ch-r:first-child{border-top:0}.ch-m{flex:1;min-width:0}.ch-m .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-t{white-space:nowrap}.ch-x .ch-t{text-decoration:line-through;color:var(--muted)}.pm-l{max-height:62vh;overflow:auto;margin:6px 0}.pm-e{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.pm-e:first-child{border-top:0}.pm-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,var(--bg));color:var(--muted)}.pm-e.good .pm-i{color:var(--good)}.pm-e.bad .pm-i{color:var(--bad)}.pm-e.warn .pm-i{color:var(--warn)}.pm-b{flex:1;min-width:0}.qrc-t th,.qrc-t td{border-bottom:1px solid #ddd;padding:4px 6px}
 .kr-doc{padding:24px 26px}.kr-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #0A70B8;padding-bottom:10px;margin-bottom:14px}.kr-h h2{margin:2px 0;font-size:24px}.kr-h img{height:34px;width:auto}
 .kr-k{font-size:12px;letter-spacing:.08em;color:#0A70B8;font-weight:700}.kr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.kr-doc .tile{border:1px solid #e3e8ee;background:#fafcfe}
 .kr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kr-g section{border:1px solid #e3e8ee;border-radius:10px;padding:12px 14px}.kr-g h3{margin:0 0 8px;font-size:14px;display:flex;gap:6px;align-items:center;color:#0A70B8}
@@ -1576,7 +1576,7 @@ const fmtSeen=t=>{if(!t)return 'hiç giriş yapmadı';const d=new Date(t);return
 
 /* ================= YÖNLENDİRME / ÇERÇEVE ================= */
 /* menüden bir sekmeye tıklanınca rapor ekranları kapanır, sekmenin ana sayfası açılır; menü kapanır */
-function resetReps(){S.ui.pk=null;S.ui.dwv=false;S.ui.ti_dev=false;S.ui.mrep=false;S.ui.pl_dev=false;S.ui.kz_dev=false;S.ui.kz_acc=false;S.ui.pur_rep=false;S.ui.pur_bg=false;S.ui.sh_dev=false;S.ui.sh_acc=false;S.ui.ag_dev=false;S.ui.ro_acc=false}
+function resetReps(){S.ui.pk=null;S.ui.dwv=false;S.ui.ti_dev=false;S.ui.mrep=false;S.ui.pl_dev=false;S.ui.kz_dev=false;S.ui.kz_acc=false;S.ui.pur_rep=false;S.ui.pur_bg=false;S.ui.sh_dev=false;S.ui.sh_acc=false;S.ui.ag_dev=false;S.ui.ro_acc=false;S.ui.qrep=false}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.dnav a[href^="#"]');if(!a)return;
   const same=a.getAttribute('href')==='#'+location.hash.slice(1)||(a.getAttribute('href')==='#panel'&&!location.hash.slice(1));drawer(false);
   if(same&&S.d&&(S.ui.ti_dev||S.ui.mrep||S.ui.pl_dev||S.ui.kz_dev||S.ui.kz_acc||S.ui.pur_rep||S.ui.pur_bg||S.ui.sh_dev||S.ui.sh_acc)){resetReps();render()}});
@@ -3477,7 +3477,7 @@ const CR_PER=[['ay','Bu ay'],['gecen','Geçen ay'],['30','Son 30 gün'],['90','S
 function crObj(g){S.ly=S.ly||{};return g==='lys'?(S.ly.sr=S.ly.sr||{}):g==='lyl'?(S.ly.lr=S.ly.lr||{}):(S[g]=S[g]||{})}
 function crInit(G){const to=today();if(!G.from||!G.to){G.per='ay';G.from=to.slice(0,8)+'01';G.to=to}return G}
 function crPreset(k){const to=today(),m=to.slice(0,8)+'01';return {ay:[m,to],gecen:[addMonths(m,-1),addDays(m,-1)],'30':[addDays(to,-29),to],'90':[addDays(to,-89),to],yil:[to.slice(0,5)+'01-01',to],hep:['2020-01-01',to]}[k]}
-function crReload(g){const G=crObj(g);if(g==='lys'){S.ly.sum=undefined;lyLoad('sum')}else if(g==='lyl'){S.ly.ledger=undefined;lyLoad('ledger')}else{G.sum=undefined;({kl:klLoad,bp:bpLoad,gw:wLoadSum,kg:kLoadSum,m3:mLoadSum,hc:hcLoadSum,om:omLoadSum,oi:()=>{},qfr:qfRepLoad,au:()=>auLoad()})[g]()}render()}
+function crReload(g){const G=crObj(g);if(g==='lys'){S.ly.sum=undefined;lyLoad('sum')}else if(g==='lyl'){S.ly.ledger=undefined;lyLoad('ledger')}else{G.sum=undefined;({kl:klLoad,bp:bpLoad,gw:wLoadSum,kg:kLoadSum,m3:mLoadSum,hc:hcLoadSum,om:omLoadSum,oi:()=>{},qfr:qfRepLoad,au:()=>auLoad(),qrr:()=>{}})[g]()}render()}
 function crRange(g){const G=crInit(crObj(g));archNeed(G.from);const n=Math.round((parse(G.to)-parse(G.from))/864e5)+1,lbl=G.per&&G.per!=='ozel'?(CR_PER.find(x=>x[0]===G.per)||[])[1]:'Özel aralık';
   return `<div class="cr-bar"><div class="seg">${CR_PER.map(([k,l])=>`<button data-a="cr-per" data-g="${g}" data-k="${k}" aria-pressed="${G.per===k}">${l}</button>`).join('')}</div>
    <label class="cr-d">Başlangıç<input class="in" type="date" data-c="cr-d" data-g="${g}" data-f="from" value="${G.from}" max="${G.to}"></label><label class="cr-d">Bitiş<input class="in" type="date" data-c="cr-d" data-g="${g}" data-f="to" value="${G.to}" min="${G.from}" max="${today()}"></label></div>
@@ -7078,7 +7078,55 @@ function quoteText(q){
   const tail=`${q.valid_until?'\nGeçerlilik: '+fmtDate(q.valid_until):''}${q.note?'\n'+q.note:''}`;
   if(k==='satis')return head+sell.map(L).join('\n')+`\n\nToplam: ${money(q.total)}`+tail;
   return head+(sell.length?'Satılacak:\n'+sell.map(L).join('\n')+'\n\n':'')+(k==='takas'?'Takasa verilen:\n':'Alınacak:\n')+buy.map(i=>`${i.description} — ${money(lineTotal(i))}`).join('\n')+(k==='takas'?`\n\n${Number(q.total)>=0?'Ödeyeceğiniz fark':'Size ödenecek fark'}: ${money(Math.abs(q.total))}`:`\n\nToplam alış bedeli: ${money(q.total)}`)+tail}
+/* Teklif dönüşüm raporu: teklifler ne kadar satışa / alışa döndü, ne kadar sürede, 2. kontrolde ne kadar düşüldü */
+const QR_OUT={don:['Dönüştü','good'],red:['Reddedildi','bad'],sure:['Süresi doldu','gray'],acik:['Açık','warn']};
+function qrFate(q,sold){const its=qItems(q.id),k=qKind(q),A=its.filter(i=>i.side==='alis'),St=its.filter(i=>i.side!=='alis'),t0=String(q.created_at),d=S.d;
+  const conv=[],at=[];
+  for(const i of A)if(i.converted_product_id){const p=d.productMap.get(i.converted_product_id);conv.push(i);if(p)at.push(String(p.created_at))}
+  for(const i of St)if(i.product_id){const s=sold.get(i.product_id);if(s&&String(s.sold_at)>=t0){conv.push(i);at.push(String(s.sold_at))}}
+  const done=conv.length>0||q.status==='kabul',days=at.length?Math.max(0,Math.round((new Date(at.sort()[0])-new Date(t0))/864e5)):null;
+  const out=done?'don':q.status==='red'?'red':(q.valid_until&&q.valid_until<today())?'sure':'acik';
+  // 2. kontrol ve bedel farkı (alış kalemleri)
+  let n2=0,worse=0,qv=0,paid=0,np=0;
+  for(const i of A){const f=typeof qrcFirst==='function'?qrcFirst(i):null,s2=f&&typeof qrcSecond==='function'?qrcSecond(i,f):(d.device_inspections||[]).find(x=>x.quote_item_id===i.id);
+    if(s2){n2++;const c=typeof qrcCmp==='function'?qrcCmp(s2):s2.cmp;if(c&&Number(c.worse)>0)worse++}
+    if(i.converted_product_id){const c=(d.product_costs||[]).find(x=>x.product_id===i.converted_product_id);if(c){np++;qv+=Number(i.unit_price)*Number(i.qty||1);paid+=Number(c.cost)}}}
+  return {q,k,out,days,n2,worse,qv,paid,np,amt:Math.abs(Number(q.total)||0),rem:!!q.reminded_at}}
+function qrRows(){const G=crInit(crObj('qrr')),u=S.ui,d=S.d,sold=new Map();
+  for(const it of d.sale_items||[]){const s=d.saleMap.get(it.sale_id);if(s&&s.status!=='iptal'&&!it.returned){const o=sold.get(it.product_id);if(!o||String(s.sold_at)<String(o.sold_at))sold.set(it.product_id,s)}}
+  return d.quotes.filter(q=>{const x=dayOf(q.created_at);return x>=G.from&&x<=G.to&&(!u.qrk||qKind(q)===u.qrk)&&(!u.qrs||q.staff_id===u.qrs)}).map(q=>qrFate(q,sold))}
+function qrAgg(L){const n=L.length,c=L.filter(x=>x.out==='don'),dd=c.filter(x=>x.days!=null);
+  return {n,don:c.length,red:L.filter(x=>x.out==='red').length,sure:L.filter(x=>x.out==='sure').length,acik:L.filter(x=>x.out==='acik').length,
+    rate:n?c.length/(n-L.filter(x=>x.out==='acik').length||1):0,rateAll:n?c.length/n:0,days:dd.length?sum(dd,x=>x.days)/dd.length:null,amt:sum(L,x=>x.amt),amtDon:sum(c,x=>x.amt),
+    n2:sum(L,x=>x.n2),worse:sum(L,x=>x.worse),qv:sum(L,x=>x.qv),paid:sum(L,x=>x.paid),np:sum(L,x=>x.np)}}
+const qrPct=v=>'%'+String(Math.round(v*1000)/10).replace('.',',');
+function vQRapor(){const u=S.ui,L=qrRows(),A=qrAgg(L),vc=can('view_cost');
+  const tile=(l,v,s,c)=>`<div class="tile"><div class="l">${l}</div><div class="v${c?' '+c:''}">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
+  const byK=Object.keys(QK).map(k=>[k,qrAgg(L.filter(x=>x.k===k))]).filter(([,a])=>a.n);
+  const staff=[...new Set(L.map(x=>x.q.staff_id))].map(id=>[id,qrAgg(L.filter(x=>x.q.staff_id===id))]).sort((a,b)=>b[1].n-a[1].n);
+  const R=L.filter(x=>x.rem),N=L.filter(x=>!x.rem&&['don','red','sure'].includes(x.out)&&x.q.status!=='taslak'),aR=qrAgg(R),aN=qrAgg(N);
+  const sts=[...new Set(S.d.quotes.map(q=>q.staff_id).filter(Boolean))];
+  const tr=(lbl,a)=>`<tr><td style="text-align:left">${lbl}</td><td>${a.n}</td><td>${a.don}</td><td>${a.red}</td><td>${a.sure}</td><td>${a.acik}</td><td><b>${qrPct(a.rate)}</b></td><td>${a.days!=null?num(Math.round(a.days*10)/10)+' gün':'—'}</td><td>${money(a.amtDon)}</td></tr>`;
+  const hd='<tr><th style="text-align:left"></th><th>Teklif</th><th>Dönüştü</th><th>Red</th><th>Süresi doldu</th><th>Açık</th><th>Dönüşüm</th><th>Ort. süre</th><th>Dönüşen tutar</th></tr>';
+  return `<div class="row"><button class="btn sm" data-a="qr-close">← Teklifler</button><h1 style="flex:1;margin:0 0 0 8px">Teklif dönüşüm raporu</h1><button class="btn sm" data-a="qr-csv">CSV indir</button></div>
+  <div class="card">${crRange('qrr')}<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><div class="seg">${[['','Tüm türler'],['satis','Satış'],['alis','Alış'],['takas','Takas']].map(([v,t])=>`<button data-a="qr-k" data-v="${v}" aria-pressed="${(u.qrk||'')===v}">${t}</button>`).join('')}</div>
+   <label class="f" style="margin:0">Personel <select class="in" data-c="qr-s" style="width:auto">${opts([['','Herkes'],...sts.map(id=>[id,pname(id)||'—'])],u.qrs||'')}</select></label></div></div>
+  <div class="grid g4">${tile('Teklif',num(A.n),money(A.amt))}${tile('Dönüşen',num(A.don),money(A.amtDon),'pos')}${tile('Dönüşüm oranı',qrPct(A.rate),'açık teklifler hariç · tümüne göre '+qrPct(A.rateAll))}${tile('Ortalama dönüşüm süresi',A.days!=null?num(Math.round(A.days*10)/10)+' gün':'—','teklif tarihinden alış / satışa')}</div><div style="height:12px"></div>
+  <div class="card"><h2>Sonuçlar</h2><div class="qr-bar">${['don','red','sure','acik'].map(k=>A.n&&A[k]?`<span class="qr-${k}" style="flex:${A[k]}" title="${QR_OUT[k][0]}: ${A[k]}"></span>`:'').join('')}</div>
+   <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${['don','red','sure','acik'].map(k=>`<span class="sub"><i class="qr-dot qr-${k}"></i>${QR_OUT[k][0]} <b>${A[k]}</b>${A.n?' ('+qrPct(A[k]/A.n)+')':''}</span>`).join('')}</div></div>
+  ${byK.length>1?`<div class="card"><h2>Türe göre</h2><div class="tw"><table class="qr-t">${hd}${byK.map(([k,a])=>tr(QK[k],a)).join('')}</table></div></div>`:''}
+  <div class="card"><h2>Personele göre</h2><div class="tw"><table class="qr-t">${hd}${staff.map(([id,a])=>tr(esc(pname(id)||'—'),a)).join('')||'<tr><td colspan="9" class="sub">Bu aralıkta teklif yok.</td></tr>'}</table></div></div>
+  ${A.n2||A.np?`<div class="card"><h2>Alış tekliflerinde teslim</h2><div class="grid g4">${tile('2. kontrol yapılan',num(A.n2))}${tile('Kötüleşme bulunan',num(A.worse),A.n2?qrPct(A.worse/A.n2)+' oranında':'',A.worse?'neg':'')}
+    ${vc&&A.np?tile('Teklif bedeli → ödenen',money(A.qv)+' → '+money(A.paid),A.np+' cihaz'):''}${vc&&A.np?tile('Düşülen',money(A.qv-A.paid),A.qv?qrPct((A.qv-A.paid)/A.qv)+' daha az ödendi':'',A.qv-A.paid>0?'pos':''):''}</div></div>`:''}
+  ${R.length||N.length?`<div class="card"><h2>Hatırlatmanın etkisi</h2><p class="sub" style="margin-top:0">Sonuçlanmış gönderilmiş teklifler.</p><div class="tw"><table class="qr-t">${hd}${tr('Hatırlatılan',aR)}${tr('Hatırlatılmayan',aN)}</table></div></div>`:''}
+  <div class="card"><h2>Teklifler</h2><div class="tw"><table class="qr-t"><tr><th style="text-align:left">Teklif</th><th style="text-align:left">Müşteri</th><th>Tür</th><th>Tarih</th><th>Tutar</th><th>Sonuç</th><th>Süre</th></tr>
+   ${L.sort((a,b)=>String(b.q.created_at).localeCompare(String(a.q.created_at))).slice(0,300).map(x=>`<tr><td style="text-align:left" class="mono">${esc(x.q.quote_no)}</td><td style="text-align:left">${esc(x.q.customer_name||'—')}</td><td>${QK[x.k]}</td><td>${fmtDate(dayOf(x.q.created_at))}</td><td>${money(x.amt)}</td><td><span class="pill ${QR_OUT[x.out][1]}">${QR_OUT[x.out][0]}</span>${x.worse?' <span class="pill bad">2. kontrolde kötüleşme</span>':''}</td><td>${x.days!=null?x.days+' gün':'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="sub">Bu aralıkta teklif yok.</td></tr>'}</table></div>
+   <p class="sub">Dönüştü: alış kalemi stoğa alındı, teklifteki cihaz teklif tarihinden sonra satıldı ya da teklif "Kabul" yapıldı. Aksesuar satış tekliflerinde satışla bağ kurulamadığı için durumu "Kabul" yapmayı unutmayın.</p></div>`}
+function qrCsv(){const L=qrRows(),c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Teklif','Tarih','Müşteri','Tür','Personel','Tutar','Durum','Sonuç','Dönüşüm (gün)','2. kontrol','Kötüleşme']];
+  for(const x of L)rows.push([x.q.quote_no,dayOf(x.q.created_at),x.q.customer_name||'',QK[x.k],pname(x.q.staff_id),String(x.amt).replace('.',','),QSL[x.q.status]||x.q.status,QR_OUT[x.out][0],x.days??'',x.n2,x.worse]);
+  const b=new Blob(['﻿'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='teklif-donusum-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function vTeklif(){
+  if(S.ui.qrep)return vQRapor();
   const u=S.ui,d=S.d,f=u.qf||'acik';
   const l=d.quotes.filter(x=>(f==='tum'||['taslak','gonderildi'].includes(x.status))&&(!u.qk||qKind(x)===u.qk)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   const row=q=>{const its=qItems(q.id),exp=['taslak','gonderildi'].includes(q.status)&&q.valid_until&&q.valid_until<today();
@@ -7090,7 +7138,7 @@ function vTeklif(){
     <div class="side"><b>${qKind(q)==="satis"?money(q.total):esc(qTotalLabel(q))+" "+money(Math.abs(q.total))}</b><select class="in" data-c="qstatus" data-id="${q.id}" style="width:auto" aria-label="Durum">${opts(QS,q.status)}</select>
     <div class="acts">${ntBtn('quotes',q.id)}${qrRemOn()&&q.status==='gonderildi'&&q.valid_until&&!exp&&q.customer_phone?`<button class="btn sm" data-a="q-remind" data-id="${q.id}" title="Teklifin son gününü WhatsApp ile hatırlat">${ic('clock','sm')}Hatırlat</button>`:''}<button class="btn sm" data-a="q-preview" data-id="${q.id}">Önizle / Yazdır</button>${q.customer_email&&['taslak','gonderildi'].includes(q.status)?`<button class="btn sm pri" data-a="q-email" data-id="${q.id}">E-posta gönder</button>`:''}${mail?`<a class="btn sm" data-a="q-share" data-id="${q.id}" data-via="e-posta (mail uygulaması)" href="${mail}" target="_blank" rel="noopener">Mail uygulaması</a>`:''}${wa?`<a class="btn sm" data-a="q-share" data-id="${q.id}" data-via="WhatsApp" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
     <div class="acts">${q.status==='taslak'&&!its.some(i=>i.converted_product_id)?`<button class="btn sm" data-a="q-edit" data-id="${q.id}">Düzenle</button>`:''}${can('make_sale')&&q.status!=='red'&&qKind(q)!=='alis'?`<button class="btn sm pri" data-a="q-tosale" data-id="${q.id}">Satışa çevir</button>`:''}${can('manage_products')&&q.status!=='red'&&its.some(i=>i.side==='alis'&&!i.converted_product_id)?`<button class="btn sm pri" data-a="q-toalis" data-id="${q.id}">Alışa çevir</button>`:''}<button class="btn sm" data-a="fu-new" data-contact="${q.contact_id||''}" data-rt="quotes" data-rid="${q.id}" data-note="${esc('Teklif '+q.quote_no)}">Takip</button>${q.status==='taslak'?`<button class="btn sm danger" data-a="q-del" data-id="${q.id}">Sil</button>`:''}</div></div></div>`};
-  return `<div class="row"><h1>Teklifler</h1><div class="sp"></div><button class="btn pri" data-a="q-new">+ Teklif hazırla</button></div>
+  return `<div class="row"><h1>Teklifler</h1><div class="sp"></div><button class="btn" data-a="qr-open">${ic('pie','sm')}Dönüşüm raporu</button><button class="btn pri" data-a="q-new">+ Teklif hazırla</button></div>
   <div class="row"><div class="seg">${[['acik','Açık'],['tum','Tümü']].map(([v,t])=>`<button data-a="qfilter" data-v="${v}" aria-pressed="${f===v}">${t}</button>`).join('')}</div><div class="seg">${[['','Tüm türler'],['satis','Satış'],['alis','Alış'],['takas','Takas']].map(([v,t])=>`<button data-a="qkfilter" data-v="${v}" aria-pressed="${(u.qk||'')===v}">${t}</button>`).join('')}</div></div>
   <div class="card">${l.map(row).join('')||'<div class="empty">Teklif yok.</div>'}</div>`}
 function qModal(q){
@@ -9494,6 +9542,7 @@ const A={
   'q-preview'(t){qPreview(t.dataset.id)},'q-print'(){docPrint('')},
   async 'q-share'(t){const q=S.d.quotes.find(x=>x.id===t.dataset.id);
     if(q&&q.status==='taslak'){const r=await sb.from('quotes').update({status:'gonderildi',sent_at:new Date().toISOString(),sent_via:t.dataset.via}).eq('id',q.id);if(!r.error)setTimeout(reload,600)}},
+  'qr-open'(){S.ui.qrep=true;render()},'qr-close'(){S.ui.qrep=false;render()},'qr-k'(t){S.ui.qrk=t.dataset.v;render()},'qr-csv'(){qrCsv()},
   'q-tosale'(t){const q=S.d.quotes.find(x=>x.id===t.dataset.id);let n=0,miss=0;
     qSide(q.id,'satis').forEach(i=>{const p=i.product_id&&S.d.productMap.get(i.product_id);
       if(p&&(p.status==='stokta'||(p.status==='rezerve'&&ctlHoldOf(p.id)&&ctlHoldOf(p.id).contact_id===q.contact_id))){if(!S.cart.items.some(c=>c.pid===p.id)){S.cart.items.push({pid:p.id,price:Number(i.unit_price),discount:Number(i.discount)||0});n++}}else miss++});
@@ -11729,6 +11778,7 @@ document.addEventListener('change',async e=>{
     case 'cdsum':cdSum();break;
     case 'ref':S.ui.ref=t.value||today();S.dash=null;render();break;
     case 'range':S.ui.from=g('p-from')||S.ui.from;S.ui.to=g('p-to')||S.ui.to;S.dash=null;render();break;
+    case 'qr-s':S.ui.qrs=t.value;render();break;
     case 'sl-d':if(t.value){S.ui[t.dataset.f==='from'?'slFrom':'slTo']=t.value;render()}break;
     case 'stokfilter':if(t.id!=='q'){S.ui.fs=g('fs');S.ui.fo=g('fo');S.ui.fc=g('fc');S.ui.fx=g('fx');stokList()}break;
     case 'kasadate':S.ui.kasaDate=t.value||today();render();break;
