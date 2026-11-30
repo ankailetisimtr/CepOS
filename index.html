@@ -4340,13 +4340,21 @@ function hcKurallar(){const H=S.hc,R=H.rd||(H.rd=JSON.parse(JSON.stringify(hcR()
 function csvDl(name,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ================= SATIŞLAR / İADE ================= */
+/* Satışlar: hazır aralıklar + tarih aralığı */
+const SL_PRE=[['ay','Bu ay'],['gecen','Geçen ay'],['yil','Bu yıl']];
+function slRange(){const u=S.ui,to=today();if(u.salesRange==='ozel'){if(!u.slFrom)u.slFrom=to.slice(0,8)+'01';if(!u.slTo||u.slTo>to)u.slTo=to;if(u.slFrom>u.slTo)u.slFrom=u.slTo;return [u.slFrom,u.slTo]}
+  if(u.salesRange==='all')return ['0000-00-00',to];const n=Math.max(1,Number(u.salesRange)||1);return [addDays(to,-(n-1)),to]}
 function vSatislar(){
   if(S.ui.dwv)return vDw();
-  const u=S.ui,d=S.d,lim=u.salesRange==='all'?'0000-00-00':addDays(today(),-Number(u.salesRange));
-  const l=d.sales.filter(s=>dayOf(s.sold_at)>=lim&&(u.salesRange!=='all'||!s._arch));
-  return `<div class="row"><h1>Satışlar</h1>${can('make_sale')?'<button class="btn pri" data-a="go-satis">+ Satış yap</button>':''}<div class="sp"></div>${dwInstalled()?`<button class="btn" data-a="dw-list">${ic('shield','sm')} Garanti belgeleri</button>`:''}<div class="seg">${[['1','Bugün'],['7','7 gün'],['30','30 gün'],['all','Tümü']].map(([k,t])=>`<button data-a="salesrange" data-v="${k}" aria-pressed="${u.salesRange===k}">${t}</button>`).join('')}</div></div>
-  <div class="card"><div class="sub" style="margin-bottom:6px"><b>${l.length}</b> satış · toplam <b>${money(sum(l.filter(s=>s.status!=='iptal'),s=>s.total))}</b></div>
-  ${l.slice(0,200).map(s=>saleRow(s)).join('')||'<div class="empty">Bu aralıkta satış yok.</div>'}${u.salesRange==='all'?archNote():''}</div>`}
+  const u=S.ui,d=S.d,[from,to]=slRange(),oz=u.salesRange==='ozel';if(oz)archNeed(from);
+  const l=d.sales.filter(s=>{const x=dayOf(s.sold_at);return x>=from&&x<=to&&(oz||u.salesRange!=='all'||!s._arch)}),ok=l.filter(s=>s.status!=='iptal');
+  return `<div class="row"><h1>Satışlar</h1>${can('make_sale')?'<button class="btn pri" data-a="go-satis">+ Satış yap</button>':''}<div class="sp"></div>${dwInstalled()?`<button class="btn" data-a="dw-list">${ic('shield','sm')} Garanti belgeleri</button>`:''}<div class="seg">${[['1','Bugün'],['7','7 gün'],['30','30 gün'],['all','Tümü'],['ozel','Tarih aralığı']].map(([k,t])=>`<button data-a="salesrange" data-v="${k}" aria-pressed="${u.salesRange===k}">${t}</button>`).join('')}</div></div>
+  ${oz?`<div class="card sl-rng"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="cr-d">Başlangıç<input class="in" type="date" id="sl-from" data-c="sl-d" data-f="from" value="${from}" max="${to}"></label>
+    <label class="cr-d">Bitiş<input class="in" type="date" id="sl-to" data-c="sl-d" data-f="to" value="${to}" min="${from}" max="${today()}"></label>
+    <div class="seg">${SL_PRE.map(([k,t])=>`<button data-a="sl-pre" data-k="${k}">${t}</button>`).join('')}</div></div>
+    <div class="cr-sel" style="margin-top:6px">${ic('cal','sm')}<span>Seçili aralık: <b>${fmtDate(from)} – ${fmtDate(to)}</b> · ${num(Math.round((parse(to)-parse(from))/864e5)+1)} gün</span></div></div>`:''}
+  <div class="card"><div class="sub" style="margin-bottom:6px"><b>${l.length}</b> satış${l.length-ok.length?` (${l.length-ok.length} iptal)`:''} · toplam <b>${money(sum(ok,s=>s.total))}</b>${ok.length?` · ortalama ${money(sum(ok,s=>s.total)/ok.length)}`:''}</div>
+  ${l.slice(0,200).map(s=>saleRow(s)).join('')||'<div class="empty">Bu aralıkta satış yok.</div>'}${l.length>200?`<div class="sub" style="margin-top:6px">İlk 200 satış listelendi; toplamlar aralıktaki ${l.length} satışın tamamına göredir. Daha kısa bir aralık seçin.</div>`:''}${u.salesRange==='all'?archNote():''}</div>`}
 function saleRow(s){
   const d=S.d,items=d.itemsBySale.get(s.id)||[],open=S.ui.openSale===s.id,cust=d.contactMap.get(s.customer_id),st=d.profileMap.get(s.staff_id);
   const accL=d.accBySale.get(s.id)||[];
@@ -8748,6 +8756,7 @@ const A={
   'snd-test-u'(){chimeUrgent(true)},
   period(t){S.ui.period=t.dataset.v;S.dash=null;render()},
   salesrange(t){S.ui.salesRange=t.dataset.v;render()},
+  'sl-pre'(t){const r=crPreset(t.dataset.k);S.ui.salesRange='ozel';S.ui.slFrom=r[0];S.ui.slTo=r[1];render()},
   kind(t){S.ui.kind=t.dataset.v;render()},
   opensale(t,e){if(e.target.closest('button'))return;S.ui.openSale=S.ui.openSale===t.dataset.id?'':t.dataset.id;render()},
   'new-product'(){productModal()},'edit-product'(t){productModal(S.d.productMap.get(t.dataset.id))},'save-product'(t){saveProduct(t.dataset.id)},
@@ -11720,6 +11729,7 @@ document.addEventListener('change',async e=>{
     case 'cdsum':cdSum();break;
     case 'ref':S.ui.ref=t.value||today();S.dash=null;render();break;
     case 'range':S.ui.from=g('p-from')||S.ui.from;S.ui.to=g('p-to')||S.ui.to;S.dash=null;render();break;
+    case 'sl-d':if(t.value){S.ui[t.dataset.f==='from'?'slFrom':'slTo']=t.value;render()}break;
     case 'stokfilter':if(t.id!=='q'){S.ui.fs=g('fs');S.ui.fo=g('fo');S.ui.fc=g('fc');S.ui.fx=g('fx');stokList()}break;
     case 'kasadate':S.ui.kasaDate=t.value||today();render();break;
     case 'kasaacc':S.ui.kasaAcc=t.value;render();break;
