@@ -275,7 +275,7 @@ textarea.in{min-height:64px;resize:vertical}
 .ins-acc{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.ins-lock{border-color:var(--bad);margin-top:8px}.ins-lock b{color:var(--bad)}
 .ins-2k{border-color:var(--accent);margin:-2px 0 10px}.ins-2k b{color:var(--accent)}.ins-cmp{margin-top:10px}.ins-cmp-t{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}.ins-cmp-t b{font-size:18px}
 .ins-cmp tr.ins-cmp-kotu td,.ins-cmp tr.ins-cmp-imei td{background:color-mix(in srgb,var(--bad) 8%,transparent)}.ins-cmp tr.ins-cmp-iyi td{background:color-mix(in srgb,var(--good) 8%,transparent)}
-.qrc-pr{margin-top:10px}.pm-l{max-height:62vh;overflow:auto;margin:6px 0}.pm-e{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.pm-e:first-child{border-top:0}.pm-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,var(--bg));color:var(--muted)}.pm-e.good .pm-i{color:var(--good)}.pm-e.bad .pm-i{color:var(--bad)}.pm-e.warn .pm-i{color:var(--warn)}.pm-b{flex:1;min-width:0}.qrc-t th,.qrc-t td{border-bottom:1px solid #ddd;padding:4px 6px}
+.qrc-pr{margin-top:10px}.ch-l{border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:720px}.ch-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}.ch-r:first-child{border-top:0}.ch-m{flex:1;min-width:0}.ch-m .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-t{white-space:nowrap}.ch-x .ch-t{text-decoration:line-through;color:var(--muted)}.pm-l{max-height:62vh;overflow:auto;margin:6px 0}.pm-e{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.pm-e:first-child{border-top:0}.pm-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,var(--bg));color:var(--muted)}.pm-e.good .pm-i{color:var(--good)}.pm-e.bad .pm-i{color:var(--bad)}.pm-e.warn .pm-i{color:var(--warn)}.pm-b{flex:1;min-width:0}.qrc-t th,.qrc-t td{border-bottom:1px solid #ddd;padding:4px 6px}
 .kr-doc{padding:24px 26px}.kr-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #0A70B8;padding-bottom:10px;margin-bottom:14px}.kr-h h2{margin:2px 0;font-size:24px}.kr-h img{height:34px;width:auto}
 .kr-k{font-size:12px;letter-spacing:.08em;color:#0A70B8;font-weight:700}.kr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.kr-doc .tile{border:1px solid #e3e8ee;background:#fafcfe}
 .kr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kr-g section{border:1px solid #e3e8ee;border-radius:10px;padding:12px 14px}.kr-g h3{margin:0 0 8px;font-size:14px;display:flex;gap:6px;align-items:center;color:#0A70B8}
@@ -5021,6 +5021,17 @@ function cariRows(k){
   if(S.ui.cdebt&&can('view_cash'))l=l.filter(c=>balance(c.id)!==0);
   if(k==='musteri'&&S.ui.cch)l=l.filter(c=>(c.acq_channel||'yok')===S.ui.cch);
   return l.sort((a,b)=>a.name.localeCompare(b.name,'tr'))}
+/* müşteri kartı › Geçmiş: her alışveriş satırında ürün özeti, durum ve fiş */
+const CH_ST={iptal:['İptal','gray'],kismi_iade:['Kısmi iade','warn'],iade:['İade','warn']};
+function saleBrief(id){const d=S.d,L=[...(d.itemsBySale.get(id)||[]).map(i=>((d.productMap.get(i.product_id)||{}).model||'Cihaz')+(i.returned?' (iade)':'')),
+  ...(d.accBySale.get(id)||[]).map(l=>((d.accMap.get(l.accessory_id)||{}).name||'Ürün')+(Number(l.qty)>1?' ×'+l.qty:'')+(Number(l.returned_qty)>0?' (iade)':''))];
+  return L.length>3?L.slice(0,3).join(', ')+' +'+(L.length-3):L.join(', ')}
+function custHist(c,archMore){const d=S.d,all=d.sales.filter(s=>s.customer_id===c.id).sort((a,b)=>String(b.sold_at).localeCompare(String(a.sold_at))),full=S.ui.chAll===c.id||ARCH.custDone.has(c.id),L=full?all:all.slice(0,15);
+  if(!all.length)return archMore?'':'<div class="sub">Satış yok.</div>';
+  return `<div class="ch-l">${L.map(s=>{const st=CH_ST[s.status],br=saleBrief(s.id),who=pname(s.staff_id);
+    return `<div class="ch-r${s.status==='iptal'?' ch-x':''}"><div class="ch-m"><div><b>${fmtDate(String(s.sold_at).slice(0,10))}</b> · <span class="mono">${esc(s.sale_no)}</span>${st?` <span class="pill ${st[1]}">${st[0]}</span>`:''}</div>
+     <div class="sub">${esc([br,who].filter(Boolean).join(' · '))}</div></div><b class="ch-t">${money(s.total)}</b><button class="btn sm" data-a="rc-any" data-id="${s.id}" title="Satış fişini görüntüle, yazdır ya da gönder">${ic('receipt','sm')}Fiş</button></div>`}).join('')}</div>
+   ${!full&&all.length>15?`<button class="btn sm" data-a="ch-all" data-id="${c.id}" style="margin-top:6px">Tümünü göster (${all.length})</button>`:''}`}
 function cariCard(c,k){
   const d=S.d,u=S.ui,bal=can('view_cash')?balance(c.id):0,ek=u.ekstre===c.id;
   const wa=c.phone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waPhone(c.phone)}">WhatsApp</a>`:'';
@@ -5036,7 +5047,7 @@ function cariCard(c,k){
     const A=(d.archCust&&d.archCust.get(c.id))||null,cur=sl.filter(s=>!s._arch),nAll=cur.length+(A?A.n:0),tot=sum(cur,s=>s.total)+(A?A.tot:0),last=[...sl.map(s=>s.sold_at),A&&A.last].filter(Boolean).sort().pop();
     const archMore=A&&A.n&&!ARCH.custDone.has(c.id)&&ARCH.from?`<div class="sub">${fmtDate(ARCH.from)} öncesi ${num(A.n)} alışveriş daha (${money(A.tot)}) <button class="btn sm" data-a="arch-cust" data-id="${c.id}">Göster</button></div>`:'';
     stats=`<span>${nAll} alışveriş · ${money(tot)}</span>${nAll?`<span>Ortalama sepet ${money(tot/nAll)}</span>`:''}${last?`<span>Son alışveriş ${fmtDate(String(last).slice(0,10))}</span>`:''}${bought.length?`<span>${bought.length} cihaz bizden alındı</span>`:''}`;
-    if(ek)detail=`<div style="margin-top:8px"><h3 style="margin:0 0 4px">Alışveriş geçmişi</h3>${sl.sort((a,b)=>String(b.sold_at).localeCompare(String(a.sold_at))).slice(0,ARCH.custDone.has(c.id)?60:15).map(s=>`<div class="sub">${fmtDate(String(s.sold_at).slice(0,10))} · ${esc(s.sale_no)} · <b>${money(s.total)}</b></div>`).join('')||(archMore?'':'<div class="sub">Satış yok.</div>')}${archMore}${bought.length?`<h3 style="margin:8px 0 4px">Bizim aldığımız cihazlar</h3>${[...bought].sort((a,b)=>String(b.buy_date).localeCompare(String(a.buy_date))).map(x=>`<div class="sub">${fmtDate(x.buy_date)} · ${esc(x.model)}${x.imei?' · '+esc(x.imei):''}${x.buy_source==='takas'?' · takas':''}${can('view_cost')&&d.cost.has(x.id)?' · <b>'+money(d.cost.get(x.id))+'</b>':''}</div>`).join('')}`:''}${can('view_cash')&&d.party_entries.some(e=>e.contact_id===c.id)?`<h3 style="margin:8px 0 4px">Cari hareketler</h3>`+ledger(c.id):''}</div>`}
+    if(ek)detail=`<div style="margin-top:8px"><h3 style="margin:0 0 4px">Alışveriş geçmişi</h3>${custHist(c,archMore)}${archMore}${bought.length?`<h3 style="margin:8px 0 4px">Bizim aldığımız cihazlar</h3>${[...bought].sort((a,b)=>String(b.buy_date).localeCompare(String(a.buy_date))).map(x=>`<div class="sub">${fmtDate(x.buy_date)} · ${esc(x.model)}${x.imei?' · '+esc(x.imei):''}${x.buy_source==='takas'?' · takas':''}${can('view_cost')&&d.cost.has(x.id)?' · <b>'+money(d.cost.get(x.id))+'</b>':''}</div>`).join('')}`:''}${can('view_cash')&&d.party_entries.some(e=>e.contact_id===c.id)?`<h3 style="margin:8px 0 4px">Cari hareketler</h3>`+ledger(c.id):''}</div>`}
   const ind=k!=='firma'&&(c.customer_type||'bireysel')==='bireysel';
   const extra=[c.tax_no?(ind?'TC: ':'Vergi no: ')+esc(c.tax_no):'',c.tax_office&&!ind?'Vergi dairesi: '+esc(c.tax_office):'',c.address?esc(c.address):'',c.iban?'IBAN: '+esc(c.iban):'',k==='firma'&&c.payment_term_days!=null?'Vade: '+c.payment_term_days+' gün':''].filter(Boolean);
   return `<div class="item"><div class="main"><b>${esc(c.name)}</b>${k!=='firma'?vipTag(c):''}${c.kvkk_at?' <span class="pill gray" title="Kişisel verileri KVKK başvurusu ile anonimleştirildi">KVKK ile silindi</span>':''}${k!=='firma'&&c.ly_member?' <span class="pill p" title="Sadakat programı üyesi">★ Sadakat üyesi</span>':''}${k!=='firma'&&c.email_ok&&c.email?' <span class="pill" title="E-posta ile bilgilendirme izni var">✉ E-posta</span>':''}${k!=='firma'?` <span class="pill">${ind?'Bireysel':'Kurumsal'}</span> <span class="pill ch ch-${c.acq_channel||'yok'}" title="Müşteri kazanım kanalı">${esc(acqTxt(c))}</span>${c.marketing_ok?' <span class="pill" title="Kampanya mesajı izni var">İleti izni</span>':''}${c.referred_by&&S.d.contactMap.get(c.referred_by)?` <span class="sub">Tavsiye: ${esc(S.d.contactMap.get(c.referred_by).name)}</span>`:''}`:''}${can('view_cash')&&bal!==0?` <span class="pill ${bal>0&&k==='firma'?'warn':''}">${k==='firma'?(bal>0?'Borcumuz ':'Alacağımız ')+money(Math.abs(bal)):(bal>0?'Borcumuz ':'Alacağımız ')+money(Math.abs(bal))}</span>`:''}
@@ -5705,7 +5716,7 @@ function covModal(id,d){const c=S.d.contactMap.get(id)||{name:d.name||''},sec=(t
    sec('⏰ Hatırlatmalar',li((d.follow_ups||[]).map(x=>`<li class="${x.late?'warn':''}">${dt(x.due)}${x.late?' (gecikti)':''} · ${esc(x.note||'')}</li>`))),
    sec('🔔 Fiyat alarmları',li((d.price_alerts||[]).map(x=>`<li>${esc(x.model||'')}${x.target?` · hedef ${money(x.target)}`:' · fiyatı düşünce'}</li>`))),
    d.kvkk_open?sec('⚖️ KVKK',`<div class="cov-p warn">Açık başvuru ${esc(d.kvkk_open.no)} · son gün ${dt(d.kvkk_open.due_on)}</div>`):'',
-   sec('🧾 Son alışverişler',li((d.recent||[]).map(x=>`<li><b>${esc(x.no||'')}</b> · ${dt(x.at)}${x.total!=null?' · '+money(x.total):''}${x.items?` <span class="sub">· ${esc(x.items)}</span>`:''}</li>`)))].join('');
+   sec('🧾 Son alışverişler',li((d.recent||[]).map(x=>`<li><b>${esc(x.no||'')}</b> · ${dt(x.at)}${x.total!=null?' · '+money(x.total):''}${x.items?` <span class="sub">· ${esc(x.items)}</span>`:''}${x.id?` <button class="btn sm" data-a="rc-any" data-id="${x.id}">Fiş</button>`:''}</li>`)))].join('');
   modal(`<h2>${esc(c.name)}${vipTag(c)}</h2><p class="sub">${esc(sum1)}</p><div class="cov-m">${body||'<p class="sub">Bekleyen işi yok.</p>'}</div>
    <div class="actions"><button class="btn" data-a="cov-refresh" data-id="${id}">Yenile</button><button class="btn pri" data-a="close">Kapat</button></div>`)}
 async function covOpen(id,force){if(!id)return;modal('<h2>Tek bakış</h2><p class="sub">Yükleniyor…</p>');
@@ -9311,6 +9322,9 @@ const A={
   'sm-k'(t){S.ui.sek=t.dataset.v;render()},
   'sm-csv'(){toast(smCsv()+' satır indirildi')},
   'rc-open'(t){saleReceipt(t.dataset.id)},
+  async 'rc-any'(t){const id=t.dataset.id;if(!S.d.saleMap.has(id)&&typeof archFetchSales==='function'){t.disabled=true;try{await archFetchSales([id])}catch(e){}t.disabled=false}
+    if(!S.d.sales.some(x=>x.id===id))return toast('Bu satışın fişi görüntülenemiyor (yetkiniz olmayabilir).',true);saleReceipt(id)},
+  'ch-all'(t){S.ui.chAll=t.dataset.id;cariList()},
   'rc-w'(t){saleReceipt(t.dataset.id,t.dataset.w)},
   'rc-print'(t){rcPrint(t.dataset.w)},
   'kr-view'(t){S.ui.krt=t.dataset.v;render()},
