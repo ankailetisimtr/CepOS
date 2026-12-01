@@ -281,6 +281,7 @@ textarea.in{min-height:64px;resize:vertical}
 .kr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kr-g section{border:1px solid #e3e8ee;border-radius:10px;padding:12px 14px}.kr-g h3{margin:0 0 8px;font-size:14px;display:flex;gap:6px;align-items:center;color:#0A70B8}
 .kr-t{width:100%;border-collapse:collapse}.kr-t td{padding:5px 0;border-bottom:1px solid #eef1f4;font-size:13.5px}.kr-t td:last-child{text-align:right;white-space:normal}
 .kr-bar{margin-bottom:10px}.kr-bl{display:flex;justify-content:space-between;font-size:13.5px}.kr-tr{position:relative;height:8px;background:#eef1f4;border-radius:4px;margin:4px 0 2px}.kr-tr i{position:absolute;left:0;top:0;bottom:0;background:#0A70B8;border-radius:4px}
+.snd-l{display:flex;flex-direction:column;gap:8px}.snd-r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.snd-r .sub{grid-column:1}.snd-r .btn{grid-column:2;grid-row:1/span 2}
 .rcp-b{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.rcp-l{display:flex;flex-direction:column;gap:4px;margin:4px 0}.rcp-f{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}.rcp-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcp-x{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
 .kr-fm{margin-top:14px;border:1px solid #e3e8ee;border-radius:10px;padding:12px 14px}.kr-fm h3{margin:0 0 8px;font-size:14px;display:flex;gap:6px;align-items:center;color:#0A70B8}.kr-fm .tw{overflow-x:auto;contain:inline-size}.kr-ft{width:100%;border-collapse:collapse;font-size:13px}.kr-ft th,.kr-ft td{padding:5px 6px;border-bottom:1px solid #eef1f4;text-align:right;white-space:nowrap}.kr-ft th:first-child,.kr-ft td:first-child{text-align:left;white-space:normal}.kr-ff{margin:8px 0 0;padding-left:18px;font-size:13px}.kr-ff li{margin:3px 0}
 .kr-tr s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111;margin-left:-1px}.kr-n{margin-top:14px}.kr-n ul{margin:0;padding-left:18px;font-size:13.5px}.kr-n li{margin:3px 0}.kr-f{margin-top:12px;font-size:12px}
@@ -1183,6 +1184,55 @@ function chimeUrgent(force){if(!force&&!sndOn())return false;const now=Date.now(
     g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(a,t0+dt+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+len);
     o.connect(g);g.connect(out);o.start(t0+dt);o.stop(t0+dt+len+0.05)}));
   return true}
+/* bildirim türüne göre ses (yalnız CepOS ekranda açıkken; telefonda kapalıyken sesi Android çalar).
+   Tür, bildirimin kind + başlığından çıkarılır; her tür bu cihazda (kişiye göre) ayrı açılıp kapatılır. Sesler Web Audio ile üretilir. */
+const SND_T=[['satis','Yeni satış','Yazar kasa (ka-çing)','Satış, hediye çeki, koruma ve garanti paketi satışı'],
+  ['servis','Servis hazır','Kapı zili (ding-dong)','Servis teslime hazır, dış servisten döndü, servis teklifi kabul edildi'],
+  ['talep','Müşteri talebi','Yükselen üçlü ton','Online değerleme, katalog rezervasyonu, yeni sipariş, aranan cihaz geldi'],
+  ['acil','Acil','Uyarı sesi','Acil işaretli tüm bildirimler (ör. kasa farkı, hatalı şifre)'],
+  ['diger','Diğer','Yumuşak çan','Kalan bildirimler (özetler her zaman sessiz)']];
+function sndType(n){const k=n.kind||'',t=n.title||'';
+  if(n.priority==='acil')return 'acil';
+  if(k==='satis'&&/^(Yeni satış|Adınıza satış girildi|Hediye çeki satıldı|Koruma paketi satıldı|Ömür Boyu Garanti satıldı|Konsinye cihaz satıldı)/.test(t))return 'satis';
+  if(k==='servis'&&/^(Servis hazır|Dış servisten döndü|Teklif kabul edildi)/.test(t))return 'servis';
+  if(k==='siparis'&&/^(Online değerleme|Cihaz rezerve edildi|Yeni sipariş|Aranan cihaz|Stok geldi|Sipariş hazır)/.test(t))return 'talep';
+  return 'diger'}
+const sndTypeOn=ty=>prefGet('snd_'+ty,'1')!=='0';
+function sndKasa(force){if(!force&&!sndOn())return false;const now=Date.now();if(!force&&now-SND.last<1500)return false;SND.last=now;
+  const c=sndCtx();if(!c)return false;window.__snd=(window.__snd||[]).concat('satis');
+  const t0=c.currentTime+0.02,out=c.createGain();out.gain.value=0.24;out.connect(c.destination);
+  // çekmece "klak": kısa gürültü patlaması
+  const len=Math.floor(c.sampleRate*0.05),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  [0,0.07].forEach(dt=>{const src=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;bp.type='bandpass';bp.frequency.value=dt?1800:2600;bp.Q.value=1.2;g.gain.value=dt?0.5:0.8;
+    src.connect(bp);bp.connect(g);g.connect(out);src.start(t0+dt)});
+  // zil: iki parlak nota, uzun sönüm
+  [[2093,0.12,1.4],[2637,0.12,1.2],[3136,0.2,1.0],[4186,0.2,0.7]].forEach(([f,dt,ln])=>[[1,0.55],[2.76,0.12],[5.4,0.05]].forEach(([h,a])=>{
+    const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;
+    g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(a,t0+dt+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+ln*(h>1?0.35:1));
+    o.connect(g);g.connect(out);o.start(t0+dt);o.stop(t0+dt+ln+0.05)}));
+  return true}
+function sndZil(force){if(!force&&!sndOn())return false;const now=Date.now();if(!force&&now-SND.last<1500)return false;SND.last=now;
+  const c=sndCtx();if(!c)return false;window.__snd=(window.__snd||[]).concat('servis');
+  const t0=c.currentTime+0.02,out=c.createGain();out.gain.value=0.22;out.connect(c.destination);
+  [[659.25,0,1.3],[523.25,0.55,1.6]].forEach(([f,dt,ln])=>[[1,1],[2,0.28],[3,0.1],[4.2,0.04]].forEach(([h,a])=>{
+    const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;
+    g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(a,t0+dt+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+ln*(h>1?0.5:1));
+    o.connect(g);g.connect(out);o.start(t0+dt);o.stop(t0+dt+ln+0.05)}));
+  return true}
+function sndTalep(force){if(!force&&!sndOn())return false;const now=Date.now();if(!force&&now-SND.last<1500)return false;SND.last=now;
+  const c=sndCtx();if(!c)return false;window.__snd=(window.__snd||[]).concat('talep');
+  const t0=c.currentTime+0.02,out=c.createGain();out.gain.value=0.2;out.connect(c.destination);
+  [[783.99,0,0.32],[987.77,0.13,0.32],[1174.66,0.26,0.75]].forEach(([f,dt,ln])=>[[1,1,'triangle'],[2,0.15,'sine']].forEach(([h,a,ty])=>{
+    const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*h;
+    g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(a,t0+dt+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+ln);
+    o.connect(g);g.connect(out);o.start(t0+dt);o.stop(t0+dt+ln+0.05)}));
+  return true}
+function sndPlay(ty,force){if(!force&&!sndTypeOn(ty))return false;
+  return ty==='satis'?sndKasa(force):ty==='servis'?sndZil(force):ty==='talep'?sndTalep(force):ty==='acil'?chimeUrgent(force):chime(force)}
+function sndSetModal(){modal(`<h2>Bildirim sesleri</h2><p class="sub">CepOS bu cihazda ekranda açıkken gelen bildirimin türüne göre farklı ses çalar. Ayar bu cihazda ve size özeldir. Telefonda CepOS kapalıyken sesi Android çalar ve tüm CepOS bildirimleri için tek sestir (Ayarlar › Uygulamalar › CepOS › Bildirimler).</p>
+  <label class="chk" style="margin:8px 0 12px"><input type="checkbox" data-c="snd-all" ${sndOn()?'checked':''}> <b>Bildirim sesleri açık</b></label>
+  <div class="snd-l">${SND_T.map(([k,l,sn,ds])=>`<div class="snd-r"><label class="chk"><input type="checkbox" data-c="snd-t" data-k="${k}" ${sndTypeOn(k)?'checked':''} ${sndOn()?'':'disabled'}> <b>${esc(l)}</b></label><div class="sub">${esc(sn)} · ${esc(ds)}</div><button type="button" class="btn sm" data-a="snd-play" data-k="${k}">${ic('activity','sm')} Dinle</button></div>`).join('')}</div>
+  <div class="actions"><button class="btn" data-a="close">Kapat</button></div>`)}
 /* satış ekranı sesleri (Web Audio ile üretilir, dosya gerekmez). Satış ekranındaki hoparlör düğmesiyle kapatılır (cihaz + kişi tercihi). */
 const psSndOn=()=>prefGet('ps_snd','1')!=='0';
 const PS_LAST={};
@@ -1222,7 +1272,7 @@ function psSnd(k){if(!psSndOn())return;const now=Date.now();if(now-(PS_LAST[k]||
 /* gelen bildirim: başkasının işlemi ve bana (ya da herkese) yönelikse göster + çal.
    acil → kırmızı uyarı + acil sesi · normal → yumuşak çan · bilgi → sessiz (yalnız listede) */
 function notifIn(n){n=n||{};const me=S.user&&S.user.id;if(n.recipient&&n.recipient!==me)return;
-  if(n.actor_id!==me&&n.priority!=='bilgi'){toast(n.title+(n.body?' · '+n.body:''),n.priority==='acil');if(n.priority==='acil')chimeUrgent();else chime()}if(!LIVE.ready)refreshSoon()}   // 051 kurulu değilse eski yol: bildirimde tam yenile
+  if(n.actor_id!==me&&n.priority!=='bilgi'){toast(n.title+(n.body?' · '+n.body:''),n.priority==='acil');sndPlay(sndType(n))}if(!LIVE.ready)refreshSoon()}   // 051 kurulu değilse eski yol: bildirimde tam yenile
 function subscribe(){
   try{sb.channel('anka-bildirim').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications'},p=>notifIn(p.new)).subscribe()}catch(e){}}
 
@@ -1647,7 +1697,7 @@ function userMenu(){const w=S.work,since=w&&w.clock_open_since,sh=w?(w.my_shift_
    <button class="it wide-btn" role="menuitem" data-a="wide-toggle" aria-pressed="${wide}">${ic('expand')}Geniş ekran<span class="v">${wide?'Açık':'Kapalı'}</span></button>
    <button class="it" role="menuitem" data-a="theme" title="Açık → Koyu → Sistem">${ic('moon')}Tema<span class="v">${thl}</span></button>
    <button class="it" role="menuitem" data-a="snd-toggle" aria-pressed="${sndOn()}">${ic('bell')}Bildirim sesi<span class="v">${sndOn()?'Açık':'Kapalı'}</span></button>
-   <button class="it" role="menuitem" data-a="snd-test">${ic('activity')}Sesi dene</button>
+   <button class="it" role="menuitem" data-a="snd-set">${ic('activity')}Bildirim sesleri</button>
    <button class="it" role="menuitem" data-a="push-settings">${ic('bell')}Telefon bildirimleri</button>
    ${sfInst()?`<button class="it" role="menuitem" data-a="sf-open">${ic('grid')}Personel ekranı<span class="v">${SF.R&&SF.R.on&&sfDev()?'Açık':'Kapalı'}</span></button>`:''}
    ${qsOn()?`<button class="it" role="menuitem" data-a="qs-open">${ic('users')}Kullanıcı değiştir<span class="v">${qsList().length}</span></button>
@@ -8810,6 +8860,8 @@ const A={
   'drawer-open'(){S.uOpen=false;S.notifOpen=false;render();drawer(true)},'drawer-close'(){drawer(false)},
   'snd-toggle'(){const on=!sndOn();prefSet('snd',on?'1':'0');if(on)chime(true);toast(on?'Bildirim sesi açık':'Bildirim sesi kapalı');render()},
   'snd-test'(){chime(true)},
+  'snd-set'(){sndSetModal()},
+  'snd-play'(t){SND.last=0;sndPlay(t.dataset.k,true)},
   umenu(){S.uOpen=!S.uOpen;S.notifOpen=false;render()},
   theme(){const i=THEMES.findIndex(t=>t[0]===themeGet()),m=THEMES[(i+1)%THEMES.length][0];prefSet('theme',m);themeApply(m);toast('Tema: '+THEMES.find(t=>t[0]===m)[1]+(m==='system'?' (cihaz ayarına uyar)':''));if(S.uOpen)render()},
   async logout(){if(qsShared())return qsLogout();await pushLeave();if((S.d&&S.d.app_settings||[]).some(x=>x.key==='login_audit_v')){try{await sb.rpc('log_session_event',{p_kind:'cikis',p_device:qsDev(),p_detail:null})}catch(e){}}await sb.auth.signOut();S.d=null;S.me=null;renderLogin()},
@@ -11885,6 +11937,8 @@ document.addEventListener('change',async e=>{
   if(c==='fmtop'&&S.fm){S.fm[t.dataset.f]=t.value;return}
   if(c==='gs'&&S.gs){S.gs[t.dataset.s][t.dataset.f]=t.type==='checkbox'?t.checked:t.value;return}
   if(c==='insfile'){const f=t.files[0];t.value='';if(f)await insUpload(t.dataset.k,f);return}
+  if(c==='snd-all'){prefSet('snd',t.checked?'1':'0');sndSetModal();render();return}
+  if(c==='snd-t'){prefSet('snd_'+t.dataset.k,t.checked?'1':'0');return}
   if(c==='rcp'){const fl=[...t.files];t.value='';if(fl.length)rcpAdd(t.dataset.k,fl);return}
   if(t.id==='doc-file'||t.id==='doc-cam'){const fl=[...t.files];t.value='';if(fl.length)await uploadDocs(fl);return}if(!c&&!t.id)return;
   if(t.id==='pf-sup'&&S.pf)S.pf.sup=t.value;
