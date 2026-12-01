@@ -989,9 +989,16 @@ async function all(table,order,asc,rg){
 const LOAD_NAMES=['customer_order_matches','backup_runs','ly_sms','special_discounts','attendance_issues','breaks','break_limits','device_warranties','catalog_items','catalog_photos','catalog_reservations','staff_profiles','staff_identity','staff_docs','leave_types','leave_requests','advance_requests','payroll_runs','prim_periods','prim_corrections','prim_plans','prim_adjustments','gift_cards','gift_card_moves','gift_card_lots','m3_sales','protection_packages','protection_slots','protection_slot_items','protection_sales','warranty_packages','warranty_types','warranty_materials','campaigns','loyalty_items','pos_groups','pos_group_items','pos_banks','pos_bank_rates','trainings','training_progress','training_questions','training_paths','training_path_items','training_assignments','notification_reads','notification_state','price_refs','price_deductions','device_inspections','term_debts','term_debt_payments','work_schedules','shift_changes','owner_closings','entitlements','staff_pay_profiles','exchanges','service_costs','shortages','accessory_categories','accessory_families','expense_categories','expense_templates','expenses','cash_accounts','app_settings','day_closings','day_closing_lines','fx_rates','purchases','purchase_lines','profiles','staff_settings','role_permissions','contacts','products','product_costs','sales','sale_items','sale_payments','sale_trade_ins','sale_item_costs','commissions','sale_returns','cash_entries','party_entries','consignment_agreements','consignment_rates','notifications','service_orders','service_events','customer_orders','follow_ups','quotes','quote_items','attachments','shifts','time_clock','tasks','push_subscriptions','accessories','accessory_costs','accessory_moves','sale_accessory_items','sale_accessory_costs','sale_accessory_returns'];
 const LOAD_ORDERS={backup_runs:'started_at',attendance_issues:'created_at',breaks:'started_at',device_warranties:'created_at',catalog_reservations:'created_at',catalog_photos:'sort',device_inspections:'created_at',term_debts:'created_at',term_debt_payments:'created_at',work_schedules:'valid_from',shift_changes:'created_at',owner_closings:'created_at',entitlements:'created_at',staff_pay_profiles:'updated_at',exchanges:'created_at',service_costs:'created_at',shortages:'created_at',accessory_categories:'sort',accessory_families:'created_at',expenses:'created_at',expense_templates:'created_at',expense_categories:'sort',day_closings:'closed_at',cash_accounts:'sort',sales:'sold_at',cash_entries:'created_at',notifications:'created_at',party_entries:'created_at',service_orders:'received_at',service_events:'at',quotes:'created_at',attachments:'created_at',time_clock:'clock_in',tasks:'created_at',accessory_moves:'created_at',purchases:'created_at',fx_rates:'fetched_at'};
 const dropCaches=()=>{S.ov=undefined;S.lbx={};S.ph={};S.pay={};S.pm=undefined;S.pml=undefined;S.wd=null;S.prm=undefined;S.hp=undefined;S.ops=undefined;S.svp=undefined;S.work=undefined;S.team=null;S.tp=null};
+/* 150: bildirimler her durumda yalnız son 30 gün; diğer hareket tabloları dönemsel yükleme penceresi */
+const NWIN=new Set(['notifications','notification_reads']);
+function winFrom(t){if(!WIN[t])return null;const F=ARCH.on&&ARCH.from||null;if(!NWIN.has(t))return F;const n=addDays(today(),-30);return F&&F>n?F:n}
+const winRg=t=>{const f=winFrom(t);return f?{col:WIN[t],gte:f}:null};
 async function loadAll(){
   dropCaches();await archInit();const F=ARCH.on&&ARCH.from;
-  const res=await Promise.all(LOAD_NAMES.map(n=>all(n,LOAD_ORDERS[n],false,F&&WIN[n]?{col:WIN[n],gte:F}:null).catch(e=>{console.warn(n,e);return []})));
+  // 150: değişiklik numarası tablolardan ÖNCE alınır; arada olan değişiklik sonraki eşitlemede yeniden okunur
+  const head=sb.rpc('sync_head').then(r=>r.error||r.data==null?null:Number(r.data),()=>null);
+  const res=await Promise.all(LOAD_NAMES.map(n=>all(n,LOAD_ORDERS[n],false,winRg(n)).catch(e=>{console.warn(n,e);return []})));
+  LIVE.sid=await head;
   const d={};LOAD_NAMES.forEach((n,i)=>d[n]=res[i]);
   if(F)await archOpening(d,F);
   S.d=d;derive(d);LIVE.lastSync=Date.now();
@@ -1040,7 +1047,7 @@ async function archRefs(){const d=S.d,miss=new Set();if(!d||!ARCH.from)return;
 function archLoad(from){if(!ARCH.on||!ARCH.from)return Promise.resolve();from=from?monthStart(from):null;if(from&&from>=ARCH.from)return Promise.resolve();
   if(ARCH.loading)return ARCH.loading;const old=ARCH.from;ARCH.busyTxt=from?fmtDate(from)+' sonrası':'tüm eski kayıtlar';
   ARCH.loading=(async()=>{toast('Eski kayıtlar yükleniyor ('+ARCH.busyTxt+')…');const d=S.d;
-    const res=await Promise.all(LOAD_NAMES.filter(n=>WIN[n]).map(async n=>[n,await all(n,LOAD_ORDERS[n],false,{col:WIN[n],gte:from||undefined,lt:old}).catch(e=>{console.warn(n,e);return []})]));
+    const res=await Promise.all(LOAD_NAMES.filter(n=>WIN[n]&&!NWIN.has(n)).map(async n=>[n,await all(n,LOAD_ORDERS[n],false,{col:WIN[n],gte:from||undefined,lt:old}).catch(e=>{console.warn(n,e);return []})]));
     for(const [n,rows] of res)archMerge(d,n,rows,false);
     ARCH.from=from;if(!from)ARCH.on=false;await archOpening(d,from);derive(d);S.dash=null;dropCaches();return true})()
     .catch(e=>{toast(msg(e),true);return false}).then(okd=>{ARCH.loading=null;ARCH.busyTxt='';rtRender();if(okd)toast('Eski kayıtlar yüklendi')});return ARCH.loading}
@@ -1081,11 +1088,11 @@ function refreshSoon(){clearTimeout(refreshT);refreshT=setTimeout(()=>rtFull(),9
    Yalnız değişen satırlar yeniden okunur (tablo tamamı değil); okuma yetkiye (RLS) göre yapılır.
    Yazı yazılırken veya pencere açıkken ekran yeniden çizilmez; bitince güncellenir.
    Uygulamaya 1 dakikadan uzun ayrı kalınıp dönülünce, bağlantı yeniden kurulunca ve yedek olarak belirli aralıklarla tam yenileme yapılır. */
-const LIVE={ok:false,ready:false,was:false,q:new Map(),t:null,lastSync:0,hiddenAt:0,busy:false,ping:null,wait:new Map(),stats:{fast:0,full:0}};
+const LIVE={ok:false,ready:false,was:false,q:new Map(),t:null,lastSync:0,hiddenAt:0,busy:false,ping:null,wait:new Map(),stats:{fast:0,full:0,delta:0},sid:null,dBusy:false};
 /* bu tablolar değişince görünürlük başka tablolarda da değişebilir → tam yükleme */
 const RT_FULL=new Set(['role_permissions','training_assignments']);
 const RT_KEYS={break_limits:'user_id',catalog_items:'product_id',staff_profiles:'staff_id',staff_identity:'staff_id',leave_types:'code',payroll_runs:'period',prim_periods:'period',staff_pay_profiles:'staff_id',warranty_types:'code',product_costs:'product_id',sale_item_costs:'sale_item_id',sale_accessory_costs:'line_id',accessory_costs:'accessory_id',staff_settings:'profile_id',app_settings:'key',notification_state:'user_id'};
-const RT_SAFETY_MIN=20,RT_OFFLINE_MIN=2,RT_AWAY_SEC=60;
+const RT_SAFETY_MIN=20,RT_OFFLINE_MIN=2,RT_AWAY_SEC=60,RT_AWAY_DELTA_SEC=15;
 const rtKey=t=>RT_KEYS[t]||(NOID.has(t)?null:'id');
 function rtEvent(p){
   if(p&&p.table==='rt_pings'){const n=p.new&&p.new.nonce,w=n&&LIVE.wait.get(n);if(w){LIVE.wait.delete(n);w(true)}return}   // 052: işlem sonu işareti
@@ -1093,16 +1100,32 @@ function rtEvent(p){
   if(!S.d||!p||!LOAD_NAMES.includes(p.table))return;
   if(RT_FULL.has(p.table)||(p.table==='profiles'&&S.user&&((p.new&&p.new.id)||(p.old&&p.old.id))===S.user.id&&p.eventType!=='INSERT'))LIVE.fullNext=true;
   const k=rtKey(p.table),row=(p.eventType==='DELETE'?p.old:p.new)||{},v=k&&row[k];
-  let e=LIVE.q.get(p.table);if(!e){e={ids:new Set(),full:false};LIVE.q.set(p.table,e)}
-  if(!k||v==null)e.full=true;else e.ids.add(String(v));
+  rtQueue(p.table,v);
   clearTimeout(LIVE.t);LIVE.t=setTimeout(rtFlush,700)}
+function rtQueue(t,v){const k=rtKey(t);let e=LIVE.q.get(t);if(!e){e={ids:new Set(),full:false};LIVE.q.set(t,e)}
+  if(!k||v==null)e.full=true;else e.ids.add(String(v))}
+/* 150: ayrı kalınan sürede değişenleri sunucudaki değişiklik listesinden al (sync_log); yalnız o satırları oku.
+   150 kurulu değilse, liste çok uzunsa ya da eşitleme çok eskiyse tam yükleme (eski davranış). */
+async function rtDelta(quiet){if(!S.d||!S.user)return;
+  if(LIVE.sid==null){LIVE.stats.full++;return quiet?loadAll():rtFull()}
+  if(LIVE.dBusy)return;LIVE.dBusy=true;
+  try{for(let i=0;LIVE.busy&&i<200;i++)await new Promise(res=>setTimeout(res,30));
+    let r;try{r=await sb.rpc('sync_changes',{p_since:LIVE.sid})}catch(e){r={error:e}}
+    if(r.error||!r.data||r.data.full){LIVE.stats.full++;LIVE.dBusy=false;return quiet?loadAll():rtFull()}
+    for(const [t,v] of r.data.items||[]){if(!LOAD_NAMES.includes(t))continue;
+      if(RT_FULL.has(t)||(t==='profiles'&&v===S.user.id))LIVE.fullNext=true;
+      rtQueue(t,v)}
+    LIVE.sid=Number(r.data.last)||LIVE.sid;LIVE.stats.delta++;
+    if(LIVE.q.size||LIVE.fullNext){clearTimeout(LIVE.t);await rtFlush(quiet)}else LIVE.lastSync=Date.now()}
+  catch(e){console.warn('eşitleme',e);LIVE.dBusy=false;return quiet?loadAll():rtFull()}
+  finally{LIVE.dBusy=false}}
 const rtCmp=o=>(a,b)=>{const x=a[o],y=b[o];if(x==y)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==='number'&&typeof y==='number')?y-x:String(y).localeCompare(String(x))};
 async function rtFlush(quiet){if(!S.d||LIVE.busy){if(LIVE.q.size&&!quiet){clearTimeout(LIVE.t);LIVE.t=setTimeout(rtFlush,500)}return}
   clearTimeout(LIVE.t);
   if(LIVE.fullNext){LIVE.fullNext=false;LIVE.q.clear();if(quiet){await loadAll();return}return rtFull()}
   const jobs=[...LIVE.q.entries()];LIVE.q.clear();if(!jobs.length)return;LIVE.busy=true;
   try{for(const [t,e] of jobs){const k=rtKey(t);
-      if(e.full||!k||e.ids.size>200){S.d[t]=await all(t,LOAD_ORDERS[t],false);continue}
+      if(e.full||!k||e.ids.size>200){S.d[t]=await all(t,LOAD_ORDERS[t],false,winRg(t));continue}
       const ids=[...e.ids],got=[];
       for(let i=0;i<ids.length;i+=100){const {data,error}=await sb.from(t).select('*').in(k,ids.slice(i,i+100));if(error)throw error;got.push(...(data||[]))}
       const drop=new Set(ids),L=(S.d[t]||[]).filter(r=>!drop.has(String(r[k])));L.push(...got);
@@ -1116,13 +1139,13 @@ async function rtFlush(quiet){if(!S.d||LIVE.busy){if(LIVE.q.size&&!quiet){clearT
    de gelmiş olur → yalnız değişen satırları oku. Canlı bağlantı / 052 yoksa ya da işaret 3 sn'de gelmezse tam yükleme. */
 async function syncData(){
   if(!S.d||!S.user)return loadAll();
-  if(!(LIVE.ok&&LIVE.ready&&LIVE.ping!==false)){LIVE.stats.full++;return loadAll()}
+  if(!(LIVE.ok&&LIVE.ready&&LIVE.ping!==false)){if(LIVE.sid!=null)return rtDelta(true);LIVE.stats.full++;return loadAll()}
   const nonce=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
   const got=new Promise(res=>{LIVE.wait.set(nonce,res);setTimeout(()=>res(false),3000)});
   let r;try{r=await sb.rpc('rt_ping',{p_nonce:nonce})}catch(e){r={error:e}}
-  if(r.error){LIVE.wait.delete(nonce);if(/rt_ping|function|schema cache/i.test(r.error.message||''))LIVE.ping=false;LIVE.stats.full++;return loadAll()}
+  if(r.error){LIVE.wait.delete(nonce);if(/rt_ping|function|schema cache/i.test(r.error.message||''))LIVE.ping=false;if(LIVE.sid!=null)return rtDelta(true);LIVE.stats.full++;return loadAll()}
   const ok=await got;LIVE.wait.delete(nonce);
-  if(!ok){LIVE.stats.full++;return loadAll()}
+  if(!ok){if(LIVE.sid!=null)return rtDelta(true);LIVE.stats.full++;return loadAll()}
   for(let i=0;LIVE.busy&&i<100;i++)await new Promise(res=>setTimeout(res,30));
   LIVE.stats.fast++;await rtFlush(true);LIVE.lastSync=Date.now()}
 /* yazı yazılırken / pencere açıkken çizme; bitince çiz */
@@ -1134,18 +1157,19 @@ function rtSubscribe(){
   try{sb.rpc('realtime_ready').then(r=>{LIVE.ready=!r.error&&r.data===true},()=>{})}catch(e){}
   try{sb.channel('anka-veri').on('postgres_changes',{event:'*',schema:'public'},rtEvent).subscribe(st=>{
     const was=LIVE.ok;LIVE.ok=st==='SUBSCRIBED';
-    if(LIVE.ok&&LIVE.was&&!was)rtFull();       // bağlantı koptu ve geri geldi: aradaki değişiklikleri al
+    if(LIVE.ok&&LIVE.was&&!was)rtDelta();      // bağlantı koptu ve geri geldi: aradaki değişiklikleri al (150 yoksa tam yükleme)
     if(LIVE.ok)LIVE.was=true;rtDot()})}catch(e){}}
 function rtDot(){const df=document.getElementById('dfoot');if(!df||!S.d)return;
   df.innerHTML=`<span class="${LIVE.ok?'dot-on':'dot-off'}" title="${LIVE.ok?'Canlı bağlantı: değişiklikler anında gelir':'Canlı bağlantı yok: '+RT_OFFLINE_MIN+' dakikada bir yenileniyor'}"></span>${esc(shopSet().name||'Anka İletişim')}<span class="sp"></span><small>${LIVE.ok?'Canlı':'Bağlantı bekleniyor'}</small>`}
 /* uygulamaya dönünce (sekme / telefon öne gelince) */
 function rtVisible(){if(document.visibilityState==='hidden'){LIVE.hiddenAt=Date.now();return}
-  if(LIVE.hiddenAt&&Date.now()-LIVE.hiddenAt>RT_AWAY_SEC*1000)rtFull();LIVE.hiddenAt=0}
+  const away=LIVE.hiddenAt?Date.now()-LIVE.hiddenAt:0;
+  if(away>(LIVE.sid!=null?RT_AWAY_DELTA_SEC:RT_AWAY_SEC)*1000)rtDelta();LIVE.hiddenAt=0}
 document.addEventListener('visibilitychange',rtVisible);
-window.addEventListener('online',()=>rtFull());
+window.addEventListener('online',()=>rtDelta());
 /* yedek yenileme: canlı bağlantı varken 20 dk, yokken 2 dk; yalnız ekran açıkken */
 function rtTick(){if(!S.d||document.visibilityState==='hidden')return;const age=Date.now()-LIVE.lastSync;
-  if(age>(LIVE.ok?RT_SAFETY_MIN:RT_OFFLINE_MIN)*60000)rtFull()}
+  if(age>(LIVE.ok?RT_SAFETY_MIN:RT_OFFLINE_MIN)*60000)rtDelta()}
 setInterval(rtTick,30000);
 
 /* ================= BİLDİRİM SESİ =================
@@ -12163,11 +12187,11 @@ async function emStatus(){const E=S.em=S.em||{};E.stl=1;try{E.st=await fnCall('e
 const APP_V='2026.11.23';   // bu index.html'in sürümü
 // sunucu fonksiyonlarının bu uygulamanın beklediği sürümü (fonksiyon kodu her değiştiğinde ikisi birlikte değişir)
 const EDGE_V={sadakat:'2026.11.27',eposta:'2026.11.30','push-notify':'2026.11.23','user-admin':'2026.11.23',yedek:'2026.11.23','cepos-asistan':'2026.11.23'};
-const SYS_MIGS=['001_temel_cekirdek.sql', '002_konsinye_guncelleme.sql', '003_servis_siparis_teklif.sql', '004_belgeler_fotograf.sql', '005_vardiya_gorev.sql', '006_hedefler.sql', '007_push_bildirim.sql', '008_aksesuar.sql', '009_fire_kaydi.sql', '010_barkod.sql', '011_alislar_kur.sql', '012_kasa_gunsonu.sql', '013_masraflar.sql', '014_aksesuar_varyant.sql', '015_yatirimci_raporu.sql', '016_garanti_taksit.sql', '017_cari_kartlari.sql', '018_teklif_sihirbazi.sql', '019_stok_sayim.sql', '020_siparis_aksesuar.sql', '021_eksikler.sql', '022_teknik_servis.sql', '023_iadeler.sql', '024_degisim.sql', '025_servis_baglantisi.sql', '026_hakedisler.sql', '027_sahip_kasasi.sql', '028_calisma_duzeni.sql', '029_iskonto.sql', '030_vadeli_alim.sql', '031_aksesuar_dolar_maliyet.sql', '032_primler.sql', '033_cihaz_kontrol.sql', '034_kontrol_cari_duzeltme.sql', '035_kontrol_tablet_saat.sql', '036_alt_kategori_af_mf.sql', '037_toplu_alim_cihaz.sql', '038_kazanc_raporlari_sahip.sql', '039_isletme_profili.sql', '040_fiyat_onerisi.sql', '041_kategori_hedefleri.sql', '042_vardiya_hatirlatma.sql', '043_bildirim_altyapisi.sql', '044_bildirimler.sql', '045_musteri_turleri.sql', '046_egitimler.sql', '047_egitim_gelistirme.sql', '048_kullanici_yonetimi.sql', '049_kullanici_silme_pasif.sql', '050_ortak_bilgisayar.sql', '051_canli_guncelleme.sql', '052_hizli_yenileme.sql', '053_bildirim_ekleri.sql', '054_notlar.sql', '055_musteri_kanali.sql', '056_banka_komisyon.sql', '057_odeal_cekim_komisyonu.sql', '058_satis_ekrani.sql', '059_hizmet_urunleri.sql', '060_sadakat.sql', '061_sadakat_whatsapp.sql', '062_garanti_paketleri.sql', '063_garanti_devir_portal.sql', '064_sms_dogrulama.sql', '065_koruma_paketleri.sql', '066_uc_al_iki_ode.sql', '067_bir_alana_bir_bedava.sql', '068_hediye_ceki.sql', '069_prim_sistemi.sql', '070_prim_magaza_hedefleri.sql', '071_prim_cihaz_hedefleri.sql', '072_personel_karti.sql', '073_kampanya_tarih_araligi.sql', '074_not_baglantilari.sql', '075_kataloglar.sql', '076_garanti_belgesi.sql', '077_mola_takibi.sql', '078_mola_bordro.sql', '079_mesai_gec_erken.sql', '080_personel_yetkileri.sql', '081_ekip_performansi.sql', '082_kasa_gorunumu.sql', '083_eski_model_indirimi.sql', '084_sadakat_vip.sql', '085_sadakat_odul_urunu.sql', '086_alis_odeme_hesaplari.sql', '087_aksesuar_pasif_sil.sql', '088_toplu_alim_sahip.sql', '089_stok_cihaz_onarim.sql', '090_ozel_indirim.sql', '091_sadakat_uyelik.sql', '092_dogumgunu_sms.sql', '093_eposta_otomasyonu.sql', '094_anket_yorum.sql', '095_mudur_urun_alisi.sql', '096_isletme_iletisim.sql', '097_aksesuar_etiket.sql', '098_denetim_duzeltmeleri.sql', '099_yedekleme.sql', '100_donemsel_yukleme.sql', '101_sistem_durumu.sql', '102_yedek_tetik_duzeltme.sql', '103_sunucu_cagri_suresi.sql', '104_claude_baglayici.sql', '105_egitim_sunumlari.sql', '106_egitim_telefon.sql', '107_kontrol_nfc_magsafe.sql', '108_egitim_kampanyalar.sql', '109_aranan_cihaz.sql', '110_telefon_yenileme.sql', '111_geri_kazanma.sql', '112_bekleyen_cihaz.sql', '113_kayip_onleme.sql', '114_nakit_akisi.sql', '115_alis_karliligi.sql', '116_servis_takip.sql', '117_aksesuar_siparis.sql', '118_magaza_ekrani.sql', '119_kvkk_silme.sql', '120_fiyat_alarmi.sql', '121_portal_gizlilik.sql', '122_servis_garanti_kontrol.sql', '123_musteri_tek_bakis.sql', '124_etiket_yenileme.sql', '125_portal_fisler.sql', '126_personel_ekrani.sql', '127_personel_anketleri.sql', '128_aranacaklar.sql', '129_alis_rehberi.sql', '130_online_degerleme.sql', '131_depolama_kurali.sql', '132_ekran_yetkileri.sql', '133_mukerrer_musteri.sql', '134_personel_karnesi.sql', '135_islem_gecmisi.sql', '136_mukerrer_yetki_duzeltme.sql', '137_nakit_bildirim_duzeltme.sql', '138_kontrol_hesap_airdrop.sql', '139_teklif_ikinci_kontrol.sql', '140_teklif_hatirlatma.sql', '141_bildirim_eklemeleri.sql', '142_cihaz_silme.sql', '143_musteri_telefon_modeli.sql', '144_talep_hatirlatma.sql', '145_degerleme_eposta.sql', '146_karne_personel_anketleri.sql', '147_giris_kayitlari.sql', '148_egitim_kontrol_takip.sql', '149_masraf_alis_belge.sql'];
+const SYS_MIGS=['001_temel_cekirdek.sql', '002_konsinye_guncelleme.sql', '003_servis_siparis_teklif.sql', '004_belgeler_fotograf.sql', '005_vardiya_gorev.sql', '006_hedefler.sql', '007_push_bildirim.sql', '008_aksesuar.sql', '009_fire_kaydi.sql', '010_barkod.sql', '011_alislar_kur.sql', '012_kasa_gunsonu.sql', '013_masraflar.sql', '014_aksesuar_varyant.sql', '015_yatirimci_raporu.sql', '016_garanti_taksit.sql', '017_cari_kartlari.sql', '018_teklif_sihirbazi.sql', '019_stok_sayim.sql', '020_siparis_aksesuar.sql', '021_eksikler.sql', '022_teknik_servis.sql', '023_iadeler.sql', '024_degisim.sql', '025_servis_baglantisi.sql', '026_hakedisler.sql', '027_sahip_kasasi.sql', '028_calisma_duzeni.sql', '029_iskonto.sql', '030_vadeli_alim.sql', '031_aksesuar_dolar_maliyet.sql', '032_primler.sql', '033_cihaz_kontrol.sql', '034_kontrol_cari_duzeltme.sql', '035_kontrol_tablet_saat.sql', '036_alt_kategori_af_mf.sql', '037_toplu_alim_cihaz.sql', '038_kazanc_raporlari_sahip.sql', '039_isletme_profili.sql', '040_fiyat_onerisi.sql', '041_kategori_hedefleri.sql', '042_vardiya_hatirlatma.sql', '043_bildirim_altyapisi.sql', '044_bildirimler.sql', '045_musteri_turleri.sql', '046_egitimler.sql', '047_egitim_gelistirme.sql', '048_kullanici_yonetimi.sql', '049_kullanici_silme_pasif.sql', '050_ortak_bilgisayar.sql', '051_canli_guncelleme.sql', '052_hizli_yenileme.sql', '053_bildirim_ekleri.sql', '054_notlar.sql', '055_musteri_kanali.sql', '056_banka_komisyon.sql', '057_odeal_cekim_komisyonu.sql', '058_satis_ekrani.sql', '059_hizmet_urunleri.sql', '060_sadakat.sql', '061_sadakat_whatsapp.sql', '062_garanti_paketleri.sql', '063_garanti_devir_portal.sql', '064_sms_dogrulama.sql', '065_koruma_paketleri.sql', '066_uc_al_iki_ode.sql', '067_bir_alana_bir_bedava.sql', '068_hediye_ceki.sql', '069_prim_sistemi.sql', '070_prim_magaza_hedefleri.sql', '071_prim_cihaz_hedefleri.sql', '072_personel_karti.sql', '073_kampanya_tarih_araligi.sql', '074_not_baglantilari.sql', '075_kataloglar.sql', '076_garanti_belgesi.sql', '077_mola_takibi.sql', '078_mola_bordro.sql', '079_mesai_gec_erken.sql', '080_personel_yetkileri.sql', '081_ekip_performansi.sql', '082_kasa_gorunumu.sql', '083_eski_model_indirimi.sql', '084_sadakat_vip.sql', '085_sadakat_odul_urunu.sql', '086_alis_odeme_hesaplari.sql', '087_aksesuar_pasif_sil.sql', '088_toplu_alim_sahip.sql', '089_stok_cihaz_onarim.sql', '090_ozel_indirim.sql', '091_sadakat_uyelik.sql', '092_dogumgunu_sms.sql', '093_eposta_otomasyonu.sql', '094_anket_yorum.sql', '095_mudur_urun_alisi.sql', '096_isletme_iletisim.sql', '097_aksesuar_etiket.sql', '098_denetim_duzeltmeleri.sql', '099_yedekleme.sql', '100_donemsel_yukleme.sql', '101_sistem_durumu.sql', '102_yedek_tetik_duzeltme.sql', '103_sunucu_cagri_suresi.sql', '104_claude_baglayici.sql', '105_egitim_sunumlari.sql', '106_egitim_telefon.sql', '107_kontrol_nfc_magsafe.sql', '108_egitim_kampanyalar.sql', '109_aranan_cihaz.sql', '110_telefon_yenileme.sql', '111_geri_kazanma.sql', '112_bekleyen_cihaz.sql', '113_kayip_onleme.sql', '114_nakit_akisi.sql', '115_alis_karliligi.sql', '116_servis_takip.sql', '117_aksesuar_siparis.sql', '118_magaza_ekrani.sql', '119_kvkk_silme.sql', '120_fiyat_alarmi.sql', '121_portal_gizlilik.sql', '122_servis_garanti_kontrol.sql', '123_musteri_tek_bakis.sql', '124_etiket_yenileme.sql', '125_portal_fisler.sql', '126_personel_ekrani.sql', '127_personel_anketleri.sql', '128_aranacaklar.sql', '129_alis_rehberi.sql', '130_online_degerleme.sql', '131_depolama_kurali.sql', '132_ekran_yetkileri.sql', '133_mukerrer_musteri.sql', '134_personel_karnesi.sql', '135_islem_gecmisi.sql', '136_mukerrer_yetki_duzeltme.sql', '137_nakit_bildirim_duzeltme.sql', '138_kontrol_hesap_airdrop.sql', '139_teklif_ikinci_kontrol.sql', '140_teklif_hatirlatma.sql', '141_bildirim_eklemeleri.sql', '142_cihaz_silme.sql', '143_musteri_telefon_modeli.sql', '144_talep_hatirlatma.sql', '145_degerleme_eposta.sql', '146_karne_personel_anketleri.sql', '147_giris_kayitlari.sql', '148_egitim_kontrol_takip.sql', '149_masraf_alis_belge.sql', '150_degisiklik_senkron.sql'];
 const SYS_FN={sadakat:{l:'Sadakat portalı ve SMS doğrulama',m:60,f:'sadakat_index.ts',k:'Sadakat 2. aşama (SMS doğrulama)'},eposta:{l:'E-posta otomasyonu',m:93,f:'eposta_index.ts',k:'E-posta otomasyonu'},
   'push-notify':{l:'Telefon bildirimleri',m:43,f:'push-notify index.ts',k:'Telefon bildirimleri'},'user-admin':{l:'Kullanıcı yönetimi',m:48,f:'user-admin index.ts',k:'Kullanıcı yönetimi'},yedek:{l:'Yedekleme',m:99,f:'yedek_index.ts',k:'Otomatik yedekleme'},
   'cepos-asistan':{l:'Claude bağlayıcısı',m:104,f:'cepos-asistan_index.ts',k:'Claude bağlayıcısı',opt:true}};
-const SYS_JOB={'anka-talep-ozet':['Aranan cihaz haftalık özeti (pazartesi 09:35)',144,10080],'anka-teklif-hatirlat':['Teklif hatırlatma e-postası (10:30)',140,1440],'anka-islem-gecmisi':['İşlem geçmişi temizliği (03:45)',135,1440],'anka-degerleme':['Online değerleme randevuları ve süre (09:50)',130,1440],'anka-personel-anket':['Personel anketleri (10 dakikada bir)',127,30],'anka-etiket':['Etiket yenileme uyarısı (09:40)',124,1440],'anka-kvkk':['KVKK başvuru süresi uyarısı (10:35)',119,1440],'anka-nakit':['Nakit akışı uyarısı (09:50)',114,1440],'anka-bekleyen':['Bekleyen cihaz uyarısı (10:05)',112,1440],'anka-geri-kazan':['Geri kazanma e-postaları (10:25)',111,1440],'anka-yenileme':['Telefon yenileme hatırlatmaları (10:15)',110,1440],'anka-eposta':['E-posta gönderimi',93,5],'anka-eposta-gunluk':['Günlük e-postalar (anket, yorum, puan, garanti)',93,1440],'anka-mola':['Mola takibi',77,1],'anka-devam':['Geç giriş / erken çıkış hatırlatmaları',79,10],
+const SYS_JOB={'anka-senkron-temizlik':['Değişiklik listesi temizliği (saat başı)',150,60],'anka-talep-ozet':['Aranan cihaz haftalık özeti (pazartesi 09:35)',144,10080],'anka-teklif-hatirlat':['Teklif hatırlatma e-postası (10:30)',140,1440],'anka-islem-gecmisi':['İşlem geçmişi temizliği (03:45)',135,1440],'anka-degerleme':['Online değerleme randevuları ve süre (09:50)',130,1440],'anka-personel-anket':['Personel anketleri (10 dakikada bir)',127,30],'anka-etiket':['Etiket yenileme uyarısı (09:40)',124,1440],'anka-kvkk':['KVKK başvuru süresi uyarısı (10:35)',119,1440],'anka-nakit':['Nakit akışı uyarısı (09:50)',114,1440],'anka-bekleyen':['Bekleyen cihaz uyarısı (10:05)',112,1440],'anka-geri-kazan':['Geri kazanma e-postaları (10:25)',111,1440],'anka-yenileme':['Telefon yenileme hatırlatmaları (10:15)',110,1440],'anka-eposta':['E-posta gönderimi',93,5],'anka-eposta-gunluk':['Günlük e-postalar (anket, yorum, puan, garanti)',93,1440],'anka-mola':['Mola takibi',77,1],'anka-devam':['Geç giriş / erken çıkış hatırlatmaları',79,10],
   'anka-yedek':['Yedekleme',99,5],'anka-sadakat-gunluk':['Sadakat günlük işleri (puan süreleri)',60,1440],'anka-katalog':['Katalog rezervasyon süreleri',75,60],'anka-hediye-ceki':['Hediye çeki süreleri',68,1440],
   'anka-not-hatirlatma':['Not hatırlatmaları',54,5],'anka-bildirim-kuyruk':['Sessiz saatte biriken bildirimler',43,10],'anka-bildirim-temizlik':['Eski bildirim temizliği',43,1440],
   'anka-bildirim-gec':['Geç kalma bildirimi',44,1440],'anka-bildirim-sabah':['Sabah özeti',44,1440],'anka-bildirim-ozet':['Akşam özeti',44,1440],'anka-bildirim-gunsonu':['Gün sonu hatırlatması',44,1440],
