@@ -243,6 +243,18 @@ textarea.in{min-height:64px;resize:vertical}
 .qs-lock{max-width:520px}.qs-lock a{color:var(--accent)}.qs-bar{display:flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:6px 10px;margin-bottom:10px;font-size:13px}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}.cf-ch{width:100%;height:220px;display:block}.cf-line{fill:none;stroke:var(--accent);stroke-width:2.5;vector-effect:non-scaling-stroke}.cf-th{stroke:var(--bad);stroke-dasharray:6 5;stroke-width:1.5;vector-effect:non-scaling-stroke}.cf-zero{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.cf-dot{fill:var(--accent)}.cf-dot.bad{fill:var(--bad)}.cf-ax{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
 .cf-t tr.cf-low td{background:var(--bad-soft)}.cf-t tr.cf-today td:first-child{box-shadow:inset 3px 0 0 var(--accent)}.cf-i{padding:3px 0;overflow:hidden}.cf-i+.cf-i{border-top:1px dashed var(--line)}
+.ym-nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}.ym-n{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.ym-n.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.ym-n:hover:not(.on){border-color:var(--accent)}
+.ym-search{position:relative;margin:0 0 14px;max-width:560px}.ym-search>.ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}.ym-search .in{padding-left:36px;width:100%}
+.ym-g{margin:0 0 18px}.ym-g>h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:700}
+.ym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.ym-t{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-height:88px;transition:border-color .15s,box-shadow .15s}
+.ym-t:hover,.ym-t:focus-visible{border-color:var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.06)}.ym-t[hidden]{display:none}
+.ym-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.ym-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ym-tx b{font-size:15px}.ym-tx small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.ym-st{align-self:flex-start;margin-top:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--fg)}.ym-st.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}.ym-st.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.ym-ar{flex:none;color:var(--muted);align-self:center}.ym-pg h2{margin-top:0}.ym-pt td:not(:first-child),.ym-pt th:not(:first-child){text-align:center;width:110px}
+@media(max-width:620px){.ym-n span{font-size:13px}.ym-grid{grid-template-columns:1fr}}
 .svc-ttl{all:unset;font-weight:700;cursor:pointer;color:var(--fg)}.svc-ttl:hover{color:var(--accent);text-decoration:underline}
 .svc{display:flex;flex-direction:column;gap:8px;margin-top:8px}.svc-s{border:1px solid var(--line);border-radius:10px;background:var(--surface)}.svc-s>summary{padding:10px 12px;cursor:pointer}.svc-s[open]>summary{border-bottom:1px solid var(--line)}
 .svc-b{padding:10px 12px}.svc-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0 0 8px}.svc-kv dt{color:var(--muted);font-size:13px}.svc-kv dd{margin:0;font-size:14px;word-break:break-word}
@@ -1367,6 +1379,8 @@ function notifOpen(id){const n=(S.d.notifications||[]).find(x=>x.id===id);S.noti
   else if(n.ref_table==='products'&&!n.ref_id&&agOn())after=()=>{resetReps();S.ui.ag_dev=true;S.ag=null};
   else if(n.ref_table==='audit_log')after=()=>{S.ui.auc=/fiyat düşürdü/.test(n.title||'')?'fiyat':/sildi/.test(n.title||'')?'silme':'';S.ui.auu=n.actor_id||'';S.ui.auq='';const G=crInit(crObj('au'));G.sum=undefined};
   else if(n.ref_table==='kvkk_requests')after=()=>{S.ui.kvv=true;S.ui.rnv=false;S.ui.vipr=false;S.ui.mrep=false;S.ui.kvf='acik';S.ui.kvHi=n.ref_id;S.kv=null};
+  else if(n.ref_table==='role_permissions')after=()=>{S.ui.ym='yetki'};
+  else if(n.ref_table==='profiles')after=()=>{S.ui.ym='kullanici'};
   else if(n.ref_table==='renewal_actions')after=()=>{S.ui.rnv=true;S.ui.vipr=false;S.ui.mrep=false;S.ui.rnp='bugun'};
   else if(n.ref_table==='surveys')after=()=>{S.ui.emt='anket';S.ui.svf='takip';if(S.em)S.em.ld=0};
   else if(n.ref_table==='trade_requests')after=()=>{S.ui.ctt='deg';S.ui.tqf=n.ref_id?'acik':'bugun';S.tq=null;S.ui.tqHi=n.ref_id||''};
@@ -1698,7 +1712,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   const same=a.getAttribute('href')==='#'+location.hash.slice(1)||(a.getAttribute('href')==='#panel'&&!location.hash.slice(1));drawer(false);
   if(same&&S.d&&(S.ui.ti_dev||S.ui.mrep||S.ui.pl_dev||S.ui.kz_dev||S.ui.kz_acc||S.ui.pur_rep||S.ui.pur_bg||S.ui.sh_dev||S.ui.sh_acc)){resetReps();render()}});
 function route(){
-  const h=location.hash.slice(1);
+  let h=location.hash.slice(1);const ymh=h.match(/^yonetim\/([a-z]+)$/);if(ymh){S.ui.ym=ymh[1];h='yonetim'}
   if(/^ref\/[a-z_]+\/[0-9a-f-]{36}$/.test(h)){const p=h.split('/');setTimeout(()=>ntGo(p[1],p[2]),0)}   // 074: not içi bağlantı yeni sekmede açılırsa
   S.ui.tab=TABS.some(t=>t[0]===h)?h:h==='alisrehber'?'alislar':'panel';S.uOpen=false;
   resetReps();if(h==='alisrehber'){S.ui.pur_bg=true;try{history.replaceState(null,'','#alislar')}catch(e){}}
@@ -2582,6 +2596,9 @@ async function kvDo(t){const id=t.dataset.id,r=S.kv.L.find(x=>x.id===id),P=(S.kv
   modal(`<h2>${esc(r.req_no)} sonuçlandı</h2>${r.kind==='silme'?`<div class="note">Müşterinin kişisel verileri anonimleştirildi.${res.result&&res.result.loyalty?' Sadakat üyeliği silindi.':''}${(res.files||[]).length?` ${res.files.length} belge silindi.`:''}</div>`:'<div class="note">İleti izni kaldırıldı.</div>'}
     ${kvMsgBox(r2,name,phone)}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Kapat</button></div>`)}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='kvp-q')kvPickList()});
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='ym-q')ymFilter(t.value);
+  else if(t.id==='ym-pq'){clearTimeout(S.ymT);S.ymT=setTimeout(()=>{S.ui.ymq=t.value;const w=document.createElement('div');w.innerHTML=ymYetki();const n=w.querySelector('#ym-pl'),o=document.getElementById('ym-pl');if(n&&o)o.replaceWith(n)},200)}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.c==='ym-pd'){S.ui.ymd=t.checked;render()}});
 /* mağaza ekranı (118) */
 const ssEl=id=>document.getElementById(id);
 const ssInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='store_screen'));
@@ -8982,33 +8999,103 @@ function duCard(){if(!can('manage_users'))return '';
      <select class="in" id="lm-sel" style="width:auto">${[[3,'Son 3 ay'],[6,'Son 6 ay'],[12,'Son 12 ay'],[24,'Son 24 ay'],[0,'Tümü']].map(([v,l])=>`<option value="${v}"${v===lm?' selected':''}>${l}</option>`).join('')}</select></label>
      <button class="btn" data-a="set-load-months">Kaydet</button>${ARCH.on&&ARCH.from?`<button class="btn" data-a="arch-all"${ARCH.loading?' disabled':''}>Tüm eski kayıtları bu cihaza yükle</button>`:''}</div>
    <p class="sub" style="margin:6px 0 0">Ayar tüm cihazlarda bir sonraki açılışta geçerli olur.</p></div>`}
-function vYonetim(){
-  const d=S.d,uaN={on:d.profiles.filter(p=>p.active).length,off:d.profiles.filter(p=>!p.active).length},perms=[...new Map(d.role_permissions.map(r=>[r.permission,r.label])).entries()];
-  const sh=shopSet();
-  return `<h1>Yönetim</h1>
-  <div class="card"><div class="row"><h2>İşletme bilgileri</h2><div class="sp"></div><button class="btn" data-a="sv-set">Düzenle</button></div><div class="sub" style="margin-top:0"><b>${esc(sh.name)}</b><br>${shopLines(sh).map(esc).join('<br>')}</div><p class="sub">Fişlerde, formlarda, sözleşmelerde, raporlarda ve etiketlerde otomatik kullanılır.</p></div>
-  ${duCard()}
-  ${asCard()}
-  ${(S.ul===undefined&&(S.ul=null,uaLoad()),'')}<div class="card"><div class="row"><h2>Kullanıcılar</h2><span class="sub">${uaN.on} aktif${uaN.off?' · '+uaN.off+' pasif':''}</span><div class="sp"></div>
+function ymUsers(){const d=S.d,uaN={on:d.profiles.filter(p=>p.active).length,off:d.profiles.filter(p=>!p.active).length};
+  return `${(S.ul===undefined&&(S.ul=null,uaLoad()),'')}<div class="card"><div class="row"><h2>Kullanıcılar</h2><span class="sub">${uaN.on} aktif${uaN.off?' · '+uaN.off+' pasif':''}</span><div class="sp"></div>
     ${uaN.off?`<button class="btn" data-a="ua-pas" aria-pressed="${!!S.ui.upas}">${S.ui.upas?'Pasifleri gizle':'Pasifleri göster ('+uaN.off+')'}</button>`:''}
     ${S.udel&&S.udel.length?`<button class="btn" data-a="ua-dellog">Silinenler (${S.udel.length})</button>`:''}<button class="btn pri" data-a="ua-new">${ic('userplus')}Kullanıcı ekle</button></div>
-   <p class="sub" style="margin-top:0">Kullanıcı ekleme, şifre sıfırlama, giriş bilgisi, pasife alma ve silme buradan yapılır. <b>Sil</b> yalnız hiç işlemi olmayan kullanıcıda çalışır. İşten ayrılan kişiyi <b>Pasife al</b>: giriş yapamaz, satış ve prim geçmişi korunur; liste varsayılan olarak yalnız aktif kullanıcıları gösterir.</p>
-   <div class="tw"><table><tr><th>Ad</th><th style="text-align:left">Giriş ve işlemler</th><th>Rol</th><th>Durum</th><th>Prim % (kâr payı)</th><th>Günlük hedef ₺</th><th>Aylık hedef ₺</th></tr>
-   ${uaList().map(p=>{const st=d.staff_settings.find(s=>s.profile_id===p.id)||{},u=S.ul&&S.ul.get(p.id),own=p.role==='owner'&&S.me.role!=='owner',can=uaCan(p);return `<tr${p.active?'':' class="ua-off" style="opacity:.62"'}><td><input class="in" style="width:150px" value="${esc(p.full_name)}" data-c="pname" data-id="${p.id}" ${own?'disabled':''}></td>
+   <p class="sub" style="margin-top:0">Kullanıcı ekleme, şifre sıfırlama, giriş bilgisi, pasife alma ve silme buradan yapılır. <b>Sil</b> yalnız hiç işlemi olmayan kullanıcıda çalışır. İşten ayrılan kişiyi <b>Pasife al</b>: giriş yapamaz, satış ve prim geçmişi korunur; liste varsayılan olarak yalnız aktif kullanıcıları gösterir. Prim ve satış hedefleri <a href="#primler">Primler</a> ve <a href="#hedef">Hedefler</a> ekranlarında; iletişim ve çalışma şekli <a href="#personel">Personeller</a>'de.</p>
+   <div class="tw"><table><tr><th>Ad</th><th style="text-align:left">Giriş ve işlemler</th><th>Rol</th><th>Durum</th></tr>
+   ${uaList().map(p=>{const u=S.ul&&S.ul.get(p.id),own=p.role==='owner'&&S.me.role!=='owner',can=uaCan(p);return `<tr${p.active?'':' class="ua-off" style="opacity:.62"'}><td><input class="in" style="width:150px" value="${esc(p.full_name)}" data-c="pname" data-id="${p.id}" ${own?'disabled':''}></td>
     <td class="ua-cell" style="min-width:190px;text-align:left">${u?`<b>${esc(loginShow(u.login))}</b><div class="sub">${esc(fmtSeen(u.last_sign_in_at))}</div>`:S.ul===false?'<span class="sub">—</span>':'<span class="sub">…</span>'}
      ${p.must_change_password&&p.active?'<div><span class="pill warn">Şifre değiştirmesi bekleniyor</span></div>':''}
      ${can?`<div class="row" style="gap:4px;margin-top:4px">${p.active?`<button class="btn sm" data-a="ua-reset" data-id="${p.id}">Şifre sıfırla</button><button class="btn sm" data-a="ua-login" data-id="${p.id}">Giriş bilgisi</button><button class="btn sm" data-a="ua-off" data-id="${p.id}">Pasife al</button>`
        :`<button class="btn sm pri" data-a="ua-on" data-id="${p.id}">Aktif et</button>`}<button class="btn sm danger" data-a="ua-del" data-id="${p.id}">Sil</button></div>`:''}</td>
     <td><select class="in" style="width:150px" data-c="prole" data-id="${p.id}" ${p.id===S.user.id||own?'disabled':''}>${opts(p.role==='owner'?ROLES:uaRoles(),p.role)}</select></td>
     <td>${p.active?'<span class="pill sold">Aktif</span>':`<span class="pill">Pasif</span>`}</td>
-    ${p.role==='owner'?'<td colspan="3" class="sub">İşletme sahibi: prim, hedef ve hakediş yok</td>':`<td title="Prim oranı Personeller > Primler sekmesinden değiştirilir"><b>%${num(st.commission_rate??0)}</b></td>
-    <td><input class="in" style="width:110px" type="number" min="0" step="100" value="${st.daily_target??0}" data-c="pset" data-f="daily_target" data-id="${p.id}"></td>
-    <td><input class="in" style="width:120px" type="number" min="0" step="1000" value="${st.monthly_target??0}" data-c="pset" data-f="monthly_target" data-id="${p.id}"></td>`}</tr>`}).join('')}</table></div></div>
-  ${qsCard()}
-  ${bankCard()}
-  ${pqCard()}
-  <div class="card"><h2>Yetkiler</h2><p class="sub" style="margin-top:0">İşletme sahibi her zaman tüm yetkilere sahiptir.</p><div class="tw"><table><tr><th>Yetki</th>${ROLES.map(r=>`<th>${r[1]}</th>`).join('')}</tr>
-   ${perms.map(([k,lab])=>`<tr><td>${esc(lab||k)}</td>${ROLES.map(([r])=>{const row=d.role_permissions.find(x=>x.role===r&&x.permission===k);return `<td><input type="checkbox" data-c="perm" data-r="${r}" data-p="${k}" ${row&&row.allowed?'checked':''} ${r==='owner'?'disabled checked':''}></td>`}).join('')}</tr>`).join('')}</table></div></div>`}
+</tr>`}).join('')}</table></div></div>`}
+/* ================= YÖNETİM: ayar merkezi ================= */
+const YM_S=[['ozet','Tüm ayarlar','grid'],['isletme','İşletme','building'],['kullanici','Kullanıcılar','users'],['yetki','Yetkiler','shield'],['sistem','Sistem ve veri','database']];
+const YM_G=[['isletme','İşletme'],['kisi','Kullanıcılar ve güvenlik'],['satis','Satış, fiyat ve kampanya'],['stok','Stok ve alış'],['personel','Personel'],['musteri','Müşteri ve iletişim'],['kasa','Kasa'],['sistem','Sistem ve veri'],['ben','Bu cihaz']];
+function ymNav(tab,after){if(!TABS.some(t=>t[0]===tab&&(!t[2]||can(t[2]))))return toast('Bu ekran için yetkiniz yok',true);S.navAfter=after||null;if(location.hash.slice(1)===tab)route();else location.hash=tab}
+const ymSec=(k,el)=>()=>{S.ui.ym=k;try{history.replaceState(null,'','#yonetim/'+k)}catch(e){}render();window.scrollTo(0,0);if(el)setTimeout(()=>{const e=document.getElementById(el);if(e)e.scrollIntoView({block:'start'})},60)};
+const ymTry=f=>{try{return f()}catch(e){return null}};
+const ymOn=v=>[v?'Açık':'Kapalı',v?'good':''];
+function ymTiles(){const d=S.d,sh=shopSet(),nAct=d.profiles.filter(p=>p.active).length,camp=(d.campaigns||[]).filter(c=>c.active).length,shopMiss=['phone','address'].filter(k=>!sh[k]).length;
+  return [
+  {g:'isletme',id:'shop',ic:'building',t:'İşletme bilgileri',d:'Ad, adres, telefon, vergi, web ve çalışma saatleri; fiş, form ve etiketlerde kullanılır',st:()=>shopMiss?['Adres / telefon eksik','warn']:[sh.name,''],go:()=>svSetModal()},
+  {g:'isletme',id:'bank',ic:'bank',t:'Banka ve POS komisyonları',d:'Bankalar, taksit oranları, kampanyalı taksit',st:()=>[num((d.pos_banks||[]).length)+' banka',''],ok:()=>(d.pos_banks||[]).length||can('manage_bank_rates'),go:ymSec('isletme','bank-card')},
+  {g:'isletme',id:'pq',ic:'grid',t:'Satış ekranı hızlı ürünleri',d:'Satış ekranındaki kısayol grupları ve ürünleri',st:()=>[num((d.pos_groups||[]).length)+' grup',''],ok:()=>can('manage_pos_quick'),go:ymSec('isletme','pq-card')},
+  {g:'isletme',id:'notif',ic:'bell',t:'Bildirim ayarları',d:'Sessiz saatler ve mağaza genelinde kapatılan bildirim türleri',st:()=>appSet('quiet_hours','1')==='1'?['Sessiz saat '+appSet('quiet_start','00:00')+'–'+appSet('quiet_end','08:00'),'']:['Sessiz saat kapalı',''],go:()=>notifSettings()},
+  {g:'kisi',id:'users',ic:'users',t:'Kullanıcılar',d:'Kullanıcı ekleme, şifre sıfırlama, rol, pasife alma ve silme',st:()=>[nAct+' aktif kullanıcı',''],go:ymSec('kullanici')},
+  {g:'kisi',id:'perms',ic:'shield',t:'Yetkiler',d:'Müdür ve personelin neleri yapabileceği, konulara göre gruplu',st:()=>[num(new Set(d.role_permissions.map(r=>r.permission)).size)+' yetki',''],go:ymSec('yetki')},
+  {g:'kisi',id:'qs',ic:'store',t:'Ortak bilgisayar',d:'Mağaza bilgisayarında hızlı kullanıcı geçişi, kilitli ekranlar ve otomatik kilit',st:()=>ymOn(appSet('qs_on','1')!=='0'),go:ymSec('kullanici','qs-card')},
+  {g:'kisi',id:'audit',ic:'clock',t:'İşlem geçmişi',d:'Fiyat, silme, yetki, iptal ve giriş kayıtları',ok:()=>auInst()&&can('view_audit'),go:()=>ymNav('islem')},
+  {g:'satis',id:'kampanya',ic:'star',t:'Kampanyalar',d:'Sadakat, garanti ve koruma paketleri, 3 Al 2 Öde, hediye çeki, özel indirim',st:()=>[camp+' kampanya açık',camp?'good':''],ok:()=>TABS.some(t=>t[0]==='kampanya'&&can(t[2])),go:()=>ymNav('kampanya')},
+  {g:'satis',id:'price',ic:'tag',t:'Fiyat listesi ve düşüm kuralları',d:'Cihaz taban fiyatları, kontrol düşümleri, depolama seçenekleri',ok:()=>can('manage_prices'),go:()=>ymNav('stok',()=>{S.ui.pl_dev=true})},
+  {g:'satis',id:'dw',ic:'file',t:'İşletme garanti belgesi',d:'Garanti süresi, kapsam ve koşul metinleri',ok:()=>can('manage_dev_warranty'),go:()=>ymNav('satislar',()=>{S.ui.dwv=true})},
+  {g:'satis',id:'katalog',ic:'store',t:'Katalog',d:'Herkese açık katalog sayfası, rezervasyon ve gösterim ayarları',ok:()=>can('manage_catalog'),go:()=>ymNav('katalog',()=>{S.ui.ctt='ayar'})},
+  {g:'satis',id:'ekran',ic:'grid',t:'Müşteri ekranı (TV)',d:'Mağaza televizyonunda dönen cihaz ve kampanya slaytları',ok:()=>ssInst()&&ssCan(),go:()=>ymNav('katalog',()=>{S.ui.ctt='ekran'})},
+  {g:'satis',id:'tq',ic:'swap',t:'Online değerleme (takas)',d:'Katalogdaki telefon değerleme formu ve randevu saatleri',ok:()=>tqOn()&&can('manage_catalog'),go:()=>ymNav('katalog',()=>{S.ui.ctt='deg';S.tq=null})},
+  {g:'stok',id:'ag',ic:'clock',t:'Bekleyen cihaz kuralları',d:'Kaç günden sonra uyarı, indirim adımları, en az kâr',st:()=>{const r=agR();return r.on===false?['Kapalı','']:[num(r.days)+' günden sonra','']},ok:()=>agInst()&&can('manage_products'),go:()=>agRulesModal()},
+  {g:'stok',id:'ro',ic:'truck',t:'Aksesuar sipariş önerisi',d:'Satış dönemi, stok yetme süresi, tedarik süresi',ok:()=>roInst()&&can('manage_accessories'),go:()=>ymNav('aksesuar',()=>{S.ui.ro_acc=true;S.ro=null})},
+  {g:'stok',id:'bg',ic:'pie',t:'Alış rehberi (Ne alalım?)',d:'Hedef kâr, hızlı ve yavaş satış süreleri',ok:()=>bgOn()&&can('view_cost'),go:()=>ymNav('alislar',()=>{S.ui.pur_bg=true})},
+  {g:'personel',id:'prim',ic:'award',t:'Prim planları',d:'Cihaz kâr payı, aksesuar hedefleri, tam / yarı zamanlı tutarlar, POS payı',ok:()=>can('manage_commissions'),go:()=>ymNav('primler')},
+  {g:'personel',id:'hedef',ic:'target',t:'Satış hedefleri',d:'Kişi ve mağaza için aylık cihaz ve aksesuar hedefleri',ok:()=>can('manage_targets'),go:()=>ymNav('hedef')},
+  {g:'personel',id:'brk',ic:'coffee',t:'Mola kuralları',d:'Günlük mola süresi, uyarı, aşım ve mazeret',st:()=>{const r=brkR();return r.on?['Günlük '+num(r.daily_min)+' dk','good']:['Kapalı','']},ok:()=>brkInstalled()&&can('manage_shifts'),go:()=>brkSetModal()},
+  {g:'personel',id:'att',ic:'cal',t:'Geç giriş / erken çıkış',d:'Tolerans süreleri, mazeret ve hatırlatma',st:()=>{const r=attR();return r.on?['Tolerans '+num(r.late_tol)+' dk','good']:['Kapalı','']},ok:()=>attInstalled()&&can('manage_shifts'),go:()=>attSetModal()},
+  {g:'personel',id:'anket',ic:'clip',t:'Personel anketleri',d:'Günlük, haftalık, aylık otomatik anketler ve sorular',ok:()=>qfInst()&&can('manage_staff_forms'),go:()=>ymNav('anketler',()=>{S.ui.qfv='yonet'})},
+  {g:'personel',id:'sf',ic:'grid',t:'Personel ekranı',d:'CepOS boşta kalınca açılan hedef ve kampanya hatırlatma ekranı',ok:()=>sfInst(),go:async()=>{try{await sfLoadRules(true)}catch(e){}sfSetModal()}},
+  {g:'personel',id:'egitim',ic:'book',t:'Eğitimler',d:'Eğitim sunumları, sınavlar ve paket atamaları',ok:()=>can('manage_trainings'),go:()=>ymNav('egitim')},
+  {g:'musteri',id:'eposta',ic:'mail',t:'E-posta bildirimleri',d:'Fiş, servis, sadakat, anket ve kampanya e-postaları',ok:()=>emInst()&&(can('view_email')||can('manage_email')),go:()=>ymNav('eposta')},
+  {g:'musteri',id:'kvkk',ic:'shield',t:'KVKK başvuruları',d:'Kişisel veri silme ve ileti izni başvuruları',ok:()=>kvOn(),go:()=>ymNav('musteriler',()=>{S.ui.kvv=true;S.ui.vipr=false;S.ui.mrep=false;S.ui.rnv=false;S.kv=null})},
+  {g:'kasa',id:'cf',ic:'wallet',t:'Nakit akışı kuralları',d:'Uyarı eşiği, tahmin ve maaş günü',ok:()=>cfInst()&&can('view_cash_all'),go:()=>ymNav('kasa',()=>{S.ui.cf=true;S.cf=null})},
+  {g:'sistem',id:'du',ic:'database',t:'Veri ve kullanım',d:'Veri tabanı boyutu, cihaza yüklenen dönem, eski kayıtlar',go:ymSec('sistem')},
+  {g:'sistem',id:'yedek',ic:'download',t:'Yedekler',d:'Gece yedeği, haftalık e-posta, elle yedek ve indirme',ok:()=>ydInst()&&can('manage_backup'),go:()=>ymNav('yedek')},
+  {g:'sistem',id:'sys',ic:'pulse',t:'Sistem durumu',d:'Kurulu SQL dosyaları, sunucu fonksiyonları, zamanlanmış işler',go:()=>ymNav('sistem')},
+  {g:'sistem',id:'as',ic:'activity',t:'Claude bağlayıcısı',d:'Claude ile CepOS verilerini sorgulamak için anahtar',ok:()=>isOwner(),go:ymSec('sistem','as-card')},
+  {g:'ben',id:'snd',ic:'vol',t:'Bildirim sesleri',d:'Satış, servis ve acil bildirim sesleri (bu cihaz)',st:()=>ymOn(sndOn()),go:()=>sndSetModal()},
+  {g:'ben',id:'theme',ic:'moon',t:'Tema',d:'Açık, koyu ya da cihaz ayarı (bu cihaz)',st:()=>[(THEMES.find(t=>t[0]===themeGet())||['',''])[1],''],go:()=>{A.theme();render()}}
+  ].filter(x=>!x.ok||ymTry(x.ok))}
+function ymTileHtml(x){const r=x.st?ymTry(x.st):null,[st,tone]=r||['',''],k=(x.t+' '+x.d+' '+((YM_G.find(g=>g[0]===x.g)||[])[1]||'')).toLocaleLowerCase('tr');
+  return `<button class="ym-t" data-a="ym-go" data-id="${x.id}" data-k="${esc(k)}"><span class="ym-ic">${ic(x.ic)}</span><span class="ym-tx"><b>${esc(x.t)}</b><small>${esc(x.d)}</small>${st?`<span class="ym-st ${tone}">${esc(st)}</span>`:''}</span><span class="ym-ar">${ic('right','sm')}</span></button>`}
+function ymOzet(){const T=ymTiles();
+  return `<div class="ym-search">${ic('search','sm')}<input class="in" id="ym-q" type="search" placeholder="Ayar ara: mola, e-posta, yedek, banka…" autocomplete="off" aria-label="Ayar ara"></div>
+  <p id="ym-none" class="sub" hidden>Aramaya uyan ayar yok.</p>
+  ${YM_G.map(([g,n])=>{const L=T.filter(x=>x.g===g);return L.length?`<section class="ym-g" data-g="${g}"><h2>${esc(n)}</h2><div class="ym-grid">${L.map(ymTileHtml).join('')}</div></section>`:''}).join('')}`}
+function ymFilter(q){q=String(q||'').trim().toLocaleLowerCase('tr');let any=false;
+  document.querySelectorAll('.ym-g').forEach(g=>{let n=0;g.querySelectorAll('.ym-t').forEach(t=>{const v=!q||q.split(/\s+/).every(w=>t.dataset.k.includes(w));t.hidden=!v;if(v)n++});g.hidden=!n;if(n)any=true});
+  const e=document.getElementById('ym-none');if(e)e.hidden=any}
+/* yetkiler: konulara göre */
+const PERM_G=[['Satış ve iade',/^(make_sale|give_discount|backdate_sale|sell_for_others|void_sale|process_refund|use_special_discount|gift_card_use|loyalty_redeem_manual|view_all_sales)$/],
+  ['Kampanyalar',/(loyalty|multibuy|oldmodel|special_discount|gift_card|warranty|protection)/],
+  ['Stok, alış ve fiyat',/(product|accessor|purchase|stock|label|waste|price|pos_quick|shortage|buy_guide|suppliers|consignment)/],
+  ['Servis, sipariş ve müşteri',/(service|orders|quotes|contacts|catalog|trade_quotes|call_list|kvkk|id_docs|documents|email)/],
+  ['Kasa ve finans',/(cash|expense|day_closing|close_day|bank|pay_from|entitlements|payments|cost|profit)/],
+  ['Personel',/(shift|leave|staff|targets|commission|tasks|training|scorecard|team_perf|forms|screen)/],
+  ['Raporlar',/(report|loss)/],['Yönetim',/(users|backup|audit)/]];
+const permGroup=k=>{const g=PERM_G.find(([,re])=>re.test(k));return g?g[0]:'Diğer'};
+function ymYetki(){const d=S.d,q=(S.ui.ymq||'').trim().toLocaleLowerCase('tr'),diff=!!S.ui.ymd;
+  const perms=[...new Map(d.role_permissions.map(r=>[r.permission,r.label])).entries()].sort((a,b)=>String(a[1]||a[0]).localeCompare(String(b[1]||b[0]),'tr'));
+  const al=(r,k)=>{const row=d.role_permissions.find(x=>x.role===r&&x.permission===k);return !!(row&&row.allowed)};
+  const rows=perms.filter(([k,l])=>(!q||(String(l||'')+' '+k).toLocaleLowerCase('tr').includes(q))&&(!diff||al('manager',k)!==al('staff',k)));
+  const G=[...PERM_G.map(g=>g[0]),'Diğer'],cnt=r=>perms.filter(([k])=>al(r,k)).length;
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Yetkiler</h2><div class="sp"></div>${ROLES.filter(r=>r[0]!=='owner').map(([r,n])=>`<span class="pill">${esc(n)}: ${cnt(r)} / ${perms.length}</span>`).join(' ')}</div>
+   <p class="sub">İşletme sahibi her zaman tüm yetkilere sahiptir. Kutucuğu değiştirdiğiniz an kaydedilir${auInst()?' ve İşlem geçmişine yazılır':''}.</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap"><input class="in" id="ym-pq" type="search" style="flex:1;min-width:220px" placeholder="Yetki ara: iade, kasa, etiket…" value="${esc(S.ui.ymq||'')}" aria-label="Yetki ara">
+    <label class="chk"><input type="checkbox" data-c="ym-pd" ${diff?'checked':''}> Yalnız müdür ve personelde farklı olanlar</label></div></div>
+  <div id="ym-pl">${G.map(g=>{const L=rows.filter(([k])=>permGroup(k)===g);return L.length?`<div class="card ym-pg"><h2>${esc(g)} <span class="sub">(${L.length})</span></h2><div class="tw"><table class="ym-pt"><tr><th style="text-align:left">Yetki</th>${ROLES.map(r=>`<th>${r[1]}</th>`).join('')}</tr>
+    ${L.map(([k,lab])=>`<tr><td style="text-align:left">${esc(lab||k)}</td>${ROLES.map(([r])=>`<td><input type="checkbox" data-c="perm" data-r="${r}" data-p="${k}" aria-label="${esc((lab||k)+' · '+r)}" ${al(r,k)||r==='owner'?'checked':''} ${r==='owner'?'disabled':''}></td>`).join('')}</tr>`).join('')}</table></div></div>`:''}).join('')||'<div class="card"><p class="sub">Aramaya uyan yetki yok.</p></div>'}</div>`}
+function vYonetim(){
+  const sh=shopSet(),sec=YM_S.some(x=>x[0]===S.ui.ym)?S.ui.ym:'ozet',miss=['phone','address'].filter(k=>!sh[k]).length;
+  const body={ozet:ymOzet,
+   isletme:()=>`<div class="card"><div class="row"><h2>İşletme bilgileri</h2><div class="sp"></div><button class="btn" data-a="sv-set">Düzenle</button></div>${miss?'<p class="sub neg" style="margin-top:0">Adres ya da telefon eksik: fiş ve formlarda boş görünür.</p>':''}<div class="sub" style="margin-top:0"><b>${esc(sh.name)}</b><br>${shopLines(sh).map(esc).join('<br>')}</div><p class="sub">Fişlerde, formlarda, sözleşmelerde, raporlarda ve etiketlerde otomatik kullanılır.</p></div>
+     ${bankCard()}<div id="pq-card-w">${pqCard()}</div>`,
+   kullanici:()=>ymUsers()+qsCard(),
+   yetki:ymYetki,
+   sistem:()=>`${duCard()}<div id="as-card">${asCard()}</div>${(()=>{const L=ymTiles().filter(x=>['yedek','sys','audit'].includes(x.id));return L.length?`<div class="card"><h2>Sistem ekranları</h2><div class="ym-grid">${L.map(ymTileHtml).join('')}</div></div>`:''})()}`};
+  return `<h1>Yönetim</h1><p class="sub" style="margin-top:-6px">İşletmenizin tüm ayarları tek yerde. Bir ayarı bulmak için <b>Tüm ayarlar</b>'da arayın.</p>
+  <div class="ym-nav" role="tablist" aria-label="Yönetim bölümleri">${YM_S.map(([k,n,i])=>`<button role="tab" class="ym-n${k===sec?' on':''}" aria-selected="${k===sec}" data-a="ym-sec" data-v="${k}">${ic(i,'sm')}<span>${esc(n)}</span></button>`).join('')}</div>
+  ${body[sec]()}`}
 
 /* ================= OLAYLAR ================= */
 const armed=(t,m)=>{if(t.dataset.armed)return true;t.dataset.armed='1';t.dataset.old=t.textContent;t.textContent=m||'Emin misiniz?';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=t.dataset.old}},3000);return false};
@@ -9088,6 +9175,8 @@ const A={
     const e=pwRule(pw);if(e)return setErr(e);
     t.disabled=true;try{const r=await fnCall('user-admin',{action:'create',full_name:n,login:l,password:pw,role});S.ul=undefined;uaDone('Kullanıcı oluşturuldu',n,r.login,pw);reload().catch(()=>{})}catch(x){t.disabled=false;setErr(msg(x))}},
   'ua-reset'(t){uaResetModal(t.dataset.id)},
+  'ym-sec'(t){S.ui.ym=t.dataset.v;try{history.replaceState(null,'','#yonetim'+(t.dataset.v==='ozet'?'':'/'+t.dataset.v))}catch(e){}render();window.scrollTo(0,0)},
+  'ym-go'(t){const x=ymTiles().find(y=>y.id===t.dataset.id);if(x)x.go()},
   'ua-pas'(){S.ui.upas=!S.ui.upas;render()},'ua-dellog'(){uaDelLog()},
   'ua-off'(t){uaOffModal(t.dataset.id)},'ua-del'(t){uaDelModal(t.dataset.id)},
   async 'ua-off-save'(t){const id=S.uaId,p=S.d.profileMap.get(id);t.disabled=true;
