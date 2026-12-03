@@ -243,6 +243,29 @@ textarea.in{min-height:64px;resize:vertical}
 .qs-lock{max-width:520px}.qs-lock a{color:var(--accent)}.qs-bar{display:flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:6px 10px;margin-bottom:10px;font-size:13px}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}.cf-ch{width:100%;height:220px;display:block}.cf-line{fill:none;stroke:var(--accent);stroke-width:2.5;vector-effect:non-scaling-stroke}.cf-th{stroke:var(--bad);stroke-dasharray:6 5;stroke-width:1.5;vector-effect:non-scaling-stroke}.cf-zero{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.cf-dot{fill:var(--accent)}.cf-dot.bad{fill:var(--bad)}.cf-ax{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
 .cf-t tr.cf-low td{background:var(--bad-soft)}.cf-t tr.cf-today td:first-child{box-shadow:inset 3px 0 0 var(--accent)}.cf-i{padding:3px 0;overflow:hidden}.cf-i+.cf-i{border-top:1px dashed var(--line)}
+.svc-ttl{all:unset;font-weight:700;cursor:pointer;color:var(--fg)}.svc-ttl:hover{color:var(--accent);text-decoration:underline}
+.svc{display:flex;flex-direction:column;gap:8px;margin-top:8px}.svc-s{border:1px solid var(--line);border-radius:10px;background:var(--surface)}.svc-s>summary{padding:10px 12px;cursor:pointer}.svc-s[open]>summary{border-bottom:1px solid var(--line)}
+.svc-b{padding:10px 12px}.svc-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0 0 8px}.svc-kv dt{color:var(--muted);font-size:13px}.svc-kv dd{margin:0;font-size:14px;word-break:break-word}
+.svc-r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}.svc-next{display:flex;align-items:center;gap:10px;margin:8px 0}
+.svb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}.svb-t{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
+.svb-t b{font-size:22px;line-height:1.1}.svb-t span{font-weight:600;font-size:13px}.svb-t small{color:var(--muted);font-size:11px}.svb-t.warn b{color:var(--warn)}.svb-t.neg b{color:var(--bad)}.svb-t.good b{color:var(--good)}.svb-t.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+@media(max-width:720px){.svb{grid-template-columns:repeat(2,minmax(0,1fr))}.svc-kv{grid-template-columns:1fr}.svc-kv dt{margin-top:4px}}
+.svz-nav{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.svz-t{flex:1 1 0;min-width:120px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.svz-t i{font-style:normal;width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line)}
+.svz-t.cur{border-color:var(--accent);color:var(--fg);font-weight:600}.svz-t.cur i{border-color:var(--accent);color:var(--accent)}.svz-t.done i{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.svz-t:disabled{opacity:.5;cursor:default}
+.svz-s{display:none}.svz-s.on{display:contents}.svz-h{margin:0 0 2px}
+.svp{display:flex;gap:4px;margin:8px 0 2px;flex-wrap:nowrap;max-width:560px}
+.svp-i{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-width:0;font-size:11px;color:var(--muted)}
+.svp-i::before{content:"";position:absolute;top:11px;left:-50%;right:50%;height:2px;background:var(--line);z-index:0}.svp-i:first-child::before{display:none}
+.svp-i.done::before,.svp-i.cur::before{background:var(--accent)}
+.svp-i i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--surface);border:2px solid var(--line);position:relative;z-index:1}
+.svp-i.done i{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.svp-i.cur i{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.svp-i b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.svp-i.cur b{color:var(--fg);font-weight:700}
+.svp-sub{font-size:13px;margin:2px 0 4px;font-weight:600}.svp-sub.warn{color:var(--warn)}.svp-sub.neg{color:var(--bad)}.svp-sub.good{color:var(--good)}
+details.svm{position:relative;display:inline-block}details.svm>summary{list-style:none;cursor:pointer}details.svm>summary::-webkit-details-marker{display:none}
+.svm-l{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:190px}
+.svm-l .btn{justify-content:flex-start;width:100%}
+@media(max-width:620px){.svp-i b{font-size:10px}}
 .sv-trk{display:flex;gap:12px;align-items:center;border:1px dashed #9aa;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:12px}.sv-trk svg{width:84px;height:84px;flex:none}.sv-trk b{display:block;font-size:13px}.sv-trk span{display:block;color:#555}.sv-trk.big svg{width:180px;height:180px}.sv-trk.big{border-color:var(--line)}.sv-trk.big span{color:var(--muted)}.sv-trk .mono{font-size:11px;word-break:break-all}
 .pill.pa{background:var(--accent-soft,rgba(10,112,184,.12));color:var(--accent)}
 #sf{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 90% at 0% 0%,#2A0E26 0%,#0E141B 55%,#081018 100%);color:#F1F5F8;display:flex;flex-direction:column;padding:clamp(16px,3vh,36px) clamp(18px,4vw,60px);cursor:none;user-select:none;font-size:clamp(15px,1.5vw,22px)}
@@ -1670,6 +1693,7 @@ const fmtSeen=t=>{if(!t)return 'hiç giriş yapmadı';const d=new Date(t);return
 /* ================= YÖNLENDİRME / ÇERÇEVE ================= */
 /* menüden bir sekmeye tıklanınca rapor ekranları kapanır, sekmenin ana sayfası açılır; menü kapanır */
 function resetReps(){S.ui.pk=null;S.ui.dwv=false;S.ui.ti_dev=false;S.ui.mrep=false;S.ui.pl_dev=false;S.ui.kz_dev=false;S.ui.kz_acc=false;S.ui.pur_rep=false;S.ui.pur_bg=false;S.ui.sh_dev=false;S.ui.sh_acc=false;S.ui.ag_dev=false;S.ui.ro_acc=false;S.ui.qrep=false}
+document.addEventListener('click',e=>{document.querySelectorAll('details.svm[open]').forEach(d=>{if(!d.contains(e.target)||(e.target.closest&&e.target.closest('.svm-l .btn')))d.open=false})});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.dnav a[href^="#"]');if(!a)return;
   const same=a.getAttribute('href')==='#'+location.hash.slice(1)||(a.getAttribute('href')==='#panel'&&!location.hash.slice(1));drawer(false);
   if(same&&S.d&&(S.ui.ti_dev||S.ui.mrep||S.ui.pl_dev||S.ui.kz_dev||S.ui.kz_acc||S.ui.pur_rep||S.ui.pur_bg||S.ui.sh_dev||S.ui.sh_acc)){resetReps();render()}});
@@ -6640,6 +6664,85 @@ const svExtLate=x=>svAtExt(x)&&!!x.external_due&&x.external_due<today();
 const svStatuses=x=>svExt(x)?['kabul','inceleme','gonderildi','dis_serviste','dondu','onay_bekliyor','parca_bekliyor','hazir','iptal']:['kabul','inceleme','onay_bekliyor','parca_bekliyor','hazir','iptal'];
 const svTone=s=>({hazir:'sold',teslim:'sold',iptal:'',onay_bekliyor:'warn',parca_bekliyor:'warn',gonderildi:'warn',dis_serviste:'warn',dondu:'sold'}[s]??'stock');
 const svOpen=x=>!['teslim','iptal'].includes(x.status);
+/* servis akışı: 5 adım + sıradaki adım (SQL durumları değişmez) */
+const SVP=['Kabul','İnceleme / Onay','Onarımda','Hazır','Teslim'];
+const svFix=x=>x.quote_status==='kabul'||!!x.warranty_service||svStockDev(x);
+function svStep(x){const s=x.status;if(s==='iptal')return -1;if(s==='teslim')return 4;if(s==='hazir')return 3;if(s==='kabul')return 0;
+  if(s==='onay_bekliyor')return 1;if(s==='inceleme')return svFix(x)?2:1;return 2}
+function svSub(x){const s=x.status,rc=S.d.contactMap.get(x.repair_contact_id);
+  if(s==='iptal')return ['İptal edildi',''];if(s==='teslim')return [svStockDev(x)?'Stoğa alındı':'Teslim edildi'+(x.delivered_at?' · '+fmtDate(x.delivered_at):''),'good'];
+  if(s==='hazir')return [svStockDev(x)?'Onarım bitti':'Teslime hazır · müşteriyi arayın','good'];
+  if(s==='kabul')return ['Cihaz alındı · incelemeye alınacak',''];
+  if(s==='onay_bekliyor')return x.quote_status==='red'?['Müşteri teklifi reddetti','neg']:['Teklif verildi'+(x.quote_amount!=null?' ('+money(x.quote_amount)+')':'')+' · müşteri onayı bekleniyor','warn'];
+  if(s==='parca_bekliyor')return ['Parça bekleniyor','warn'];
+  if(s==='gonderildi'||s==='dis_serviste')return ['Dış serviste'+(rc?' · '+rc.name:'')+(x.external_due?' · dönüş '+fmtDate(x.external_due)+(svExtLate(x)?' (geçti)':''):''),svExtLate(x)?'neg':'warn'];
+  if(s==='dondu')return ['Dış servisten döndü','good'];
+  if(svStockDev(x))return ['Onarılıyor (stok cihazı)',''];
+  if(x.quote_status==='kabul')return ['Müşteri onayladı · onarılıyor',''];if(x.warranty_service)return ['Garanti kapsamında onarılıyor',''];
+  return ['İnceleniyor · arıza tespit edilip teklif verilecek','']}
+function svNext(x){if(!svOpen(x))return null;const s=x.status,st=svStockDev(x),ext=svExt(x),B=(l,a,d)=>({l,a,d:d||''});
+  const done=()=>st?B('Onarım bitti · stoğa al','sv-stock-done'):B('Onarım bitti · hazır','sv-ready');
+  if(s==='hazir')return st?B('Stoğa al','sv-stock-done'):B('Teslim et','sv-deliver');
+  if(svAtExt(x))return B('Dış servisten döndü','sv-back');
+  if(s==='dondu')return done();
+  if(s==='onay_bekliyor')return x.quote_status==='red'?B('Onarılmadan hazır','sv-ready'):B('Teklif sonucu','sv-quote');
+  if(ext&&['kabul','inceleme','parca_bekliyor'].includes(s))return B('Dış servise gönder','sv-send');
+  if(st&&['kabul','inceleme'].includes(s))return done();
+  if(s==='kabul')return B('İncelemeye al','sv-step','inceleme');
+  if(s==='parca_bekliyor')return B('Parça geldi · onarıma devam','sv-step','inceleme');
+  return svFix(x)?done():B('Teklif ver','sv-quote')}
+function svBar(x){const k=svStep(x),[t,c]=svSub(x);if(k<0)return `<div class="svp-sub"><span class="pill">İptal</span></div>`;
+  return `<div class="svp" role="list" aria-label="Servis adımları">${SVP.map((n,i)=>`<span role="listitem" class="svp-i${i<k?' done':''}${i===k?' cur':''}"${i===k?' aria-current="step"':''}><i>${i<k?'✓':i+1}</i><b>${esc(i===4&&svStockDev(x)?'Stok':n)}</b></span>`).join('')}</div><div class="svp-sub ${c}">${esc(t)}</div>`}
+function svMenu(x){const o=svOpen(x),n=svNext(x)||{},b=(a,l,ex)=>a===n.a&&(ex||'')===(n.d||'')?'':`<button class="btn sm" data-a="${a}" data-id="${x.id}"${ex?` data-s="${ex}"`:''}>${l}</button>`,ext=svExt(x);
+  return `<details class="svm"><summary class="btn sm" aria-label="Diğer işlemler">⋯ Diğer</summary><div class="svm-l">
+   <button class="btn sm" data-a="sv-card" data-id="${x.id}">Servis kartı</button>
+   ${o?b('sv-edit','Kaydı düzenle'):''}${o&&!svStockDev(x)?b('sv-quote','Teklif'):''}
+   ${o&&!ext&&['kabul','inceleme'].includes(x.status)?b('sv-step','Parça bekliyor','parca_bekliyor'):''}
+   ${o&&ext&&['kabul','inceleme','onay_bekliyor','parca_bekliyor'].includes(x.status)?b('sv-send','Dış servise gönder'):''}
+   ${o&&!['hazir'].includes(x.status)&&!svStockDev(x)?b('sv-deliver','Hemen teslim et'):''}
+   <button class="btn sm" data-a="sv-cost" data-id="${x.id}">Gider</button><button class="btn sm" data-a="sv-forms" data-id="${x.id}">Formlar</button>
+   ${svTrackUrl(x)&&x.status!=='iptal'?`<button class="btn sm" data-a="sv-track" data-id="${x.id}">Takip bağlantısı</button>`:''}
+   <button class="btn sm" data-a="sv-hist" data-id="${x.id}">${S.ui.openSv===x.id?'Geçmişi gizle':'Geçmiş'}</button>${docBtn('service_orders',x.id)}${ntBtn('service_orders',x.id)}
+   ${o?`<button class="btn sm" data-a="sv-stm" data-id="${x.id}">Durumu elle değiştir</button>`:''}</div></details>`}
+/* modüler servis kartı */
+const svSee=()=>isOwner()||can('service_profit');
+function svSec(t,open,body,acts){return `<details class="svc-s"${open?' open':''}><summary><b>${t}</b></summary><div class="svc-b">${body}${acts?`<div class="acts">${acts}</div>`:''}</div></details>`}
+function svKv(r){return `<dl class="svc-kv">${r.filter(x=>x&&x[1]!=null&&x[1]!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`}
+function svCardModal(id){const x=S.d.service_orders.find(s=>s.id===id);if(!x)return;S.ui.svCard=id;
+  const c=S.d.contactMap.get(x.contact_id)||null,rc=S.d.contactMap.get(x.repair_contact_id),acc=x.kind==='aksesuar',k=svStep(x),o=svOpen(x),n=svNext(x),ext=svExt(x),st=svStockDev(x);
+  const B=(a,l,pri,ex)=>`<button class="btn sm${pri?' pri':''}" data-a="${a}" data-id="${x.id}"${ex?` data-s="${ex}"`:''}>${l}</button>`;
+  const ph=c&&c.phone?String(c.phone).replace(/\s/g,''):'',wa=c&&c.phone?waPhone(c.phone):'';
+  const ev=S.d.service_events.filter(e=>e.service_id===x.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const cost=(S.d.service_costs||[]).filter(q=>q.service_id===x.id);
+  const s1=svSec('Müşteri ve cihaz',k===0,svKv([['Müşteri',c?esc(c.name)+(c.phone?' · '+esc(c.phone):''):(st?'Mağaza stoğu':'—')],[acc?'Aksesuar':'Cihaz',esc(x.device)+(acc&&x.qty>1?' × '+x.qty:'')],[acc?'Seri no':'IMEI',x.imei?`<span class="mono">${esc(x.imei)}</span>`:''],
+     [acc?'Sorun':'Arıza',esc(x.issue)],['Teslim alınanlar',esc(x.accessories||'')],['Fiziksel durum',esc(x.device_condition||'')],acc?null:['Veri yedeği',x.backup_status?esc(BKL[x.backup_status]):''],acc?null:['Ekran kilidi',x.lock_left?'Müşteri bildirdi':''],
+     ['Garanti',x.warranty_service?'Garanti kapsamında (ücret alınmaz)':''],['Not',esc(x.note||'')],['Kabul',fmtDate(x.received_at)]]),
+     (ph?`<a class="btn sm" href="tel:${esc(ph)}">Ara</a>`:'')+(wa?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a>`:'')+(o?B('sv-edit','Düzenle'):''));
+  const s2=st?'':svSec('Teklif',k===1,svKv([['Durum',esc(SQL[x.quote_status||'yok'])],['Tutar',x.quote_amount!=null?money(x.quote_amount):(x.estimate!=null?'Tahmini '+money(x.estimate):'')],['Geçerlilik',x.quote_valid_until?fmtDate(x.quote_valid_until):''],
+     ['Not',esc(x.quote_note||'')],['Onay',x.approved_at?fmtDate(x.approved_at)+(x.approval_channel?' · '+esc((CHN.find(q=>q[0]===x.approval_channel)||[])[1]||x.approval_channel):'')+(x.approved_by_name?' · '+esc(x.approved_by_name):''):'']]),o?B('sv-quote','Teklif',n&&n.a==='sv-quote'):'');
+  const s3=svSec('Onarım',k===2,svKv([['Onaran',esc(RBS[x.repair_by]||'')+(rc?' · '+esc(rc.name):'')],['Sorumlu',x.assigned_to?esc(pname(x.assigned_to)):''],...(ext?[['Dosya no',x.external_ref?`<span class="mono">${esc(x.external_ref)}</span>`:''],['Gönderim',x.sent_on?fmtDate(x.sent_on):''],
+     ['Beklenen dönüş',x.external_due?`<span class="${svExtLate(x)?'neg':''}">${fmtDate(x.external_due)}${svExtLate(x)?' (geçti)':''}</span>`:''],['Döndü',x.returned_on?fmtDate(x.returned_on):'']]:[]),['Söz verilen',x.promised_date?fmtDate(x.promised_date):'']]),
+     o?[ext&&['kabul','inceleme','onay_bekliyor','parca_bekliyor'].includes(x.status)?B('sv-send','Dış servise gönder',n&&n.a==='sv-send'):'',svAtExt(x)?B('sv-back','Döndü',true):'',!ext&&['kabul','inceleme'].includes(x.status)?B('sv-step','Parça bekliyor',false,'parca_bekliyor'):'',x.status==='parca_bekliyor'?B('sv-step','Parça geldi',true,'inceleme'):''].join(''):'');
+  const s4=svSec('Masraflar',false,svSee()?(cost.map(q=>`<div class="svc-r"><span>${esc(SCKL[q.kind]||q.kind)}${q.description?' · '+esc(q.description):''}</span><b>${money(q.amount)}</b></div>`).join('')||'<div class="sub">Gider girilmedi.</div>')+`<div class="sub">Toplam gider <b>${money(svCostOf(x))}</b> · Kazanç <b>${money(svRev(x)-svCostOf(x))}</b></div>`:'<div class="sub">Parça, işçilik gibi giderleri buradan girin; tutarları yetkili kişiler görür.</div>',B('sv-cost','Gider ekle'));
+  const s5=svSec(st?'Stoğa alma':'Teslim ve garanti',k>=3,svKv([['Ücret',x.final_price!=null?money(x.final_price):''],['Teslim',x.delivered_at?fmtDate(x.delivered_at):''],['Onarım garantisi',x.warranty_days?x.warranty_days+' gün'+(x.warranty_until?' · '+fmtDate(x.warranty_until)+"'e kadar":''):'Yok'],['Yapılan işlem',esc(x.work_done||'')]]),
+     (o&&x.status==='hazir'?(st?B('sv-stock-done','Stoğa al',true):B('sv-deliver','Teslim et',true)):'')+B('sv-forms','Formlar')+(svTrackUrl(x)&&x.status!=='iptal'?B('sv-track','Takip bağlantısı'):''));
+  const s6=svSec('Geçmiş ('+ev.length+')',false,ev.map(e=>`<div class="svc-r"><span>${fmtTime(e.at)} · ${esc(SVL[e.status]||'')}${e.note?' · '+esc(e.note):''}</span><span class="sub">${e.by?esc(pname(e.by)):''}</span></div>`).join('')||'<div class="sub">Kayıt yok.</div>');
+  modal(`<h2>${esc(x.device)} <span class="mono sub">${esc(x.ticket_no)}</span></h2>${svBar(x)}
+   ${n?`<div class="svc-next"><button class="btn pri" data-a="${n.a}" data-id="${x.id}"${n.d?` data-s="${n.d}"`:''}>${esc(n.l)}</button><span class="sub">Sıradaki adım</span></div>`:''}
+   <div class="svc">${s1}${s2}${s3}${s4}${s5}${s6}</div>
+   <div class="actions">${o?`<button class="btn" data-a="sv-stm" data-id="${x.id}">Durumu elle değiştir</button>`:''}${docBtn('service_orders',x.id)}<button class="btn" data-a="close">Kapat</button></div>`);
+  const m=document.querySelector('#modal .modal');if(m)m.classList.add('wide')}
+function svBoard(){const t=today(),ev=S.d.service_events||[],since=x=>{const e=ev.filter(q=>q.service_id===x.id&&q.status===x.status).map(q=>q.at).sort().pop();return dayOf(e||x.received_at)},ago=(d,n)=>!!d&&d<=addDays(t,-n);
+  const B={onay:{t:'Onay bekleyen',h:'Teklif verildi, müşteriden cevap yok',tone:'warn',f:x=>x.status==='onay_bekliyor'&&x.quote_status==='verildi'},
+    gec:{t:'Parça / dış servis gecikmiş',h:'Dış servis dönüşü geçti ya da 5+ gündür parça bekleniyor',tone:'neg',f:x=>svOpen(x)&&(svExtLate(x)||(x.status==='parca_bekliyor'&&ago(since(x),5)))},
+    hazir:{t:'Hazır, teslim bekliyor',h:'Müşteriye haber verin',tone:'good',f:x=>x.status==='hazir'&&!svStockDev(x)},
+    soz:{t:'Söz verilen tarih geçti',h:'Müşteriyi bilgilendirin',tone:'neg',f:x=>svOpen(x)&&x.status!=='hazir'&&!!x.promised_date&&x.promised_date<t}};
+  for(const k in B)B[k].n=S.d.service_orders.filter(B[k].f).length;return B}
+function svBoardHtml(B,bk){return `<div class="svb">${Object.entries(B).map(([k,b])=>`<button class="svb-t ${b.n?b.tone:''}${bk===k?' on':''}" data-a="sv-board" data-k="${k}" aria-pressed="${bk===k}"><b>${b.n}</b><span>${esc(b.t)}</span><small>${esc(b.h)}</small></button>`).join('')}</div>${bk?`<div class="sub">Yalnız <b>${esc(B[bk].t)}</b> kayıtları gösteriliyor · <a href="#" data-a="sv-board" data-k="${bk}">Tümüne dön</a></div>`:''}`}
+function svStModal(id){const x=S.d.service_orders.find(s=>s.id===id);if(!x)return;const st=svStatuses(x);
+  modal(`<h2>Durumu elle değiştir</h2><p class="sub">${esc(x.ticket_no)} · ${esc(x.device)} · şu an: <b>${esc(SVL[x.status])}</b>. Normalde kartın üzerindeki ana düğmeyi kullanın; bu pencere düzeltme ve iptal içindir.</p>
+   <div class="form"><label class="f full">Yeni durum<select class="in" id="stm-s">${opts(SV.filter(o=>st.includes(o[0])),x.status)}</select></label></div><div class="err" id="f-err" hidden></div>
+   <div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sv-stm-save" data-id="${id}">Kaydet</button></div>`)}
 const isStaffP=p=>p.active!==false&&p.role!=='owner';
 const staffOpts=()=>S.d.profiles.filter(isStaffP).map(p=>[p.id,p.full_name]);
 /* satışı yapan: sahip kendi adına satış yapabilir (prim yazılmaz) */
@@ -6653,27 +6756,39 @@ function vServis(){
   if(q)l=l.filter(x=>[x.ticket_no,x.device,x.imei,x.issue,x.external_ref,(d.contactMap.get(x.contact_id)||{}).name,(d.contactMap.get(x.contact_id)||{}).phone,(d.contactMap.get(x.repair_contact_id)||{}).name].join(' ').toLowerCase().includes(q));
   l=l.slice().sort((a,b)=>{const oa=svOpen(a),ob=svOpen(b);if(oa!==ob)return oa?-1:1;return oa?String(a.promised_date||'9999').localeCompare(String(b.promised_date||'9999')):String(b.received_at).localeCompare(String(a.received_at))});
   const cnt=d.service_orders.filter(x=>svExt(x)&&svAtExt(x)),late=cnt.filter(svExtLate).length;
+  const bg=svBoard(),bk=u.svb||'';if(bk&&bg[bk])l=l.filter(bg[bk].f);
   const row=x=>{const c=d.contactMap.get(x.contact_id),rc=d.contactMap.get(x.repair_contact_id),lt=svOpen(x)&&x.status!=='hazir'&&x.promised_date&&x.promised_date<today(),acc=x.kind==='aksesuar';
-    const st=svStatuses(x);const stOpts=SV.filter(o=>st.includes(o[0])||o[0]===x.status).filter(o=>o[0]!=='teslim');
-    return `<div class="item"><div class="main"><b>${esc(x.device)}${acc&&x.qty>1?' × '+x.qty:''}</b> <span class="pill ${svTone(x.status)}">${esc(SVL[x.status])}</span> ${acc?'<span class="pill">Aksesuar · '+esc((RT.find(r=>r[0]===x.request_type)||[])[1]||'')+'</span>':''}<span class="pill ${svExt(x)?'warn':''}">${esc(RBS[x.repair_by]||'')}</span>${x.warranty_service?` <span class="pill"${x.warranty_ref?` title="${esc(x.warranty_ref)}"`:''}>Garanti kapsamı${x.warranty_kind&&x.warranty_kind!=='diger'?' · '+esc(({onarim:'önceki onarım',isletme:'işletme garantisi',distributor:'distribütör',paket:'Ömür Boyu paket'})[x.warranty_kind]||''):''}</span>`:''}${x.quote_status&&x.quote_status!=='yok'?` <span class="pill ${x.quote_status==='kabul'?'sold':x.quote_status==='red'?'bad':'warn'}">${SQL[x.quote_status]}</span>`:''}${svOpen(x)&&svRepeat(x)?' <span class="pill bad">Onarım garantisi içinde tekrar arıza</span>':''}${x.status==='teslim'&&x.warranty_until?` <span class="pill ${x.warranty_until>=today()?'sold':''}">Onarım garantisi ${x.warranty_until>=today()?fmtDate(x.warranty_until)+'\'e kadar':'bitti'}</span>`:''}
-    <div class="meta"><span class="mono">${esc(x.ticket_no)}</span>${svStockDev(x)?`<span class="pill ${(d.productMap.get(x.product_id)||{}).owner==='konsinye'?'warn':''}">Stok cihazı · ${(d.productMap.get(x.product_id)||{}).owner==='konsinye'?'Konsinye':'Anka'}</span>`:''}${c?`<span>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</span>`:''}${x.imei?`<span class="mono">${esc(x.imei)}</span>${dwPill(x.imei)}`:''}<span>Kabul ${fmtDate(x.received_at)}</span>${x.promised_date?`<span class="${lt?'neg':''}">Söz verilen ${fmtDate(x.promised_date)}${lt?' (geçti)':''}</span>`:''}${x.assigned_to?`<span>${esc(pname(x.assigned_to))}</span>`:''}</div>
+    return `<div class="item"><div class="main"><button class="svc-ttl" data-a="sv-card" data-id="${x.id}" title="Servis kartını aç">${esc(x.device)}${acc&&x.qty>1?' × '+x.qty:''}</button> ${acc?'<span class="pill">Aksesuar · '+esc((RT.find(r=>r[0]===x.request_type)||[])[1]||'')+'</span>':''}<span class="pill ${svExt(x)?'warn':''}">${esc(RBS[x.repair_by]||'')}</span>${x.warranty_service?` <span class="pill"${x.warranty_ref?` title="${esc(x.warranty_ref)}"`:''}>Garanti kapsamı${x.warranty_kind&&x.warranty_kind!=='diger'?' · '+esc(({onarim:'önceki onarım',isletme:'işletme garantisi',distributor:'distribütör',paket:'Ömür Boyu paket'})[x.warranty_kind]||''):''}</span>`:''}${x.quote_status&&x.quote_status!=='yok'?` <span class="pill ${x.quote_status==='kabul'?'sold':x.quote_status==='red'?'bad':'warn'}">${SQL[x.quote_status]}</span>`:''}${svOpen(x)&&svRepeat(x)?' <span class="pill bad">Onarım garantisi içinde tekrar arıza</span>':''}${x.status==='teslim'&&x.warranty_until?` <span class="pill ${x.warranty_until>=today()?'sold':''}">Onarım garantisi ${x.warranty_until>=today()?fmtDate(x.warranty_until)+'\'e kadar':'bitti'}</span>`:''}
+    ${svBar(x)}<div class="meta"><span class="mono">${esc(x.ticket_no)}</span>${svStockDev(x)?`<span class="pill ${(d.productMap.get(x.product_id)||{}).owner==='konsinye'?'warn':''}">Stok cihazı · ${(d.productMap.get(x.product_id)||{}).owner==='konsinye'?'Konsinye':'Anka'}</span>`:''}${c?`<span>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</span>`:''}${x.imei?`<span class="mono">${esc(x.imei)}</span>${dwPill(x.imei)}`:''}<span>Kabul ${fmtDate(x.received_at)}</span>${x.promised_date?`<span class="${lt?'neg':''}">Söz verilen ${fmtDate(x.promised_date)}${lt?' (geçti)':''}</span>`:''}${x.assigned_to?`<span>${esc(pname(x.assigned_to))}</span>`:''}</div>
     ${svExt(x)?`<div class="meta"><span>Onaran: <b>${esc(rc?rc.name:RBS[x.repair_by])}</b></span>${x.external_ref?`<span>Dosya no <span class="mono">${esc(x.external_ref)}</span></span>`:''}${x.sent_on?`<span>Gönderim ${fmtDate(x.sent_on)}</span>`:''}${x.external_due?`<span class="${svExtLate(x)?'neg':''}">Beklenen dönüş ${fmtDate(x.external_due)}${svExtLate(x)?' (geçti)':''}</span>`:''}${x.returned_on?`<span>Döndü ${fmtDate(x.returned_on)}${x.external_result?' · '+esc({onarildi:'onarıldı',degisti:'değiştirildi',onarilamadi:'onarılamadı',diger:'diğer'}[x.external_result]):''}</span>`:''}${x.external_cost!=null?`<span>Dış servis maliyeti ${money(x.external_cost)}</span>`:''}</div>`:''}
     ${svMoneyLine(x)}<div class="meta"><span>${acc?'Sorun':'Arıza'}: ${esc(x.issue)}</span>${x.accessories?`<span>Teslim alınan: ${esc(x.accessories)}</span>`:''}</div>${x.note?`<div class="meta"><span>${esc(x.note)}</span></div>`:''}
     ${u.openSv===x.id?`<div style="margin-top:8px">${d.service_events.filter(e=>e.service_id===x.id).sort((a,b)=>String(a.at).localeCompare(String(b.at))).map(e=>`<div class="sub">${fmtTime(e.at)} · ${esc(SVL[e.status]||'')}${e.note?' · '+esc(e.note):''}${e.by?' · '+esc(pname(e.by)):''}</div>`).join('')||'<div class="sub">Kayıt yok.</div>'}</div>`:''}</div>
     <div class="side"><div class="sub num">${x.final_price!=null?'Ücret <b>'+money(x.final_price)+'</b>':(x.estimate!=null?'Tahmini '+money(x.estimate):'')}</div>
-    ${svOpen(x)?`<select class="in" data-c="svstatus" data-id="${x.id}" style="width:auto" aria-label="Durum">${opts(stOpts,x.status)}</select>`:''}
-    <div class="acts">${ntBtn('service_orders',x.id)}${svTrackUrl(x)&&x.status!=='iptal'?`<button class="btn sm" data-a="sv-track" data-id="${x.id}">Takip</button>`:''}${svOpen(x)&&svExt(x)&&['kabul','inceleme','onay_bekliyor','parca_bekliyor'].includes(x.status)?`<button class="btn sm" data-a="sv-send" data-id="${x.id}">Dış servise gönder</button>`:''}${svOpen(x)&&svAtExt(x)?`<button class="btn sm" data-a="sv-back" data-id="${x.id}">Döndü</button>`:''}${svOpen(x)&&x.status==='dondu'?`<button class="btn sm" data-a="sv-ready" data-id="${x.id}">Hazır yap</button>`:''}${svOpen(x)?(svStockDev(x)?`<button class="btn sm pri" data-a="sv-stock-done" data-id="${x.id}">Onarım bitti · stoğa al</button>`:`<button class="btn sm pri" data-a="sv-deliver" data-id="${x.id}">Teslim et</button>`):''}${svOpen(x)?`<button class="btn sm" data-a="sv-quote" data-id="${x.id}">Teklif</button>`:''}<button class="btn sm" data-a="sv-cost" data-id="${x.id}">Gider</button><button class="btn sm" data-a="sv-forms" data-id="${x.id}">Formlar</button><button class="btn sm" data-a="sv-hist" data-id="${x.id}">Geçmiş</button>${docBtn('service_orders',x.id)}${svOpen(x)?`<button class="btn sm" data-a="sv-edit" data-id="${x.id}">Düzenle</button>`:''}</div></div></div>`};
+    <div class="acts">${(n=>n?`<button class="btn sm pri" data-a="${n.a}" data-id="${x.id}"${n.d?` data-s="${n.d}"`:''}>${esc(n.l)}</button>`:'')(svNext(x))}${x.status==='hazir'&&!svStockDev(x)&&c&&c.phone?`<a class="btn sm" href="tel:${esc(String(c.phone).replace(/\s/g,''))}">Ara</a>`:''}${svMenu(x)}</div></div></div>`};
   return `${svHead()}
-  ${cnt.length?`<div class="sub">Dış serviste ${cnt.length} kayıt var${late?` · <b class="neg">${late} tanesinin beklenen dönüş tarihi geçti</b>`:''}.</div>`:''}
+  ${svBoardHtml(bg,bk)}
+  ${cnt.length&&!bk?`<div class="sub">Dış serviste ${cnt.length} kayıt var${late?` · <b class="neg">${late} tanesinin beklenen dönüş tarihi geçti</b>`:''}.</div>`:''}
   <div class="row"><div class="seg">${[['acik','Açık'],['hazir','Hazır'],['dis','Dış serviste'],['tum','Tümü']].map(([v,t])=>`<button data-a="svfilter" data-v="${v}" aria-pressed="${f===v}">${t}</button>`).join('')}</div>
   <select class="in" data-c="svsel" data-f="svk" style="width:auto" aria-label="Tür">${opts([['','Telefon + aksesuar'],['telefon','Yalnız telefon'],['aksesuar','Yalnız aksesuar']],fk)}</select>
   <select class="in" data-c="svsel" data-f="svr" style="width:auto" aria-label="Onaran">${opts([['','Tüm onaran taraflar'],...RB.map(r=>[r[0],RBS[r[0]]])],fr)}</select>
   <input class="in" id="svq" type="search" placeholder="Fiş no, cihaz, IMEI, müşteri, dosya no" value="${esc(u.svq||'')}" style="max-width:320px"></div>
   <div class="card">${l.map(row).join('')||'<div class="empty">Bu görünümde servis kaydı yok.</div>'}</div>`}
 function svRbToggle(){const v=g('sv-rb'),ex=document.getElementById('sv-ext');if(ex)ex.style.display=v==='anka'?'none':'contents';const h=document.getElementById('sv-rbh');if(h)h.textContent={anka:'Cihaz mağazada, kendi teknik servisimizde onarılır.',anlasmali:'Anlaşmalı servis firmasını seçin; cihaz oraya gönderilir ve dönüşü takip edilir.',kvk:'Cihaz KVK yetkili servisine gönderilir; dosya ve dönüş tarihini takip edin.',ithalatci:'Cihaz ithalatçı firmaya gönderilir; dosya ve dönüş tarihini takip edin.',distributor:'Cihaz distribütöre gönderilir; dosya ve dönüş tarihini takip edin.'}[v]||''}
+/* servis kabul formu: 3 adım (aynı alanlar, aynı kayıt) */
+const SVZ=['Müşteri ve cihaz','Arıza ve durum','Onarım ve teslim'];
+function svWzNav(e){return `<div class="svz-nav" role="tablist">${SVZ.map((t,i)=>`<button type="button" role="tab" class="svz-t" data-a="sv-wz" data-s="${i+1}"><i>${i+1}</i>${t}</button>`).join('')}</div>`}
+function svWz(n){const z=S.svz;if(!z)return;z.st=Math.max(1,Math.min(3,n));z.max=Math.max(z.max,z.st);
+  document.querySelectorAll('#modal .svz-s').forEach(d=>d.classList.toggle('on',+d.dataset.st===z.st));
+  document.querySelectorAll('#modal .svz-t').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('cur',k===z.st);b.classList.toggle('done',k<z.st||(z.edit&&k!==z.st));b.disabled=k>z.max;b.setAttribute('aria-selected',k===z.st)});
+  const h=(id,v)=>{const el=document.getElementById(id);if(el)el.hidden=!v};h('svz-back',z.st>1);h('svz-next',z.st<3);h('svz-save',z.edit||z.st===3);
+  const er=document.getElementById('f-err');if(er)er.hidden=true;const f=document.querySelector('#modal .svz-s.on .in');if(f&&!z.edit)setTimeout(()=>{try{f.focus()}catch{}},30)}
+function svWzCheck(st){const z=S.svz||{},acc=z.acc;
+  if(st===1){if(!g('sv-dev'))return acc?'Aksesuarı yazın.':'Cihazın marka / modelini yazın.';if(!acc){const id=(document.getElementById('svz-save')||{dataset:{}}).dataset.id,oo=id&&S.d.service_orders.find(o=>o.id===id),im=g('sv-imei');if(!(oo&&(oo.imei||'')===im)){const le=imeiLenErr(im);if(le)return le}}}
+  if(st===2&&!g('sv-iss'))return acc?'Sorunu yazın.':'Arızayı / yapılacak işlemi yazın.';return ''}
 function svModal(x,k){
   const e=!!x;x=x||{};k=x.kind||k||'telefon';const acc=k==='aksesuar',rb=x.repair_by||'anka';
-  modal(`<h2>${e?'Servis kaydını düzenle':(acc?'Yeni aksesuar servis kaydı':'Yeni telefon servis kaydı')}</h2><div class="form" data-kind="${k}">
+  modal(`<h2>${e?'Servis kaydını düzenle':(acc?'Yeni aksesuar servis kaydı':'Yeni telefon servis kaydı')}</h2>${svWzNav(e)}<div class="form" data-kind="${k}">
+   <div class="svz-s" data-st="1"><p class="sub full svz-h">${acc?'Aksesuarı ve (varsa) müşteriyi seçin.':'Müşteriyi seçin, cihazı yazın ve IMEI\'yi okutun; garanti ve satış bilgisi kendiliğinden kontrol edilir.'}</p>
    ${csel('sv-c','musteri',x.contact_id,acc?'Müşteri (mağaza stoğu ise boş bırakın)':'Müşteri')}
    ${acc?`<label class="f full">Aksesuar (stoktan seçin veya yazın)<input class="in" id="sv-dev" list="sv-dl" autocomplete="off" value="${esc(x.device)}"><datalist id="sv-dl">${S.d.accessories.filter(a=>a.active!==false).map(a=>`<option value="${esc(a.name)}">`).join('')}</datalist></label>
    <label class="f">Adet<input class="in" id="sv-qty" type="number" min="1" step="1" inputmode="numeric" value="${x.qty||1}"></label>
@@ -6681,26 +6796,28 @@ function svModal(x,k){
    <label class="f">Seri no / parti (varsa)<input class="in mono" id="sv-imei" value="${esc(x.imei)}"></label>`
    :`<label class="f full">Cihaz (marka / model)<input class="in" id="sv-dev" value="${esc(x.device)}"></label>
    <label class="f">IMEI<span class="inl"><input class="in mono" id="sv-imei" value="${esc(x.imei)}" ${imA()}><button type="button" class="btn sm" data-a="scan" data-t="sv-imei" aria-label="Kamerayla okut">Tara</button></span></label>${svwInst()?'<div class="full" id="sv-wck"></div>':''}`}
-   <label class="f">Tahmini ücret (₺)<input class="in" id="sv-est" type="number" min="0" step="0.01" inputmode="decimal" value="${x.estimate==null?'':x.estimate}"></label>
+   </div><div class="svz-s" data-st="2"><p class="sub full svz-h">Arızayı ve cihazın teslim alındığı hâli yazın.</p>
    <label class="f full">${acc?'Sorun (çalışmıyor, kırık, hatalı ürün...)':'Arıza / yapılacak işlem'}<textarea class="in" id="sv-iss" style="min-height:70px;font-family:var(--font);font-size:14px">${esc(x.issue)}</textarea></label>
    ${acc?'':`<label class="f full">Teslim alınan aksesuarlar (şarj aleti, kılıf, SIM...)<input class="in" id="sv-acc" value="${esc(x.accessories)}"></label>`}
+   <label class="f full">Cihazın fiziksel durumu (çizik, kırık, ıslak, açılmıyor...)<input class="in" id="sv-cond" maxlength="300" value="${esc(x.device_condition)}"></label>
+   ${acc?'':`<label class="f">Veri yedeği<select class="in" id="sv-bk">${opts([['','- belirtilmedi -'],['alindi','Yedek alındı'],['alinmadi','Yedek alınmadı'],['reddedildi','Müşteri yedek almayı reddetti'],['gerek_yok','Yedek gerekmiyor']],x.backup_status||'')}</select></label>
+   <label class="chk"><input id="sv-lock" type="checkbox" ${x.lock_left?'checked':''}> Ekran kilidi şifresi müşteri tarafından bildirildi (şifreyi sisteme yazmayın)</label>`}
+   <label class="f">Tahmini ücret (₺)<input class="in" id="sv-est" type="number" min="0" step="0.01" inputmode="decimal" value="${x.estimate==null?'':x.estimate}"></label>
+   </div><div class="svz-s" data-st="3"><p class="sub full svz-h">Onarımı kimin yapacağını ve müşteriye söz verdiğiniz tarihi seçin.</p>
    <label class="f full">Onarımı kim yapacak?<select class="in" id="sv-rb" data-c="svrb">${opts(RB,rb)}</select><span class="sub" id="sv-rbh"></span></label>
    <div id="sv-ext" style="display:${rb==='anka'?'none':'contents'}">
     ${csel('sv-rc','firma',x.repair_contact_id,'Servis / firma')}
     <label class="f">Servis dosya / takip no<input class="in mono" id="sv-ref" maxlength="60" value="${esc(x.external_ref)}"></label>
     <label class="f">Beklenen dönüş tarihi<input class="in" id="sv-ed" type="date" value="${esc(x.external_due)}"></label>
-    <label class="f">Dış servis maliyeti (₺)<input class="in" id="sv-cost" type="number" min="0" step="0.01" inputmode="decimal" value="${x.external_cost==null?'':x.external_cost}"></label>
+    ${svSee()?`<label class="f">Dış servis maliyeti (₺)<input class="in" id="sv-cost" type="number" min="0" step="0.01" inputmode="decimal" value="${x.external_cost==null?'':x.external_cost}"></label>`:`<input type="hidden" id="sv-cost" value="${x.external_cost==null?'':x.external_cost}">`}
    </div>
    <label class="f">Söz verilen teslim tarihi<input class="in" id="sv-due" type="date" value="${esc(x.promised_date)}"></label>
    <label class="f">Teknisyen / sorumlu<select class="in" id="sv-as">${opts([['','- seçilmedi -'],...staffOpts()],x.assigned_to||'')}</select></label>
-   <label class="f full">Cihazın fiziksel durumu (çizik, kırık, ıslak, açılmıyor...)<input class="in" id="sv-cond" maxlength="300" value="${esc(x.device_condition)}"></label>
-   ${acc?'':`<label class="f">Veri yedeği<select class="in" id="sv-bk">${opts([['','- belirtilmedi -'],['alindi','Yedek alındı'],['alinmadi','Yedek alınmadı'],['reddedildi','Müşteri yedek almayı reddetti'],['gerek_yok','Yedek gerekmiyor']],x.backup_status||'')}</select></label>
-   <label class="chk"><input id="sv-lock" type="checkbox" ${x.lock_left?'checked':''}> Ekran kilidi şifresi müşteri tarafından bildirildi (şifreyi sisteme yazmayın)</label>`}
    <label class="f">Onarım garantisi (gün, 0 = yok)<input class="in" id="sv-wd" type="number" min="0" max="730" step="1" inputmode="numeric" value="${x.warranty_days==null?shopSet().wdays:x.warranty_days}"></label>
    <div class="sub full" id="sv-rep"></div>
    <label class="chk full"><input id="sv-war" type="checkbox" ${x.warranty_service?'checked':''}> Garanti kapsamında (müşteriden ücret alınmaz)</label>
-   <label class="f full">Not<input class="in" id="sv-note" value="${esc(x.note)}"></label></div>
-  <div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sv-save" data-id="${e?x.id:''}" data-k="${k}">Kaydet</button></div>`);S.svw={kind:x.warranty_kind||null,ref:x.warranty_ref||null,auto:!e,touched:false,data:null};svRbToggle();svRepHint()}
+   <label class="f full">Not<input class="in" id="sv-note" value="${esc(x.note)}"></label></div></div>
+  <div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn" data-a="sv-wz" data-s="-1" id="svz-back">← Geri</button><button class="btn pri" data-a="sv-wz" data-s="+1" id="svz-next">İleri →</button><button class="btn pri" data-a="sv-save" data-id="${e?x.id:''}" data-k="${k}" id="svz-save">Kaydet</button></div>`);S.svw={kind:x.warranty_kind||null,ref:x.warranty_ref||null,auto:!e,touched:false,data:null};S.svz={st:1,max:e?3:1,edit:e,acc};svRbToggle();svRepHint();svWz(1)}
 function svSendModal(id){
   const x=S.d.service_orders.find(s=>s.id===id);
   modal(`<h2>Dış servise gönder</h2><p class="sub">${esc(x.ticket_no)} · ${esc(x.device)} · ${esc(RBS[x.repair_by])}</p><div class="form">
@@ -6714,7 +6831,7 @@ function svBackModal(id){
   modal(`<h2>Dış servisten döndü</h2><p class="sub">${esc(x.ticket_no)} · ${esc(x.device)}</p><div class="form">
    <label class="f">Dönüş tarihi<input class="in" id="bb-date" type="date" value="${today()}"></label>
    <label class="f">Sonuç<select class="in" id="bb-res">${opts([['onarildi','Onarıldı'],['degisti','Değiştirildi (yeni ürün/cihaz geldi)'],['onarilamadi','Onarılamadı'],['diger','Diğer']],'onarildi')}</select></label>
-   <label class="f">Dış servis maliyeti (₺)<input class="in" id="bb-cost" type="number" min="0" step="0.01" inputmode="decimal" value="${x.external_cost==null?'':x.external_cost}"></label></div>
+   ${svSee()?`<label class="f">Dış servis maliyeti (₺)<input class="in" id="bb-cost" type="number" min="0" step="0.01" inputmode="decimal" value="${x.external_cost==null?'':x.external_cost}"></label>`:`<input type="hidden" id="bb-cost" value="${x.external_cost==null?'':x.external_cost}">`}</div>
   <p class="sub">Maliyeti Kasa'dan "Masraf" olarak ayrıca girmeyi unutmayın.</p>
   <div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sv-back-do" data-id="${id}">Döndü olarak kaydet</button></div>`)}
 function svDeliverModal(id){
@@ -9393,20 +9510,29 @@ const A={
   'ir-sup'(t){S.ui.irv=t.dataset.v;render();window.scrollTo(0,0)},
   'ir-csv'(){const n=irCsv();toast(n+' kayıt indirildi')},
   'sv-new'(t){svModal(null,t.dataset.k)},'sv-edit'(t){svModal(S.d.service_orders.find(x=>x.id===t.dataset.id))},
-  svfilter(t){S.ui.svf=t.dataset.v;render()},
+  svfilter(t){S.ui.svf=t.dataset.v;S.ui.svb='';render()},
+  async 'sv-step'(t){const card=!!document.querySelector('#modal .svc'),r=await sb.from('service_orders').update({status:t.dataset.s}).eq('id',t.dataset.id);if(r.error)return toast(msg(r.error),true);toast('Durum güncellendi');await reload();if(card)svCardModal(t.dataset.id)},
+  'sv-stm'(t){svStModal(t.dataset.id)},
+  'sv-card'(t){svCardModal(t.dataset.id)},
+  'sv-board'(t,e){if(e&&e.preventDefault)e.preventDefault();const k=t.dataset.k;S.ui.svb=S.ui.svb===k?'':k;if(S.ui.svb)S.ui.svf='tum';render()},
+  async 'sv-stm-save'(t){const v=g('stm-s'),id=t.dataset.id;if(v==='iptal'&&!armed(t,'Kaydı iptal et?'))return;
+    const r=await sb.from('service_orders').update({status:v}).eq('id',id);if(r.error)return setErr(msg(r.error));closeModal();toast('Durum güncellendi');reload()},
   'sv-hist'(t){S.ui.openSv=S.ui.openSv===t.dataset.id?'':t.dataset.id;render()},
   async 'sv-save'(t){const id=t.dataset.id,dev=g('sv-dev'),iss=g('sv-iss'),k=t.dataset.k||'telefon',acc=k==='aksesuar',rb=g('sv-rb')||'anka';
+    if(S.svz&&document.querySelector('#modal .svz-s'))for(const st of [1,2]){const m=svWzCheck(st);if(m){svWz(st);return setErr(m)}}
     if(!dev||!iss)return setErr(acc?'Aksesuarı ve sorunu yazın.':'Cihaz ve arıza bilgisini yazın.');
     const qty=acc?Math.round(nv('sv-qty')||0):1;if(acc&&qty<1)return setErr('Adet en az 1 olmalı.');
     if(!acc){const im=g('sv-imei'),oo=id&&S.d.service_orders.find(o=>o.id===id);if(!(oo&&(oo.imei||'')===im)){const le=imeiLenErr(im);if(le)return setErr(le)}}
-    try{const c=await resolveContact('musteri','sv-c');if(!c&&!acc&&!(id&&(S.d.service_orders.find(o=>o.id===id)||{}).from_stock))return setErr('Müşteri seçin veya yeni müşteri ekleyin.');
-      let rc=null;if(rb!=='anka'){rc=await resolveContact('firma','sv-rc');if(!rc&&rb==='anlasmali')return setErr('Anlaşmalı servis firmasını seçin veya yeni firma ekleyin.')}
+    try{const c=await resolveContact('musteri','sv-c');if(!c&&!acc&&!(id&&(S.d.service_orders.find(o=>o.id===id)||{}).from_stock)){if(S.svz)svWz(1);return setErr('Müşteri seçin veya yeni müşteri ekleyin.')}
+      let rc=null;if(rb!=='anka'){rc=await resolveContact('firma','sv-rc');if(!rc&&rb==='anlasmali'){if(S.svz)svWz(3);return setErr('Anlaşmalı servis firmasını seçin veya yeni firma ekleyin.')}}
       const am=acc?ordAccMatch(dev):null;
       const o={kind:k,contact_id:c||null,device:dev,imei:g('sv-imei')||null,issue:iss,accessories:acc?null:(g('sv-acc')||null),estimate:nv('sv-est'),promised_date:g('sv-due')||null,assigned_to:g('sv-as')||null,warranty_service:document.getElementById('sv-war').checked,...(svwInst()?(document.getElementById('sv-war').checked?{warranty_kind:(S.svw&&S.svw.kind)||'diger',warranty_ref:(S.svw&&S.svw.kind&&S.svw.ref)||null}:{warranty_kind:null,warranty_ref:null}):{}),note:g('sv-note')||null,
         repair_by:rb,repair_contact_id:rc||null,external_ref:rb==='anka'?null:(g('sv-ref')||null),external_due:rb==='anka'?null:(g('sv-ed')||null),external_cost:rb==='anka'?null:nv('sv-cost'),
         accessory_id:am?am.id:null,qty,request_type:acc?g('sv-rt'):'tamir',device_condition:g('sv-cond')||null,lock_left:!acc&&!!(document.getElementById('sv-lock')||{}).checked,backup_status:acc?null:(g('sv-bk')||null),warranty_days:Math.max(0,Math.min(730,Math.round(nv('sv-wd')||0)))};
       const r=id?await sb.from('service_orders').update(o).eq('id',id):await sb.from('service_orders').insert({...o,branch_id:S.me.branch_id});
       if(r.error)throw r.error;toast('Servis kaydı kaydedildi');closeModal();await reload()}catch(e){setErr(msg(e))}},
+  'sv-wz'(t){const z=S.svz;if(!z)return;const v=t.dataset.s,to=v==='+1'?z.st+1:v==='-1'?z.st-1:+v;
+    if(to>z.st&&!z.edit){for(let k=z.st;k<to;k++){const m=svWzCheck(k);if(m){svWz(k);return setErr(m)}}}svWz(to)},
   'sv-wset'(){const d=S.svw&&S.svw.data,w=document.getElementById('sv-war');if(!d||!w)return;w.checked=true;S.svw.kind=d.best;S.svw.ref=d.ref;S.svw.touched=true;S.svw.autoSet=false;svwDraw()},
   'sv-deliver'(t){svDeliverModal(t.dataset.id)},
   'sv-stock'(t){svStockModal(t.dataset.id)},
@@ -9416,7 +9542,7 @@ const A={
   async 'sv-stock-done'(t){if(!armed(t,'Cihaz stoğa alınacak · tekrar tıklayın'))return;
     try{await call('deliver_service',{p_service:t.dataset.id,p_price:0,p_payments:[],p_note:null},'Onarım bitti; cihaz stokta');await reload()}catch(e){delete t.dataset.armed;toast(msg(e),true)}},
   'sv-send'(t){svSendModal(t.dataset.id)},'sv-back'(t){svBackModal(t.dataset.id)},
-  async 'sv-ready'(t){const r=await sb.from('service_orders').update({status:'hazir'}).eq('id',t.dataset.id);r.error?toast(msg(r.error),true):(toast('Durum güncellendi'),reload())},
+  async 'sv-ready'(t){const card=!!document.querySelector('#modal .svc'),r=await sb.from('service_orders').update({status:'hazir'}).eq('id',t.dataset.id);if(r.error)return toast(msg(r.error),true);toast('Durum güncellendi');await reload();if(card)svCardModal(t.dataset.id)},
   async 'sv-send-do'(t){try{const x=S.d.service_orders.find(s=>s.id===t.dataset.id),rc=await resolveContact('firma','ss-rc');if(!rc&&x.repair_by==='anlasmali')return setErr('Anlaşmalı servis firmasını seçin.');
     const dt=g('ss-date')||today();const r=await sb.from('service_orders').update({status:'gonderildi',repair_contact_id:rc||null,sent_on:dt,external_ref:g('ss-ref')||null,external_due:g('ss-due')||null}).eq('id',t.dataset.id);if(r.error)throw r.error;toast('Dış servise gönderildi');closeModal();await reload()}catch(e){setErr(msg(e))}},
   async 'sv-back-do'(t){try{const r=await sb.from('service_orders').update({status:'dondu',returned_on:g('bb-date')||today(),external_result:g('bb-res'),external_cost:nv('bb-cost')}).eq('id',t.dataset.id);if(r.error)throw r.error;toast('Dış servisten döndü');closeModal();await reload()}catch(e){setErr(msg(e))}},
