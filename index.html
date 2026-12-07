@@ -10167,7 +10167,10 @@ const ntLive=n=>!n.deleted_at&&!n.archived;
 const ntPeriod=(p,d)=>NT().notes.find(n=>n.period===p&&n.period_date===d&&!n.deleted_at&&ntMine(n));
 const NT_TPL=document.createElement('template');
 function ntPlain(html){NT_TPL.innerHTML=String(html||'').replace(/<(br|\/p|\/div|\/li|\/h\d|\/blockquote)\b[^>]*>/gi,' $&');return NT_TPL.content.textContent.replace(/\s+/g,' ').trim()}
-const ntTitle=n=>(n.title||'').trim()||ntPlain(n.body).slice(0,60)||(n.kind==='is'?'Adsız yapılacak':'Adsız not');
+const ntPerName=n=>{const d=n.period_date||'';if(n.period==='gun')return 'Günlük not · '+ntLong(d);if(n.period==='hafta')return 'Haftalık not · '+fmtDate(d)+' haftası';return 'Aylık not · '+(d?MONN[parse(d).getMonth()]+' '+parse(d).getFullYear():'')};
+const ntTitle=n=>(n.title||'').trim()||(n.period?ntPerName(n):'')||ntPlain(n.body).slice(0,60)||(n.kind==='is'?'Adsız yapılacak':'Adsız not');
+/* dolu dönem (günlük / haftalık / aylık) notları Tüm notlar'da da görünür */
+const ntPerHas=n=>!!n.period&&!!(ntPlain(n.body).trim()||(n.checklist||[]).length||(n.title||'').trim());
 /* güvenli HTML: yalnız biçim etiketleri; betik, görsel, olay öznitelikleri silinir (paylaşılan notlar da bu yoldan gösterilir) */
 const NT_OK=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','DEL','H1','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','A','SPAN','CODE','PRE','MARK']);
 const NT_DROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','TEMPLATE','SVG','MATH','FORM','INPUT','BUTTON','TEXTAREA','SELECT','IMG','VIDEO','AUDIO','SOURCE','PICTURE','CANVAS','NOSCRIPT','TITLE','HEAD','BASE','FRAME','FRAMESET']);
@@ -10364,16 +10367,16 @@ function ntMonth(){const N=NT(),m=N.mon||monthStart(today()),t=today(),x=parse(m
     <section class="card nt-pnote"><h2>Ayın notu ve hedefleri</h2>${ntPeriodEd('ay',m,'Bu ayın hedefleri, planları ve değerlendirmesi…')}</section>`}
 
 /* ---------- Tüm notlar ---------- */
-function ntSideList(){const N=NT(),me=S.user.id,A=N.notes.filter(n=>!n.period),own=A.filter(n=>n.owner_id===me),L=A.filter(ntLive);
+function ntSideList(){const N=NT(),me=S.user.id,A=N.notes.filter(n=>!n.period||ntPerHas(n)),own=A.filter(n=>n.owner_id===me),L=A.filter(ntLive);
   const tags={};L.forEach(n=>(n.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
-  return {items:[['all','Tümü','note',L.length],['pin','Sabitlenenler','pin',L.filter(n=>n.pinned).length],['not','Notlar','file',L.filter(n=>n.kind==='not').length],['is','Yapılacaklar','check',L.filter(n=>n.kind==='is'&&!n.done).length],
+  return {items:[['all','Tümü','note',L.length],['pin','Sabitlenenler','pin',L.filter(n=>n.pinned).length],['not','Notlar','file',L.filter(n=>n.kind==='not').length],['is','Yapılacaklar','check',L.filter(n=>n.kind==='is'&&!n.done).length],['per','Günlük / dönem notları','cal',L.filter(n=>n.period).length],
     ['shared','Benimle paylaşılanlar','users',L.filter(n=>n.owner_id!==me).length],['mine-sh','Paylaştıklarım','share',L.filter(n=>n.owner_id===me&&N.shares.some(s=>s.note_id===n.id)).length]],
     folders:N.folders.map(f=>[f,L.filter(n=>n.folder_id===f.id&&n.owner_id===me).length]),tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'tr')),
     links:N.noLinks?[]:NL_ORDER.map(k=>[k,L.filter(n=>N.links.some(l=>l.note_id===n.id&&l.ref_table===k)).length]).filter(x=>x[1]),
     arch:own.filter(n=>n.archived&&!n.deleted_at).length,trash:N.notes.filter(n=>n.owner_id===me&&n.deleted_at).length}}
-function ntFiltered(){const N=NT(),s=N.side,me=S.user.id;let L=N.notes.filter(n=>!n.period||s==='cop');
+function ntFiltered(){const N=NT(),s=N.side,me=S.user.id;let L=N.notes.filter(n=>!n.period||s==='cop'||ntPerHas(n));
   if(s==='cop')L=L.filter(n=>n.deleted_at&&n.owner_id===me);else if(s==='arsiv')L=L.filter(n=>n.archived&&!n.deleted_at&&n.owner_id===me);else{L=L.filter(ntLive);
-    if(s==='pin')L=L.filter(n=>n.pinned);else if(s==='not')L=L.filter(n=>n.kind==='not');else if(s==='is')L=L.filter(n=>n.kind==='is');else if(s==='shared')L=L.filter(n=>n.owner_id!==me);
+    if(s==='pin')L=L.filter(n=>n.pinned);else if(s==='per')L=L.filter(n=>n.period);else if(s==='not')L=L.filter(n=>n.kind==='not');else if(s==='is')L=L.filter(n=>n.kind==='is');else if(s==='shared')L=L.filter(n=>n.owner_id!==me);
     else if(s==='mine-sh')L=L.filter(n=>n.owner_id===me&&N.shares.some(x=>x.note_id===n.id));else if(s.startsWith('f:'))L=L.filter(n=>n.folder_id===s.slice(2)&&n.owner_id===me);else if(s.startsWith('t:'))L=L.filter(n=>(n.tags||[]).includes(s.slice(2)));else if(s.startsWith('l:'))L=L.filter(n=>N.links.some(l=>l.note_id===n.id&&l.ref_table===s.slice(2)))}
   const so=N.sort,cmp=so==='olus'?(a,b)=>String(b.created_at).localeCompare(String(a.created_at)):so==='baslik'?(a,b)=>ntTitle(a).localeCompare(ntTitle(b),'tr'):so==='tarih'?(a,b)=>String(a.due_date||'9999').localeCompare(String(b.due_date||'9999'))||ntCmp(a,b):(a,b)=>String(b.updated_at).localeCompare(String(a.updated_at));
   return L.sort((a,b)=>(s!=='cop'&&s!=='arsiv'?(b.pinned-a.pinned):0)||(a.kind==='is'&&b.kind==='is'&&so!=='baslik'?a.done-b.done:0)||cmp(a,b))}
