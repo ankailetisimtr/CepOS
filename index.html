@@ -197,6 +197,26 @@ html.dopen .drawer{transform:none;visibility:visible}html.dopen .drawer-ov{opaci
 .dnav .pdot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--pink)}
 .dnav .none{padding:18px 12px;color:var(--muted)}
 .dfoot{border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+/* masaüstü kenar çubuğu: fareli geniş ekranda menü sol kenarda simgeli durur, üzerine gelince açılır, imleç çekilince daralır */
+html.rail body{padding-left:84px}
+html.rail header.top [data-a="drawer-open"].ib,html.rail header.top .brand{display:none}
+html.rail .drawer-ov{display:none}
+html.rail.dopen body{overflow:auto}
+html.rail .drawer{transform:none;visibility:visible;width:68px;max-width:none;z-index:48;overflow:hidden;white-space:nowrap;transition:width .16s ease .2s,box-shadow .16s ease .2s}
+html.rail .drawer:hover,html.rail.dopen .drawer{width:280px;box-shadow:8px 0 28px rgba(8,18,28,.18);transition-delay:.1s,.1s}
+html.rail.dopen .drawer{transition-delay:0s,0s}
+html.rail .drawer .dh{padding:14px 14px 10px}
+html.rail .drawer [data-a="drawer-close"]{display:none}
+html.rail .dnav a{position:relative}
+html.rail .dfoot{padding-left:30px}html.rail:not(.dopen) .drawer:not(:hover) .dfoot{font-size:0;gap:0}html.rail .dfoot .dot-on,html.rail .dfoot .dot-off{flex:none}
+html.rail .drawer .dh>div,html.rail .dsearch input,html.rail .dnav a>span:not([class]),html.rail .dfoot>:not(.dot-on):not(.dot-off){transition:opacity .12s}
+html.rail:not(.dopen) .drawer:not(:hover) .dh>div,html.rail:not(.dopen) .drawer:not(:hover) .dsearch input,html.rail:not(.dopen) .drawer:not(:hover) .dnav a>span:not([class]),html.rail:not(.dopen) .drawer:not(:hover) .dfoot>:not(.dot-on):not(.dot-off){opacity:0}
+html.rail:not(.dopen) .drawer:not(:hover) .dnav{scrollbar-width:none}html.rail:not(.dopen) .drawer:not(:hover) .dnav::-webkit-scrollbar{display:none}
+html.rail:not(.dopen) .drawer:not(:hover) .dnav .dg{height:0;padding:0;margin:10px 12px;border-top:1px solid var(--line);font-size:0;overflow:hidden}
+html.rail:not(.dopen) .drawer:not(:hover) .dnav .cnt{position:absolute;left:28px;top:1px;margin:0;min-width:0;padding:0 4px;font-size:10px;line-height:15px;background:var(--accent);color:var(--accent-fg)}
+html.rail:not(.dopen) .drawer:not(:hover) .dnav .pdot{position:absolute;left:34px;top:6px;margin:0}
+html.ps-full.rail body{padding-left:16px}html.ps-full.rail .drawer{display:none}
+@media print{html.rail body{padding-left:16px}html.rail .drawer{display:none!important}}
 @media (max-width:980px){.msearch,.user .nm{display:none}}
 @media (max-width:700px){.crumb{display:none}}
 @media (max-width:420px){header.top .brand span{display:none}#fx-chip{display:none}}
@@ -1473,6 +1493,7 @@ async function boot(){
     subscribe();rtSubscribe();swListen();swReg();fxStart();lySmsBoot();emBoot();if(!location.hash.slice(1)&&prefGet('nt_start','0')==='1'){try{history.replaceState(null,'','#notlar')}catch(e){}}route()}
   catch(e){document.getElementById('app').innerHTML=`<div class="wrap"><main><div class="card"><h1>Bağlantı kurulamadı</h1><p class="sub">${esc(msg(e))}</p><button class="btn pri" data-a="retry">Tekrar dene</button></div></main></div>`}}
 function renderLogin(err){
+  document.documentElement.classList.remove('rail','dopen');
   const L=qsShared()?qsList():[];
   document.getElementById('app').innerHTML=`<div class="wrap login"><div class="login-logo">${logoImg('word','Anka İletişim')}<span>CepOS</span></div>
   ${L.length?`<div class="card qs-login"><h2 style="margin:0 0 4px">Kim kullanıyor?</h2><div class="sub">${esc(qsDev())} · bugün giriş yapanlar, şifre sorulmaz</div>
@@ -1768,7 +1789,7 @@ const tabGroup=k=>{const g=MENU.find(m=>m[1].includes(k==='satis'?'satislar':k))
 const svOpenN=()=>(S.d.service_orders||[]).filter(x=>x.status!=='teslim'&&x.status!=='iptal').length;
 /* ☰ menü */
 function drawer(open){const r=document.documentElement;if(open===undefined)open=!r.classList.contains('dopen');r.classList.toggle('dopen',open);
-  const d=document.getElementById('drawer');if(d)d.setAttribute('aria-hidden',String(!open));
+  const d=document.getElementById('drawer');if(d)d.setAttribute('aria-hidden',String(!open&&!r.classList.contains('rail')));if(!open&&r.classList.contains('rail')){const q=document.getElementById('dq');if(q&&document.activeElement===q)q.blur()}
   if(open){S.dq='';drawNav();const i=document.getElementById('dq');if(i){i.value='';setTimeout(()=>i.focus(),30)}}}
 function drawNav(){const el=document.getElementById('dnav');if(!el||!S.d)return;
   const tab=S.ui.tab==='satis'?'satislar':S.ui.tab,q=(S.dq||'').trim().toLocaleLowerCase('tr'),ok=k=>{const t=TABS.find(x=>x[0]===k);return t&&(!t[2]||can(t[2]))&&(k!=='eposta'||emInst())&&(k!=='yedek'||ydInst())&&(k!=='kayip'||klInst())&&(k!=='raporlar'||rpTiles().length>2)&&(k!=='aliskar'||bpInst())&&(k!=='anketler'||qfInst())&&(k!=='aranacak'||(clInst()&&can('view_call_list')))&&(k!=='alislar'||can('make_purchase')||bgOn())&&(k!=='karne'||krInst())&&(k!=='islem'||auInst())};
@@ -1786,6 +1807,17 @@ function drawerShell(){if(document.getElementById('drawer'))return;
   document.body.appendChild(d);
   d.querySelector('#dq').addEventListener('input',e=>{S.dq=e.target.value;drawNav()});
   d.querySelector('#dq').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=document.querySelector('#dnav a');if(a){e.preventDefault();a.click();location.hash=a.getAttribute('href')}}})}
+/* masaüstü kenar çubuğu: fare ve geniş ekranda (≥1025 px) menü sol kenarda simgelerle durur; üzerine gelince açılır, çekilince daralır */
+const RAIL_MQ=window.matchMedia?window.matchMedia('(min-width:1025px) and (hover:hover) and (pointer:fine)'):{matches:false};
+const railPref=()=>prefGet('rail','1')!=='0';
+function railSync(){const r=document.documentElement,d=document.getElementById('drawer'),on=!!(RAIL_MQ.matches&&railPref()&&S.d&&S.me&&d);
+  if(r.classList.contains('rail')!==on){r.classList.toggle('rail',on);r.classList.remove('dopen')}
+  if(d)d.setAttribute('aria-hidden',String(!on&&!r.classList.contains('dopen')));
+  if(d&&!d.dataset.rail){d.dataset.rail='1';d.addEventListener('mouseleave',()=>{if(r.classList.contains('rail')&&r.classList.contains('dopen'))drawer(false);
+    const q=document.getElementById('dq');if(r.classList.contains('rail')&&q&&document.activeElement===q&&!q.value)q.blur()})}}
+try{RAIL_MQ.addEventListener('change',railSync)}catch(e){try{RAIL_MQ.addListener(railSync)}catch(x){}}
+document.addEventListener('click',e=>{const r=document.documentElement;if(!r.classList.contains('rail')||!r.classList.contains('dopen'))return;
+  if(e.target.closest&&(e.target.closest('#drawer')||e.target.closest('[data-a="drawer-open"]')))return;drawer(false)});
 document.addEventListener('keydown',e=>{if(!S.d||!S.me)return;
   if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a="pn-sale"]')){e.target.click();return}
   if(e.key==='Escape'&&document.documentElement.classList.contains('dopen')){drawer(false);return}
@@ -1798,7 +1830,7 @@ function userMenu(){const w=S.work,since=w&&w.clock_open_since,sh=w?(w.my_shift_
   return `<div class="udd" role="menu"><div class="hd"><b>${esc(S.me.full_name||'')}</b><div class="sub">${esc(ROLES.find(r=>r[0]===S.me.role)[1])}${S.user&&S.user.email?' · '+esc(loginShow(S.user.email)):''}</div></div>
    ${w?`<div class="work"><div class="row" style="gap:8px;flex-wrap:nowrap"><div style="min-width:0">${since?`<b><span class="dot-on"></span>Mesaidesiniz</b><div class="sub">${fmtTime(since)} itibarıyla</div>`:'<b>Mesaide değilsiniz</b>'}<div class="sub">Bugünkü vardiya: ${esc(sh||'planlanmadı')}</div></div><div class="sp"></div>
      <button class="btn sm ${since?'':'pri'}" data-a="${since?'clock-out':'clock-in'}">${since?'Bitir':'Başla'}</button></div></div>`:''}${brkMenu()}
-   <button class="it wide-btn" role="menuitem" data-a="wide-toggle" aria-pressed="${wide}">${ic('expand')}Geniş ekran<span class="v">${wide?'Açık':'Kapalı'}</span></button>
+   <button class="it wide-btn" role="menuitem" data-a="wide-toggle" aria-pressed="${wide}">${ic('expand')}Geniş ekran<span class="v">${wide?'Açık':'Kapalı'}</span></button>${RAIL_MQ.matches?`<button class="it" role="menuitem" data-a="rail-toggle" aria-pressed="${railPref()}">${ic('menu')}Kenar menü<span class="v">${railPref()?'Açık':'Kapalı'}</span></button>`:''}
    <button class="it" role="menuitem" data-a="theme" title="Açık → Koyu → Sistem">${ic('moon')}Tema<span class="v">${thl}</span></button>
    <button class="it" role="menuitem" data-a="snd-toggle" aria-pressed="${sndOn()}">${ic('bell')}Bildirim sesi<span class="v">${sndOn()?'Açık':'Kapalı'}</span></button>
    <button class="it" role="menuitem" data-a="snd-set">${ic('activity')}Bildirim sesleri</button>
@@ -1832,7 +1864,7 @@ function render(){
     <div class="umenu"><button class="user" data-a="umenu" aria-haspopup="menu" aria-expanded="${!!S.uOpen}"><span class="avatar">${esc(initials(S.me.full_name))}</span><span class="nm"><b>${esc(S.me.full_name||'')}</b><span>${esc(ROLES.find(r=>r[0]===S.me.role)[1])}</span></span>${ic('down','sm')}</button>${S.uOpen?userMenu():''}</div>
     </div></header>
     <div class="wrap"><main>${page}</main></div>`;
-  drawerShell();drawNav();rtDot();
+  drawerShell();railSync();drawNav();rtDot();
   if(keepQ){const i=document.getElementById('dq');if(i)i.focus()}
   if(S.work===undefined)loadWork();
   if(secLock){const i=document.getElementById('qs-pw');if(i&&!keepQ&&!document.getElementById('qs-ov'))i.focus();return}
@@ -9252,7 +9284,7 @@ function vYonetim(){
 const armed=(t,m)=>{if(t.dataset.armed)return true;t.dataset.armed='1';t.dataset.old=t.textContent;t.textContent=m||'Emin misiniz?';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=t.dataset.old}},3000);return false};
 const A={
   retry(){boot()},
-  'wide-toggle'(){const on=document.documentElement.classList.toggle('wide');prefSet('wide',on?'1':'0');render()},
+  'rail-toggle'(){prefSet('rail',railPref()?'0':'1');S.uOpen=false;render()},'wide-toggle'(){const on=document.documentElement.classList.toggle('wide');prefSet('wide',on?'1':'0');render()},
   'pn-k'(t){S.ui.pnk=t.dataset.v;render()},'pn-hm'(t){S.ui.pnhm=t.dataset.v;render()},'pn-tp'(t){S.ui.pntp=t.dataset.v;render()},'pn-bp'(t){S.ui.pnbp=t.dataset.v;render()},
   'fg-open'(){fgModal()},'fg-add'(t){closeModal();if(t.dataset.k==='dev')cartAdd(t.dataset.id);else{accAdd(t.dataset.id);if(location.hash!=='#satis')location.hash='satis'}},
   'pn-sale'(t){S.ui.openSale=t.dataset.id;location.hash='satislar'},
