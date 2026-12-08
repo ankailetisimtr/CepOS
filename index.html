@@ -5352,7 +5352,7 @@ function cariCard(c,k){
 /* 159: firma silme (hareketsiz) / pasife alma (yalnız yetkili; kurulumda işletme sahibi) */
 const supDelOn=()=>(S.d.app_settings||[]).some(x=>x.key==='supplier_del_v');
 function supMenu(c){if(!supDelOn())return '';const pas=c.active===false;
-  return moreMenu(`${can('archive_supplier')?`<button class="btn sm" data-a="sup-act" data-id="${c.id}" data-v="${pas?1:0}">${pas?'Etkinleştir':'Pasife al'}</button>`:''}${can('delete_supplier')?`<button class="btn sm danger" data-a="sup-del" data-id="${c.id}">Sil</button>`:''}`,'⋯',{left:true,aria:'Firma işlemleri'})}
+  return moreMenu(`${can('archive_supplier')?`<button class="btn sm" data-a="sup-act" data-id="${c.id}" data-v="${pas?1:0}">${pas?'Etkinleştir':'Pasife al'}</button>`:''}${can('delete_supplier')?`<button class="btn sm danger" data-a="sup-del" data-id="${c.id}">Sil</button>`:''}`,'⋯',{aria:'Firma işlemleri'})}
 async function supDelOpen(id){const c=S.d.contactMap.get(id);if(!c)return;let u;try{u=await call('supplier_usage',{p_id:id})}catch(e){return toast(msg(e),true)}
   const li=L=>`<ul style="margin:0;padding-left:18px">${L.map(x=>'<li>'+x+'</li>').join('')}</ul>`,pas=c.active===false;
   if(u.ok){const L=(u.soft||[]).map(x=>`${esc(x.label)}: ${num(x.n)} kayıt kalır, firma bağlantısı boşaltılır.`);
