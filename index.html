@@ -256,6 +256,7 @@ textarea.in{min-height:64px;resize:vertical}
 .pill.stock{background:var(--accent-soft);color:var(--accent)}.pill.sold{background:var(--good-soft);color:var(--good)}
 .qs-ov{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .qs-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.18);padding:20px;width:min(560px,100%);display:flex;flex-direction:column;gap:12px}
+.mfa-code{font-size:22px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}.mfa-qr{background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}.mfa-sec{font-size:14px;word-break:break-all;user-select:all}
 .qs-box .lg-l,.qs-box .lg-d{height:36px}
 .qs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
 .qs-u{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;font:inherit;cursor:pointer;text-align:center}
@@ -1490,6 +1491,7 @@ async function boot(){
   try{
     const {data}=await sb.auth.getSession();
     if(!data.session){S.user=null;return renderLogin()}
+    if(!(await mfaGate()))return;
     S.user=data.session.user;prefsApply();await loadAll();
     if(!S.me||!S.me.active)return renderBlocked();
     if(!(await qsBoot(data.session)))return;
@@ -1507,9 +1509,69 @@ function renderLogin(err){
   <label class="f">E-posta veya kullanıcı adı<input class="in" id="l-mail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <label class="f">Şifre<input class="in" id="l-pass" type="password" autocomplete="current-password" required></label>
   ${err?`<div class="err">${esc(err)}</div>`:''}<button class="btn pri" type="submit">Giriş yap</button></form></div>`}
+/* ===== 163 İki adımlı giriş (telefon uygulaması kodu, Supabase MFA) =====
+   Doğrulanmış cihazı olan kullanıcı şifreden sonra 6 haneli kodu girmeden uygulamaya giremez; sunucu da (163) kodsuz oturuma veri vermez. */
+const mfaApi=()=>sb.auth&&sb.auth.mfa;
+async function mfaGate(){const m=mfaApi();if(!m)return true;
+  try{const {data,error}=await m.getAuthenticatorAssuranceLevel();if(error||!data)return true;
+    if(data.nextLevel==='aal2'&&data.currentLevel!=='aal2'){renderMfa();return false}}catch(e){}
+  return true}
+function renderMfa(err){document.documentElement.classList.remove('rail','dopen');
+  document.getElementById('app').innerHTML=`<div class="wrap login"><div class="login-logo">${logoImg('word','Anka İletişim')}<span>CepOS</span></div>
+  <form class="card" id="mfa-form" autocomplete="off"><h1>İki adımlı giriş</h1><p class="sub" style="margin-top:0">Telefonunuzdaki doğrulama uygulamasını (Google Authenticator, Microsoft Authenticator vb.) açın ve <b>CepOS</b> için görünen 6 haneli kodu yazın.</p>
+  <label class="f">Doğrulama kodu<input class="in mfa-code" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>
+  ${err?`<div class="err">${esc(err)}</div>`:''}<button class="btn pri" type="submit">Doğrula</button>
+  <p class="sub" style="margin:10px 0 0">Telefonunuz yanınızda değilse veya kaybolduysa <a href="#" data-a="mfa-out">çıkış yapın</a>; kurtarma için KURULUM belgesindeki "İki adımlı giriş" bölümüne bakın.</p></form></div>`;
+  const i=document.getElementById('mfa-code');if(i)i.focus()}
+async function mfaFactors(){const {data,error}=await mfaApi().listFactors();if(error)throw error;
+  return ((data&&data.all)||[]).filter(f=>f.factor_type==='totp')}
+async function mfaLogin(){const c=String(g('mfa-code')||'').replace(/\s/g,''),b=document.querySelector('#mfa-form button[type=submit]');
+  if(!/^\d{6}$/.test(c))return renderMfa('Kod 6 rakamdan oluşur.');
+  if(b)b.disabled=true;
+  if((S.mfaFails||0)>=5&&(S.mfaBlock||0)>Date.now())return renderMfa('Çok fazla hatalı deneme. Birkaç dakika sonra tekrar deneyin.');
+  try{const L=(await mfaFactors()).filter(f=>f.status==='verified');
+    for(const f of L){const r=await mfaApi().challengeAndVerify({factorId:f.id,code:c});if(!r.error){S.mfaFails=0;try{sessionStorage.setItem('anka_lg_ev','giris')}catch(x){}return boot()}}
+    S.mfaFails=(S.mfaFails||0)+1;if(S.mfaFails>=5)S.mfaBlock=Date.now()+5*60000;
+    renderMfa('Kod hatalı veya süresi geçmiş. Telefonunuzdaki güncel kodu yazın.')}
+  catch(e){renderMfa('Doğrulanamadı: '+msg(e))}}
+/* Yönetim › Kullanıcılar: işletme sahibinin kendi cihazları */
+const mfaOn=()=>!!mfaApi()&&appSet('mfa_v','')!==''&&isOwner();
+function mfaCard(){if(!mfaOn())return '';
+  if(!S.mfa){mfaLoad();return '<div class="card" id="mfa-card"><h2>İki adımlı giriş</h2><div class="sub">Yükleniyor…</div></div>'}
+  const L=S.mfa.filter(f=>f.status==='verified'),d=t=>t?new Date(t).toLocaleDateString('tr-TR'):'';
+  return `<div class="card" id="mfa-card"><div class="row"><h2>İki adımlı giriş</h2><div class="sp"></div>${L.length?'<span class="pill sold">Açık</span>':'<span class="pill">Kapalı</span>'}</div>
+   <p class="sub" style="margin-top:0">İşletme sahibi hesabınız şifreye ek olarak telefonunuzdaki doğrulama uygulamasının ürettiği 6 haneli kodla açılır. Şifreniz başkasının eline geçse bile kod olmadan hesabınıza girilemez.</p>
+   ${L.length?`<div class="tw"><table><tr><th style="text-align:left">Cihaz</th><th>Eklendi</th><th></th></tr>${L.map(f=>`<tr><td style="text-align:left">${esc(f.friendly_name||'Telefon')}</td><td>${esc(d(f.created_at))}</td><td><button class="btn sm danger" data-a="mfa-del" data-id="${esc(f.id)}">Kaldır</button></td></tr>`).join('')}</table></div>
+     ${L.length<2?'<p class="sub">Telefonunuz kaybolursa girişte sorun yaşamamak için ikinci bir cihaz (ör. tablet ya da eşinizin telefonu) eklemeniz önerilir.</p>':''}
+     <div class="row" style="gap:6px"><button class="btn" data-a="mfa-add">Başka cihaz ekle</button></div>`
+    :`<button class="btn pri" data-a="mfa-add">İki adımlı girişi aç</button>`}
+   <p class="sub" style="margin-bottom:0">Ortak bilgisayardaki hızlı kullanıcı geçişi bundan etkilenmez: o gün kodla giriş yapıldıysa geçişte kod sorulmaz.</p></div>`}
+async function mfaLoad(){try{S.mfa=await mfaFactors()}catch(e){S.mfa=[]}const el=document.getElementById('mfa-card');if(el)el.outerHTML=mfaCard()}
+async function mfaAdd(){try{
+    for(const f of await mfaFactors())if(f.status!=='verified')await mfaApi().unenroll({factorId:f.id});
+    const n=(S.mfa||[]).filter(f=>f.status==='verified').length;
+    const {data,error}=await mfaApi().enroll({factorType:'totp',issuer:'CepOS',friendlyName:(n?'Yedek cihaz ':'Telefon ')+new Date().toLocaleString('tr-TR').slice(0,16)});
+    if(error)throw error;S.mfaEn=data.id;
+    modal(`<h2>${n?'Başka cihaz ekle':'İki adımlı girişi aç'}</h2><form id="mfa-en" autocomplete="off">
+     <p class="sub" style="margin-top:0">1. Telefonunuza <b>Google Authenticator</b> veya <b>Microsoft Authenticator</b> uygulamasını kurun.<br>2. Uygulamada "+" ile <b>QR kodu tarayın</b>.<br>3. Uygulamanın gösterdiği 6 haneli kodu aşağıya yazın.</p>
+     <div style="text-align:center"><img class="mfa-qr" src="${esc(data.totp.qr_code)}" alt="Doğrulama uygulaması için QR kod" width="200" height="200"></div>
+     <p class="sub">QR kodu tarayamıyorsanız uygulamaya bu anahtarı elle yazın:<br><code class="mfa-sec">${esc(String(data.totp.secret||'').replace(/(.{4})/g,'$1 ').trim())}</code></p>
+     <label class="f">Doğrulama kodu<input class="in mfa-code" id="mfa-ec" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></label>
+     <div class="err" id="mfa-eerr" hidden></div>
+     <div class="actions"><button class="btn" type="button" data-a="close">Vazgeç</button><button class="btn pri" type="submit">Doğrula ve aç</button></div></form>`)}
+  catch(e){toast('İki adımlı giriş başlatılamadı: '+msg(e)+' (Supabase › Authentication › Multi-Factor bölümünde TOTP açık olmalı)',true)}}
+async function mfaEnVerify(){const c=String(g('mfa-ec')||'').replace(/\s/g,''),er=document.getElementById('mfa-eerr'),b=document.querySelector('#mfa-en button[type=submit]');
+  const show=t=>{if(er){er.textContent=t;er.hidden=false}};
+  if(!/^\d{6}$/.test(c))return show('Kod 6 rakamdan oluşur.');
+  if(b)b.disabled=true;
+  try{const r=await mfaApi().challengeAndVerify({factorId:S.mfaEn,code:c});if(r.error){if(b)b.disabled=false;return show('Kod doğrulanamadı. Telefonunuzdaki güncel kodu yazın (saatiniz doğru olmalı).')}
+    S.mfaEn=null;closeModal();toast('İki adımlı giriş açıldı. Bir sonraki girişte kod sorulacak.');S.mfa=null;render()}
+  catch(e){if(b)b.disabled=false;show(msg(e))}}
 function renderBlocked(){document.getElementById('app').innerHTML=`<div class="wrap login"><div class="card"><h1>Hesap etkin değil</h1><p class="sub">Bu kullanıcı için profil bulunamadı veya kapatılmış. İşletme sahibine başvurun.</p><button class="btn" data-a="logout">Çıkış</button></div></div>`}
 document.addEventListener('submit',async e=>{
   if(e.target.id==='qs-lockf'){e.preventDefault();return qsUnlock()}
+  if(e.target.id==='mfa-form'){e.preventDefault();return mfaLogin()}
+  if(e.target.id==='mfa-en'){e.preventDefault();return mfaEnVerify()}
   if(e.target.id==='qsform'){e.preventDefault();const em=loginEmail(g('qs-mail')),pw=document.getElementById('qs-pass').value,er=document.getElementById('qs-err'),b=e.target.querySelector('button[type=submit]');
     if(!em||!pw){er.textContent='E-posta / kullanıcı adı ve şifre yazın.';er.hidden=false;return}
     try{const {data}=await sb.auth.getSession();if(data.session)qsStore(data.session)}catch(x){}
@@ -9338,7 +9400,7 @@ function vYonetim(){
   const body={ozet:ymOzet,
    isletme:()=>`<div class="card"><div class="row"><h2>İşletme bilgileri</h2><div class="sp"></div><button class="btn" data-a="sv-set">Düzenle</button></div>${miss?'<p class="sub neg" style="margin-top:0">Adres ya da telefon eksik: fiş ve formlarda boş görünür.</p>':''}<div class="sub" style="margin-top:0"><b>${esc(sh.name)}</b><br>${shopLines(sh).map(esc).join('<br>')}</div><p class="sub">Fişlerde, formlarda, sözleşmelerde, raporlarda ve etiketlerde otomatik kullanılır.</p></div>
      ${bankCard()}<div id="pq-card-w">${pqCard()}</div>`,
-   kullanici:()=>ymUsers()+qsCard(),
+   kullanici:()=>ymUsers()+mfaCard()+qsCard(),
    yetki:ymYetki,
    sistem:()=>`${duCard()}<div id="as-card">${asCard()}</div>${(()=>{const L=ymTiles().filter(x=>['yedek','sys','audit'].includes(x.id));return L.length?`<div class="card"><h2>Sistem ekranları</h2><div class="ym-grid">${L.map(ymTileHtml).join('')}</div></div>`:''})()}`};
   return `<h1>Yönetim</h1><p class="sub" style="margin-top:-6px">İşletmenizin tüm ayarları tek yerde. Bir ayarı bulmak için <b>Tüm ayarlar</b>'da arayın.</p>
@@ -9643,6 +9705,11 @@ const A={
   'qs-open'(t,e){if(e)e.preventDefault();S.uOpen=false;render();qsPick(false)},'qs-lock'(){S.uOpen=false;render();qsLog('ekran_kilidi');qsPick(true)},'qs-close'(){qsClose()},
   'qs-sw'(t){qsSwitch(t.dataset.id)},'qs-add'(t){t.hidden=true;const f=document.getElementById('qsform');f.hidden=false;document.getElementById('qs-mail').focus()},
   'qs-out'(){closeModal();qsLogout()},'qs-relock'(){S.unlockUntil=0;render()},'qs-events'(){qsEvents()},
+  'mfa-add'(){mfaAdd()},
+  async 'mfa-del'(t){const L=(S.mfa||[]).filter(f=>f.status==='verified');if(!armed(t,L.length===1?'Kod kapanır, emin misiniz?':'Emin misiniz?'))return;
+    t.disabled=true;try{const r=await mfaApi().unenroll({factorId:t.dataset.id});if(r.error)throw r.error;toast(L.length===1?'İki adımlı giriş kapatıldı':'Cihaz kaldırıldı');S.mfa=null;render()}
+    catch(e){t.disabled=false;toast('Kaldırılamadı: '+msg(e),true)}},
+  async 'mfa-out'(){S.switching=true;try{await sb.auth.signOut({scope:'local'})}catch(e){}location.reload()},
   'qs-dev-on'(){const n=g('qs-name');if(n.length<2)return toast('Cihaz için bir ad yazın (ör. Kasa bilgisayarı)',true);const v=qsGet();v.shared=true;v.name=n.slice(0,40);v.users={};qsPut(v);
     S.unlockUntil=Date.now()+(Number(appSet('qs_secure_min','10'))||10)*60000;sb.auth.getSession().then(({data})=>{qsStore(data.session,{day:today(),name:S.me.full_name,role:S.me.role});toast('Bu cihaz ortak bilgisayar oldu');render()});qsDevLog(true,v.name)},
   async 'qs-dev-off'(t){if(!armed(t,'Diğer oturumlar kapatılsın mı?'))return;const v=qsGet();for(const id of Object.keys(v.users))if(id!==S.user.id)await qsDrop(id,true);
@@ -12720,9 +12787,9 @@ async function emStatus(){const E=S.em=S.em||{};E.stl=1;try{E.st=await fnCall('e
 /* ================= SİSTEM DURUMU (101) ================= */
 const APP_V='2026.11.23';   // bu index.html'in sürümü
 // sunucu fonksiyonlarının bu uygulamanın beklediği sürümü (fonksiyon kodu her değiştiğinde ikisi birlikte değişir)
-const EDGE_V={sadakat:'2026.11.27',eposta:'2026.12.07','push-notify':'2026.12.07','user-admin':'2026.11.23',yedek:'2026.11.23','cepos-asistan':'2026.11.23'};
+const EDGE_V={sadakat:'2026.11.27',eposta:'2026.12.11','push-notify':'2026.12.07','user-admin':'2026.12.11',yedek:'2026.12.11','cepos-asistan':'2026.11.23'};
 const SYS_MIGS=['001_temel_cekirdek.sql', '002_konsinye_guncelleme.sql', '003_servis_siparis_teklif.sql', '004_belgeler_fotograf.sql', '005_vardiya_gorev.sql', '006_hedefler.sql', '007_push_bildirim.sql', '008_aksesuar.sql', '009_fire_kaydi.sql', '010_barkod.sql', '011_alislar_kur.sql', '012_kasa_gunsonu.sql', '013_masraflar.sql', '014_aksesuar_varyant.sql', '015_yatirimci_raporu.sql', '016_garanti_taksit.sql', '017_cari_kartlari.sql', '018_teklif_sihirbazi.sql', '019_stok_sayim.sql', '020_siparis_aksesuar.sql', '021_eksikler.sql', '022_teknik_servis.sql', '023_iadeler.sql', '024_degisim.sql', '025_servis_baglantisi.sql', '026_hakedisler.sql', '027_sahip_kasasi.sql', '028_calisma_duzeni.sql', '029_iskonto.sql', '030_vadeli_alim.sql', '031_aksesuar_dolar_maliyet.sql', '032_primler.sql', '033_cihaz_kontrol.sql', '034_kontrol_cari_duzeltme.sql', '035_kontrol_tablet_saat.sql', '036_alt_kategori_af_mf.sql', '037_toplu_alim_cihaz.sql', '038_kazanc_raporlari_sahip.sql', '039_isletme_profili.sql', '040_fiyat_onerisi.sql', '041_kategori_hedefleri.sql', '042_vardiya_hatirlatma.sql', '043_bildirim_altyapisi.sql', '044_bildirimler.sql', '045_musteri_turleri.sql', '046_egitimler.sql', '047_egitim_gelistirme.sql', '048_kullanici_yonetimi.sql', '049_kullanici_silme_pasif.sql', '050_ortak_bilgisayar.sql', '051_canli_guncelleme.sql', '052_hizli_yenileme.sql', '053_bildirim_ekleri.sql', '054_notlar.sql', '055_musteri_kanali.sql', '056_banka_komisyon.sql', '057_odeal_cekim_komisyonu.sql', '058_satis_ekrani.sql', '059_hizmet_urunleri.sql', '060_sadakat.sql', '061_sadakat_whatsapp.sql', '062_garanti_paketleri.sql', '063_garanti_devir_portal.sql', '064_sms_dogrulama.sql', '065_koruma_paketleri.sql', '066_uc_al_iki_ode.sql', '067_bir_alana_bir_bedava.sql', '068_hediye_ceki.sql', '069_prim_sistemi.sql', '070_prim_magaza_hedefleri.sql', '071_prim_cihaz_hedefleri.sql', '072_personel_karti.sql', '073_kampanya_tarih_araligi.sql', '074_not_baglantilari.sql', '075_kataloglar.sql', '076_garanti_belgesi.sql', '077_mola_takibi.sql', '078_mola_bordro.sql', '079_mesai_gec_erken.sql', '080_personel_yetkileri.sql', '081_ekip_performansi.sql', '082_kasa_gorunumu.sql', '083_eski_model_indirimi.sql', '084_sadakat_vip.sql', '085_sadakat_odul_urunu.sql', '086_alis_odeme_hesaplari.sql', '087_aksesuar_pasif_sil.sql', '088_toplu_alim_sahip.sql', '089_stok_cihaz_onarim.sql', '090_ozel_indirim.sql', '091_sadakat_uyelik.sql', '092_dogumgunu_sms.sql', '093_eposta_otomasyonu.sql', '094_anket_yorum.sql', '095_mudur_urun_alisi.sql', '096_isletme_iletisim.sql', '097_aksesuar_etiket.sql', '098_denetim_duzeltmeleri.sql', '099_yedekleme.sql', '100_donemsel_yukleme.sql', '101_sistem_durumu.sql', '102_yedek_tetik_duzeltme.sql', '103_sunucu_cagri_suresi.sql', '104_claude_baglayici.sql', '105_egitim_sunumlari.sql', '106_egitim_telefon.sql', '107_kontrol_nfc_magsafe.sql', '108_egitim_kampanyalar.sql', '109_aranan_cihaz.sql', '110_telefon_yenileme.sql', '111_geri_kazanma.sql', '112_bekleyen_cihaz.sql', '113_kayip_onleme.sql', '114_nakit_akisi.sql', '115_alis_karliligi.sql', '116_servis_takip.sql', '117_aksesuar_siparis.sql', '118_magaza_ekrani.sql', '119_kvkk_silme.sql', '120_fiyat_alarmi.sql', '121_portal_gizlilik.sql', '122_servis_garanti_kontrol.sql', '123_musteri_tek_bakis.sql', '124_etiket_yenileme.sql', '125_portal_fisler.sql', '126_personel_ekrani.sql', '127_personel_anketleri.sql', '128_aranacaklar.sql', '129_alis_rehberi.sql', '130_online_degerleme.sql', '131_depolama_kurali.sql', '132_ekran_yetkileri.sql', '133_mukerrer_musteri.sql', '134_personel_karnesi.sql', '135_islem_gecmisi.sql', '136_mukerrer_yetki_duzeltme.sql', '137_nakit_bildirim_duzeltme.sql', '138_kontrol_hesap_airdrop.sql', '139_teklif_ikinci_kontrol.sql', '140_teklif_hatirlatma.sql', '141_bildirim_eklemeleri.sql', '142_cihaz_silme.sql', '143_musteri_telefon_modeli.sql', '144_talep_hatirlatma.sql', '145_degerleme_eposta.sql', '146_karne_personel_anketleri.sql', '147_giris_kayitlari.sql', '148_egitim_kontrol_takip.sql', '149_masraf_alis_belge.sql', '150_degisiklik_senkron.sql', '151_prim_pos_payi.sql', '152_brut_maas.sql', '153_prim_aksesuar_hedefleri.sql', '154_gunluk_aksesuar_her_gun.sql', '155_alis_iskonto_tl.sql', '156_isletme_sahibi_kazanci.sql', 
-'157_sadakat_gunluk_sinir.sql', '158_eposta_eklemeleri.sql', '159_firma_sil_pasif.sql', '160_musteri_sil_esnaf.sql', '161_tavsiye_magaza.sql', '162_firma_etiketleri.sql'];
+'157_sadakat_gunluk_sinir.sql', '158_eposta_eklemeleri.sql', '159_firma_sil_pasif.sql', '160_musteri_sil_esnaf.sql', '161_tavsiye_magaza.sql', '162_firma_etiketleri.sql', '163_sahip_iki_adim.sql'];
 const SYS_FN={sadakat:{l:'Sadakat portalı ve SMS doğrulama',m:60,f:'sadakat_index.ts',k:'Sadakat 2. aşama (SMS doğrulama)'},eposta:{l:'E-posta otomasyonu',m:93,f:'eposta_index.ts',k:'E-posta otomasyonu'},
   'push-notify':{l:'Telefon bildirimleri',m:43,f:'push-notify index.ts',k:'Telefon bildirimleri'},'user-admin':{l:'Kullanıcı yönetimi',m:48,f:'user-admin index.ts',k:'Kullanıcı yönetimi'},yedek:{l:'Yedekleme',m:99,f:'yedek_index.ts',k:'Otomatik yedekleme'},
   'cepos-asistan':{l:'Claude bağlayıcısı',m:104,f:'cepos-asistan_index.ts',k:'Claude bağlayıcısı',opt:true}};
