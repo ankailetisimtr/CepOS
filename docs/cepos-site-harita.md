@@ -58,7 +58,9 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/migrations/204_site_paketler.sql` | E4 paket kanalı, sitenin paket ve garanti okuması |
 | `supabase/migrations/205_site_icerik.sql` | E8 site içerikleri, menü, SSS |
 | `supabase/migrations/206_site_kopru.sql` | E7 site siparişini satışa çeviren köprü, site ayarları, müşteri eşleme, PayTR kasa hesabı |
+| `supabase/migrations/207_site_ayarlar.sql` | Başlangıç ayarları: "Kargo ücreti (site)" hizmet ürünü, puan kargo payı 3 gün |
 | `supabase/tests/site_eklemeleri.test.sql` | 34 test (mağaza satışının aynen çalıştığı dahil) |
+| `supabase/tests/site_ayarlar.test.sql` | 5 test: başlangıç ayarları |
 | `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
 
 ### Köprü nasıl çalışır (E7)
@@ -66,7 +68,7 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Ödeme onaylanınca site sunucusu `web_order_paid` çağırır. Köprü satışı **Web Sitesi** personeli adına, kasanın kullandığı fonksiyonlarla aynen yazar (`complete_sale`, `protection_sale`, `warranty_sale`, `loyalty_sale`). Stok, kâr, prim, garanti ve puan kuralları mağazadakiyle aynıdır.
 - Satış `channel='site'` ve sipariş bağlantısıyla işaretlenir. Kart ödemesi `paytr` türüyle ve kasada ayrı bir "PayTR (aktarım bekleyen)" hesabına yazılır; POS'a karışmaz.
 - Kargo ücreti, CepOS'taki bir "kargo" hizmet ürünüyle fişe girer.
-- Siteden kazanılan puan en erken 14 gün + kargo payı sonra kullanılabilir (cayma hakkı).
+- Siteden kazanılan puan en erken 14 gün + kargo payı (3 gün) = 17 gün sonra kullanılabilir (cayma hakkı).
 - Satışa çevrilemezse (ör. fiyat değişmiş) sipariş "ödendi" kalır, stok serbest kalmaz ve sipariş geçmişine personel için uyarı yazılır.
 - Sitede puan kullanımı E9 ile gelecek; o zamana kadar köprü puan kullanılan siparişi kabul etmez.
 
