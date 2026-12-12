@@ -1,7 +1,7 @@
 # CepOS – site entegrasyon haritası
 
 Yeni web sitesi (ankailetisimtr.com) CepOS'un veritabanını ve fonksiyonlarını kullanır. Bu dosya, sitenin CepOS'ta neyi okuduğunu, neyi eklediğini ve neye dokunmadığını sade dille anlatır.
-Son güncelleme: 12.12.2026 · Durum: **Harita onaylandı; eklemeler henüz yapılmadı.**
+Son güncelleme: 12.12.2026 · Durum: **E1–E6, E8, E12 migration olarak yazıldı ve yerel testte geçti; canlıya UYGULANMADI.** E7, E9, E11 sırada. E10 CepOS'ta zaten var.
 
 ## Altın kural
 
@@ -35,7 +35,7 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | E7 | Siparişi CepOS satışına çeviren köprü fonksiyon | Ödeme onayından sonra; mevcut satış kurallarını aynen kullanır |
 | E8 | Site içerikleri, menü kategorileri, SSS | Ana sayfa ve menü CepOS'tan yönetilsin |
 | E9 | `sadakat` fonksiyonuna site üyeliği ve sitede puan kullanımı işlemleri | Siteden üyelik ve puanla ödeme |
-| E10 | IMEI mağazaya geçince garantinin otomatik kapanması | Garanti kuralı: cihaz el değiştirince haklar biter |
+| E10 | ~~IMEI mağazaya geçince garantinin otomatik kapanması~~ | **CepOS'ta zaten var** (`w_product_trg`): IMEI mağaza stoğuna girince o IMEI'deki garantiler kapanır. Ekleme gerekmedi |
 | E11 | CepOS'ta **Web Sitesi** bölümü | Siparişler, havale onayı, kargoya verme, paket ve içerik düzenleme |
 | E12 | Ödeme türlerine `paytr` | Site kart ödemeleri POS mutabakatına karışmasın |
 
@@ -47,6 +47,19 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Aksesuar kartına "Uyumlu modeller" alanı eklenir.
 - IMEI Cihazını Sat ya da takasla mağazaya geçince o IMEI'deki Ömür Boyu Garantiler otomatik kapanır.
 - Test ortamı, yerel bilgisayarda çalışan Supabase kopyasıdır (yalnız yapı, müşteri verisi yok).
+
+## Migration dosyaları
+
+| Dosya | İçerik |
+| --- | --- |
+| `supabase/migrations/201_site_siparisler.sql` | E1 satış kanalı, E2 site siparişleri, E12 `paytr` ödeme türü |
+| `supabase/migrations/202_site_stok_ayirma.sql` | E3 süreli stok ayırma + 5 dakikada bir süresi dolanları bırakan zamanlanmış iş |
+| `supabase/migrations/203_site_aksesuar_katalog.sql` | E5 uyumlu modeller, E6 aksesuar site kataloğu |
+| `supabase/migrations/204_site_paketler.sql` | E4 paket kanalı, sitenin paket ve garanti okuması |
+| `supabase/migrations/205_site_icerik.sql` | E8 site içerikleri, menü, SSS |
+| `supabase/tests/site_eklemeleri.test.sql` | 34 test (mağaza satışının aynen çalıştığı dahil) |
+
+Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
 ## Dokunulmayacaklar
 
