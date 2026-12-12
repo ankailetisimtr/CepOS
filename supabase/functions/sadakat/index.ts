@@ -27,7 +27,7 @@ const fail = (error: string, status = 400) => out({ error }, status);
 
 // ---- sürüm (CepOS › Yönetim › Sistem durumu). Kod her değiştiğinde SURUM da değişir. Eksik gizli anahtarların yalnız ADI,
 // yalnız oturum açmış kullanıcıya gösterilir; değerler hiçbir zaman dönmez.
-const SURUM = '2026.11.27';
+const SURUM = '2026.12.12';
 const GEREKLI: string[] = ['NETGSM_USER', 'NETGSM_PASS', 'NETGSM_HEADER'];
 async function surum(req: Request) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -56,6 +56,8 @@ export function smsText(purpose: string, code: string, ttl: number, brand: strin
     portal: `${brand} sadakat portali giris kodunuz: ${code}.${m} Kimseyle paylasmayin.`,
     garanti: `${brand} garanti degisim onay kodunuz: ${code}.${m} Cihaziniz sizde degilse kodu paylasmayin.`,
     test: `${brand} SMS dogrulama denemesi. Kod: ${code}. Bu mesaj geldiyse kurulum tamam.`,
+    site: `${brand} web sitesi giris kodunuz: ${code}.${m} Kimseyle paylasmayin.`,
+    site_puan: `${brand} web sitesinde puan kullanim kodunuz: ${code}.${m} Siparis vermiyorsaniz kimseyle paylasmayin.`,
   };
   return ascii(t[purpose] || `${brand} dogrulama kodunuz: ${code}.${m}`);
 }
@@ -116,7 +118,7 @@ async function rpc(fn: string, args: Record<string, unknown>) {
 }
 
 // kod üret → SMS → sonucu yaz
-async function issueAndSend(fn: 'ly_otp_issue' | 'w_otp_issue', p: Record<string, unknown>, purpose: string) {
+async function issueAndSend(fn: 'ly_otp_issue' | 'w_otp_issue' | 'site_otp_issue', p: Record<string, unknown>, purpose: string) {
   const r = await rpc(fn, { p });
   if (r?.skip) return { sent: true, to: r.to };                  // portal: üye olmayan numara (aynı yanıt)
   const s = await sendSms(r.phone, smsText(purpose, r.code, Number(r.ttl) || 0, smsConfig().brand));
@@ -198,7 +200,35 @@ Deno.serve(async (req) => {
       const r = await rpc('ly_portal_login', { p: { phone: String(b.phone), code: String(b.code || '').slice(0, 12), ip } });
       return r?.ok ? out({ token: r.token, expires_at: r.expires_at }) : fail(r?.error || 'Giriş yapılamadı');
     }
+    // ----- 2026.12.12 web sitesi (ankailetisimtr.com): üyelik ve giriş. Site sunucusu çağırır; kurallar veri tabanında -----
+    if (action === 'site_kod') {
+      if (!PHONE.test(String(b.phone || ''))) return fail('Geçerli bir cep telefonu yazın');
+      return out(await issueAndSend('site_otp_issue', { phone: String(b.phone), purpose: 'site', ip }, 'site'));
+    }
+    if (action === 'site_giris') {
+      if (!PHONE.test(String(b.phone || ''))) return fail('Geçerli bir cep telefonu yazın');
+      const r = await rpc('site_login', { p: { phone: String(b.phone), code: String(b.code || '').slice(0, 12), ip } });
+      return r?.ok ? out(r) : fail(r?.error || 'Giriş yapılamadı');
+    }
+    if (action === 'site_kayit') {
+      if (!UUID.test(String(b.ticket || ''))) return fail('Doğrulama süresi doldu; yeni kod isteyin');
+      const c = b.consents || {};
+      return out(await rpc('site_signup', { p: {
+        ticket: String(b.ticket), name: String(b.name || '').slice(0, 120), email: String(b.email || '').slice(0, 120),
+        consents: { uyelik: c.uyelik === true, sadakat: c.sadakat === true, iys: c.iys === true },
+        version: String(b.version || '').slice(0, 40), ip } }));
+    }
     const tok = String(b.token || '').slice(0, 128);
+    if (action === 'site_bilgi') return out(await rpc('site_account_info', { p_token: tok }));
+    if (action === 'site_guncelle') {
+      const p: Record<string, unknown> = {};
+      if (typeof b.iys === 'boolean') p.iys = b.iys;
+      if (b.sadakat === true) p.sadakat = true;
+      if (typeof b.email === 'string' && b.email.trim()) p.email = b.email.slice(0, 120);
+      return out(await rpc('site_account_update', { p_token: tok, p }));
+    }
+    if (action === 'site_puan_kod') return out(await issueAndSend('site_otp_issue', { token: tok, purpose: 'site_puan', ip }, 'site_puan'));
+    if (action === 'site_cikis') return out(await rpc('site_logout', { p_token: tok }));
     if (action === 'portal_bilgi') return out(await rpc('ly_portal_info', { p_token: tok }));
     if (action === 'portal_kasa') return out(await rpc('ly_portal_kasa', { p_token: tok }));
     // 121: izinler ve KVKK silme başvurusu
