@@ -69,6 +69,8 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/tests/site_icerik_ekranlari.test.sql` | 11 test: site yetkilisi katalog ve fotoğraf düzenler, yetkisiz personel düzenleyemez |
 | `supabase/tests/site_personel.test.sql` | 18 test: yetki, havale onayı, hazırlanıyor / kargo / teslim, iptalde stok geri gelir |
 | `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
+| `supabase/migrations/211_site_kusur_puan.sql` | Kusur notları (`catalog_items.defects`), sitenin kusur ve puan okuması |
+| `supabase/tests/site_kusur_puan.test.sql` | 18 test: kusur notu biçimi, yalnız yayındaki cihazın notları, puan önizlemesi (yüzde / sabit, puan dışı, program kapalı) |
 
 ### Köprü nasıl çalışır (E7)
 
@@ -106,6 +108,12 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
   - **SSS:** `site_faq` (genel / kategori / aksesuar).
   - **Aksesuar kataloğu:** `accessory_catalog`, `accessory_models`, `accessory_catalog_photos`. Fotoğraflar cihaz kataloğunun fotoğraf alanında, `aksesuar/` klasöründe.
 - Sitede yayında olup fotoğrafı ya da uyumlu modeli olmayan aksesuar listede kırmızı uyarıyla görünür.
+
+### Kusur haritası ve puan yazısı (211)
+
+- **Kusur notları:** Katalog › cihaz düzenleme penceresinde "Kusur notları" (yalnız 211 kurulunca). Her satır: yer (ön / arka / yan), kısa başlık, isteğe bağlı not; en çok 10. `catalog_items.defects` alanında durur.
+- Site, notları `site_device_defects_public(cihaz)` ile okur: yalnız katalogda yayında, stokta ya da rezerve cihazlar. Ürün sayfasında numaralı "kusur haritası" olarak görünür.
+- **Puan:** Site, `site_points_preview(tür, id)` ile "bu üründen X puan kazan" sayısını okur. Hesap kasadaki kazanımla aynıdır (yüzde ya da sabit kural, puan dışı listesi, konsinye ayarı). Fişe bağlı sınırlar (günlük sınır vb.) bu sayıda yoktur. Program kapalıysa ya da ürün puan dışıysa site yazıyı göstermez.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 

@@ -2,6 +2,17 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 12.12.2026 — Kusur notları ve "X puan kazan" (211 + ekran)
+
+- **Ne:**
+  - Katalogda cihaz düzenleme penceresine "Kusur notları" (yer, kusur, not).
+  - Sitenin kusur notlarını ve bir üründen kazanılacak puanı okuyacağı iki yeni fonksiyon.
+  - 18 yeni test; ekran bu bilgisayarda test veritabanıyla tarayıcıda denendi.
+- **Neden:** Sahip kararı: sitede ürün sayfasında kusur haritası ve "bu üründen X puan kazan" yazısı olsun.
+- **Neyi etkiler:**
+  - Ekran kodu canlıya gider ama **211 canlıya uygulanana kadar kusur notu alanı görünmez**.
+  - Mevcut katalog kayıtlarında kusur listesi boş başlar; katalog sayfası ve kasa aynı çalışır. Puan hesabı değişmez, yalnız site için önizleme eklenir.
+
 ## 12.12.2026 — CepOS'ta "Web Sitesi" bölümü, 2. parça (210 + ekran)
 
 - **Ne:** Web Sitesi sekmesine Ana sayfa (slaytlar, güven bandı), Kategoriler, SSS ve Aksesuar kataloğu (fotoğraf, açıklama, uyumlu modeller) bölümleri. 11 yeni test; ekranlar bu bilgisayarda tarayıcıda denendi.
