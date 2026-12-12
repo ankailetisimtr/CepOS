@@ -1,0 +1,12 @@
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
+
+# Canlı şemanın yerel kopyası (yalnız test için; herkese açık depoya GİRMEZ)
+migrations/00000000000000_*.sql
+migrations/00000000000001_*.sql
