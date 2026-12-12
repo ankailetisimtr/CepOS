@@ -1,0 +1,54 @@
+# CepOS – site entegrasyon haritası
+
+Yeni web sitesi (ankailetisimtr.com) CepOS'un veritabanını ve fonksiyonlarını kullanır. Bu dosya, sitenin CepOS'ta neyi okuduğunu, neyi eklediğini ve neye dokunmadığını sade dille anlatır.
+Son güncelleme: 12.12.2026 · Durum: **Harita onaylandı; eklemeler henüz yapılmadı.**
+
+## Altın kural
+
+CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve Edge Function'ların davranışı **değişmez**. Site için yalnız geriye uyumlu ekleme yapılır (yeni sütun, yeni tablo, yeni fonksiyon, yeni işlem). Her ekleme önce test ortamında denenir, canlıya sahibin onayıyla uygulanır.
+
+## Site'nin kullandığı mevcut yapılar (değişmez)
+
+| Konu | CepOS'taki karşılığı | Sitede nerede |
+| --- | --- | --- |
+| Cihaz kataloğu | `catalog_public`, `catalog_items`, `catalog_photos`, `products` | Liste ve ürün sayfaları |
+| Görüntülenme sayacı | `catalog_hit` | Ürün sayfası |
+| Mağazada ayırma | `catalog_reserve` | Ürün sayfası |
+| Fiyat alarmı | `price_alert_create`, `price_alert_cancel` | Ürün sayfası |
+| Cihazını Sat | `trade_quote_info`, `trade_quote_estimate`, `trade_quote_create` | Cihazını Sat sayfası |
+| Garanti belgesi, servis takibi | `device_warranty_public`, `service_track_*` | Mevcut adreslerinde kalır; site bağlantı verir |
+| Telefon Koruma Paketleri | `protection_packages`, `protection_slots`, `protection_slot_items` | Paketler sayfası |
+| Ömür Boyu Garanti | `warranty_packages`, `warranty_types`, `warranties` | Paketler, Hesabım |
+| Sadakat | `sadakat` Edge Function (`portal_*` işlemleri) | SMS ile giriş, Hesabım |
+| Satış kuralları | `complete_sale`, `protection_sale`, `warranty_sale`, `loyalty_sale` | Sipariş onayında, değiştirilmeden çağrılır |
+
+## Eklenecekler
+
+| # | Ekleme | Neden |
+| --- | --- | --- |
+| E1 | Satışa kanal bilgisi (`magaza` / `site`) ve sipariş bağlantısı | Raporlarda site satışları ayrı görünsün |
+| E2 | Site siparişleri, sipariş satırları, durum geçmişi | Ödeme bekliyor → ödendi → hazırlanıyor → kargoda → teslim / iptal / iade |
+| E3 | Stok ayırma | Ödeme sırasında ürün başkasına satılmasın; süre dolunca serbest kalsın |
+| E4 | Koruma paketlerine kanal (`magaza` / `site` / `ikisi`) | Site paketleri ayrı içerik ve fiyatla |
+| E5 | Aksesuara "Uyumlu modeller" | Paketlerde ve "modeline uyumlu ürünler"de otomatik seçim |
+| E6 | Aksesuar site kataloğu (başlık, açıklama, fotoğraf) | Aksesuarlar sitede listelensin |
+| E7 | Siparişi CepOS satışına çeviren köprü fonksiyon | Ödeme onayından sonra; mevcut satış kurallarını aynen kullanır |
+| E8 | Site içerikleri, menü kategorileri, SSS | Ana sayfa ve menü CepOS'tan yönetilsin |
+| E9 | `sadakat` fonksiyonuna site üyeliği ve sitede puan kullanımı işlemleri | Siteden üyelik ve puanla ödeme |
+| E10 | IMEI mağazaya geçince garantinin otomatik kapanması | Garanti kuralı: cihaz el değiştirince haklar biter |
+| E11 | CepOS'ta **Web Sitesi** bölümü | Siparişler, havale onayı, kargoya verme, paket ve içerik düzenleme |
+| E12 | Ödeme türlerine `paytr` | Site kart ödemeleri POS mutabakatına karışmasın |
+
+## Sahip kararları (12.12.2026)
+
+- Site satışları **"Web Sitesi"** adlı sistem personeli adına yazılır (giriş yapamaz, komisyon/prim 0).
+- Site kart ödemeleri `paytr` türüyle kaydedilir.
+- Havale bekleyen siparişte cihaz `rezerve` görünür, aksesuar adedi stoktan düşülür; süre dolunca geri gelir.
+- Aksesuar kartına "Uyumlu modeller" alanı eklenir.
+- IMEI Cihazını Sat ya da takasla mağazaya geçince o IMEI'deki Ömür Boyu Garantiler otomatik kapanır.
+- Test ortamı, yerel bilgisayarda çalışan Supabase kopyasıdır (yalnız yapı, müşteri verisi yok).
+
+## Dokunulmayacaklar
+
+- Mevcut tabloların sütunları, kuralları ve yetkileri; mevcut fonksiyonların gövdeleri; mevcut Edge Function işlemleri.
+- `katalog.html` ve sadakat portalının mevcut adresleri (site açılınca yalnız yönlendirme yapılır).
