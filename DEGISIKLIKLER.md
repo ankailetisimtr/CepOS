@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 12.12.2026 — Site başlangıç ayarları (207), yalnız yazıldı ve test edildi
+
+- **Ne:** "Kargo ücreti (site)" hizmet ürünü; site puanı için kargo payı 3 gün.
+- **Neden:** Sahip kararları: kargo ücreti fişe bir hizmet ürünüyle girsin; site puanı 14 + 3 = 17 gün sonra kullanılabilsin; PayTR parası ayrı "aktarım bekleyen" kasa hesabında dursun.
+- **Neyi etkiler:** Canlıya **henüz uygulanmadı**. Uygulanınca aksesuar listesinde "Kargo ücreti (site)" adlı bir hizmet ürünü görünür; silinmemeli.
+
 ## 12.12.2026 — Sipariş → satış köprüsü (206), yalnız yazıldı ve test edildi
 
 - **Ne:** Ödenen site siparişini CepOS satışına çeviren köprü; site ayarları tablosu; siteden gelen müşteriyi telefonla eşleme; kasaya "PayTR (aktarım bekleyen)" hesabı. 32 yeni test.

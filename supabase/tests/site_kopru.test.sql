@@ -22,7 +22,8 @@ insert into accessories (id, name, category, sale_price, is_service) values
   ('00000000-0000-0000-0000-0000000000e8', 'Kargo ücreti', 'Hizmet', 0, true),
   ('00000000-0000-0000-0000-0000000000e9', 'Ömür Boyu Garanti Ekran', 'Garanti Paketi', 5000, true);
 insert into site_settings (key, value) values
-  ('web_staff_id', '"00000000-0000-0000-0000-0000000000b1"'), ('kargo_hizmet_id', '"00000000-0000-0000-0000-0000000000e8"'), ('puan_kargo_payi_gun', '5');
+  ('web_staff_id', '"00000000-0000-0000-0000-0000000000b1"'), ('kargo_hizmet_id', '"00000000-0000-0000-0000-0000000000e8"'), ('puan_kargo_payi_gun', '5')
+  on conflict (key) do update set value = excluded.value;
 
 insert into products (id, cat, sub, model, imei, status, buy_source) values
   ('00000000-0000-0000-0000-0000000000d1', 'Telefon', 'Yenilenmiş', 'Test Telefon', '356000000000011', 'stokta', 'toptan');
