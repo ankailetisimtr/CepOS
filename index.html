@@ -13155,16 +13155,16 @@ async function soLoad(){const S2=S.so={ld:1,list:[],err:''};
     const {data,error}=await q;if(error)throw error;S2.list=data||[]}
   catch(e){S2.err=msg(e)}
   S2.ld=2;if(S.ui.tab==='site')render()}
-function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();
+function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();
   if(S.ui.soOpen&&S.so&&S.so.ld===2){const id=S.ui.soOpen;S.ui.soOpen=null;if(S.so.list.some(o=>o.id===id))soModal(id)}}
-const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
+const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
 const siteTab=()=>{const T=siteTabs();return T.some(t=>t[0]===S.ui.sit)?S.ui.sit:(T[0]||[''])[0]};
 function vSite(){
   if(!siteInst())return '<h1>Web Sitesi</h1><div class="card empty">Web sitesi bölümü henüz kurulmadı (209_site_personel.sql).</div>';
   const T=siteTabs(),t=siteTab();
   return `<div class="row"><h1>Web Sitesi</h1><div class="sp"></div>${t==='siparis'?'<button class="btn" data-a="so-reload">Yenile</button>':''}</div>
    ${T.length>1?`<div class="seg ly-tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="${t===k?'on':''}" aria-selected="${t===k}" data-a="site-tab" data-k="${k}">${l}</button>`).join('')}</div>`:''}
-   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():''}`}
+   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
 function vSoList(){const so=S.so,f=S.ui.sof||'aktif';
   if(!so||so.ld===1)return '<div class="card empty">Siparişler yükleniyor…</div>';
   if(so.err)return `<div class="note bad">${esc(so.err)}</div>`;
@@ -13242,6 +13242,206 @@ Object.assign(A,{
     const {error}=await sb.from('site_settings').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));t.disabled=false;if(error)return toast(error.message,true);toast('Site ayarları kaydedildi');S.sst=undefined;render()},
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='soq'){S.ui.soq=e.target.value;clearTimeout(S.soqT);S.soqT=setTimeout(()=>{render();const i=document.getElementById('soq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+/* ---- Web Sitesi 2. parça (210): ana sayfa, kategoriler, SSS, aksesuar kataloğu ---- */
+const sicInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_icerik_v'));
+const SIC_BG=[['#081A2A','Lacivert'],['#22081A','Fuşya gölge'],['#0A1E1A','Yeşil gölge'],['#16181C','Grafit'],['#0E0F12','Siyah']];
+const SIC_DUR=[['sifir','Sıfır'],['yenilenmis','Yenilenmiş'],['2el','2. el']];
+const SIC_KIND={cihaz:'Cihaz',aksesuar:'Aksesuar',sayfa:'Sayfa'};
+const trSlug=t=>String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+async function sicLoad(){S.sic=null;
+  try{const q=t=>sb.from(t).select('*');const R=await Promise.all([q('site_content'),q('site_categories').order('sort'),q('site_faq').order('sort'),q('accessory_catalog'),q('accessory_models'),q('accessory_catalog_photos').order('sort')]);
+    const e=R.find(r=>r.error);if(e)throw e.error;
+    S.sic={content:Object.fromEntries((R[0].data||[]).map(r=>[r.key,r.value])),cats:R[1].data||[],faq:R[2].data||[],cat:new Map((R[3].data||[]).map(r=>[r.accessory_id,r])),models:R[4].data||[],photos:R[5].data||[]}}
+  catch(e){S.sic={err:msg(e)}}
+  if(S.ui.tab==='site')render()}
+const sicReload=async()=>{S.sic=undefined;await sicLoad()};
+const sicSlides=()=>{const v=S.sic.content.ana_slaytlar;return Array.isArray(v)?v:[]};
+const sicTrust=()=>{const v=S.sic.content.guven_bandi;return Array.isArray(v)?v:[]};
+const sicDev=id=>S.d.productMap?S.d.productMap.get(id):(S.d.products||[]).find(p=>p.id===id);
+const sicDevTxt=p=>p?`${p.model} · ${p.sub}${p.imei?' · …'+String(p.imei).slice(-4):''}`:'Cihaz bulunamadı (satılmış ya da silinmiş)';
+const sicAccs=()=>(S.d.accessories||[]).filter(a=>a.active!==false&&!isSvc(a));
+async function sicSaveContent(key,value){const {error}=await sb.from('site_content').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;S.sic.content[key]=value}
+function vSic(t){const C=S.sic;
+  if(!C)return '<div class="card empty">Yükleniyor…</div>';
+  if(C.err)return `<div class="note bad">${esc(C.err)}</div>`;
+  return t==='icerik'?vSicHome():t==='kategori'?vSicCats():t==='sss'?vSicFaq():vSicAcc()}
+/* ana sayfa */
+function vSicHome(){const L=sicSlides(),T=sicTrust();
+  const sl=(x,i)=>{const dev=x.product_id&&sicDev(x.product_id),cat=x.category_slug&&S.sic.cats.find(c=>c.slug===x.category_slug);
+    return `<div class="item"><div class="main"><b>${esc(x.title||'Başlıksız')}</b> ${x.active===false?'<span class="pill">Kapalı</span>':'<span class="pill ok">Yayında</span>'} ${x.tag?`<span class="pill">${esc(x.tag)}</span>`:''}
+      <div class="meta"><span>${x.product_id?'Cihaz: '+esc(sicDevTxt(dev)):cat?'Kategori: '+esc(cat.name):'Bağlantı yok'}</span>${x.product_id&&dev&&dev.status!=='stokta'?'<span class="neg">Cihaz stokta değil; slayt sitede gösterilmez</span>':''}</div></div>
+      <div class="side"><div class="acts"><button class="btn sm" data-a="sic-sl-mv" data-i="${i}" data-d="-1" aria-label="Yukarı taşı" ${i?'':'disabled'}>↑</button><button class="btn sm" data-a="sic-sl-mv" data-i="${i}" data-d="1" aria-label="Aşağı taşı" ${i<L.length-1?'':'disabled'}>↓</button><button class="btn sm" data-a="sic-sl" data-i="${i}">Düzenle</button></div></div></div>`};
+  const tr=[0,1,2,3].map(i=>{const x=T[i]||{};return `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><input class="in" id="sic-tb${i}" style="width:140px" maxlength="20" placeholder="Büyük yazı" aria-label="${i+1}. kutu büyük yazı" value="${esc(x.big||'')}"><input class="in" id="sic-tt${i}" style="flex:1;min-width:180px" maxlength="80" placeholder="Açıklama" aria-label="${i+1}. kutu açıklama" value="${esc(x.text||'')}"></div>`}).join('');
+  return `<div class="card"><div class="row"><h3 style="margin:0">Ana sayfa slaytları</h3><div class="sp"></div><button class="btn sm pri" data-a="sic-sl">+ Slayt</button></div>
+    <p class="sub">Sitenin en üstünde dönen ürünler. Fiyat ve taksit yazılmaz; bağlanan cihazdan otomatik gelir. Cihaz satılınca slayt kendiliğinden gizlenir.</p>
+    ${L.map(sl).join('')||'<div class="empty">Henüz slayt yok.</div>'}</div>
+   <div class="card"><h3 style="margin-top:0">Güven bandı</h3><p class="sub">Ana sayfanın altındaki 4 kutu. Puan, rakam gibi bilgileri yalnız doğruysa yazın; boş kutu sitede gösterilmez.</p>${tr}
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="sic-tr-save">Güven bandını kaydet</button></div></div>`}
+function sicSlModal(i){const L=sicSlides(),x=i==null?{active:true,facts:['','','',''],bg:SIC_BG[0][0]}:{...L[i]};S.sicE={i,x};
+  const devs=(S.d.products||[]).filter(p=>p.status==='stokta'||p.id===x.product_id).sort((a,b)=>String(a.model).localeCompare(String(b.model),'tr'));
+  const f=x.facts||[],lt=x.category_slug?'kategori':'cihaz';
+  modal(`<h2>${i==null?'Yeni slayt':'Slaytı düzenle'}</h2><div class="form">
+   <div class="f"><label for="sl-tag">Etiket</label><input class="in" id="sl-tag" maxlength="40" placeholder="ör. YENİLENMİŞ · MÜKEMMEL" value="${esc(x.tag||'')}"></div>
+   <div class="f"><label for="sl-title">Başlık</label><input class="in" id="sl-title" maxlength="60" value="${esc(x.title||'')}"></div>
+   <div class="f full"><label for="sl-desc">Kısa açıklama</label><textarea class="in" id="sl-desc" rows="2" maxlength="200">${esc(x.desc||'')}</textarea></div>
+   <div class="f"><label for="sl-lt">Bağlantı</label><select class="in" id="sl-lt" data-c="sic-lt">${opts([['cihaz','Bir cihaz'],['kategori','Bir kategori']],lt)}</select></div>
+   <div class="f" id="sl-lw">${sicLinkField(lt,x,devs)}</div>
+   ${[0,1,2,3].map(k=>`<div class="f"><label for="sl-f${k}">Öne çıkan bilgi ${k+1}</label><input class="in" id="sl-f${k}" maxlength="40" value="${esc(f[k]||'')}"></div>`).join('')}
+   <div class="f"><label for="sl-bg">Arka plan tonu</label><select class="in" id="sl-bg">${opts(SIC_BG,x.bg)}</select></div>
+   <div class="f full"><label class="chk"><input type="checkbox" id="sl-act" ${x.active!==false?'checked':''}> Yayında</label></div></div>
+   <div class="err" id="f-err" hidden></div><div class="actions">${i!=null?'<button class="btn danger" data-a="sic-sl-del">Sil</button><span class="sp"></span>':''}<button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sic-sl-save">Kaydet</button></div>`)}
+function sicLinkField(lt,x,devs){
+  if(lt==='kategori')return `<label for="sl-cat">Kategori</label><select class="in" id="sl-cat">${opts(S.sic.cats.filter(c=>c.active).map(c=>[c.slug,c.name]),x.category_slug,'Seçin')}</select>`;
+  devs=devs||(S.d.products||[]).filter(p=>p.status==='stokta');
+  return `<label for="sl-dev">Cihaz (stokta olanlar)</label><select class="in" id="sl-dev">${opts(devs.map(p=>[p.id,sicDevTxt(p)]),x.product_id,'Seçin')}</select>`}
+/* kategoriler */
+function sicFilterTxt(c){const f=c.filter||{};if(c.kind==='cihaz')return [f.cat,(SIC_DUR.find(d=>d[0]===f.durum)||[])[1]].filter(Boolean).join(' · ')||'Tüm cihazlar';if(c.kind==='aksesuar')return f.category?'Aksesuar kategorisi: '+f.category:'Tüm aksesuarlar';return f.path?'Sayfa: '+f.path:'—'}
+function vSicCats(){const L=S.sic.cats.slice().sort((a,b)=>a.sort-b.sort||a.name.localeCompare(b.name,'tr')),top=L.filter(c=>!c.parent_id);
+  const row=(c,sub)=>`<div class="item"${sub?' style="padding-left:28px"':''}><div class="main"><b>${sub?'↳ ':''}${esc(c.name)}</b> <span class="pill">${SIC_KIND[c.kind]}</span> ${c.active?'':'<span class="pill">Kapalı</span>'} ${c.in_menu?'<span class="pill ok">Menüde</span>':''}
+     <div class="meta"><span class="mono">/${esc(c.slug)}</span><span>${esc(sicFilterTxt(c))}</span>${c.description?`<span>${esc(c.description)}</span>`:''}<span>Sıra ${c.sort}</span></div></div>
+     <div class="side"><div class="acts"><button class="btn sm" data-a="sic-cat" data-id="${c.id}">Düzenle</button></div></div></div>`;
+  return `<div class="card"><div class="row"><h3 style="margin:0">Kategoriler ve menü</h3><div class="sp"></div><button class="btn sm pri" data-a="sic-cat">+ Kategori</button></div>
+   <p class="sub">Sitenin menüsü ve ana sayfadaki kategori kartları. Her kategori, hangi ürünleri göstereceğini CepOS verisinden seçer.</p>
+   ${top.map(c=>row(c)+L.filter(x=>x.parent_id===c.id).map(x=>row(x,1)).join('')).join('')||'<div class="empty">Henüz kategori yok.</div>'}</div>`}
+function sicCatModal(id){const c=id?S.sic.cats.find(x=>x.id===id):{kind:'cihaz',filter:{},in_menu:true,active:true,sort:(S.sic.cats.length+1)*10};S.sicC={id:id||null,kind:c.kind};
+  const accCats=[...new Set(sicAccs().map(a=>a.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  modal(`<h2>${id?esc(c.name)+' · düzenle':'Yeni kategori'}</h2><div class="form">
+   <div class="f"><label for="ct-name">Ad</label><input class="in" id="ct-name" maxlength="60" value="${esc(c.name||'')}" data-c="sic-ctname"></div>
+   <div class="f"><label for="ct-slug">Adres (site.com/…)</label><input class="in mono" id="ct-slug" maxlength="60" value="${esc(c.slug||'')}" ${id?'':'data-auto="1"'}></div>
+   <div class="f full"><label for="ct-desc">Alt yazı</label><input class="in" id="ct-desc" maxlength="120" placeholder="ör. Kredi kartına 12 aya kadar taksit" value="${esc(c.description||'')}"></div>
+   <div class="f"><label for="ct-kind">Tür</label><select class="in" id="ct-kind" data-c="sic-ctkind">${opts(Object.entries(SIC_KIND),c.kind)}</select></div>
+   <div class="f"><label for="ct-par">Üst kategori</label><select class="in" id="ct-par">${opts(S.sic.cats.filter(x=>!x.parent_id&&x.id!==id).map(x=>[x.id,x.name]),c.parent_id||'','Yok (ana kategori)')}</select></div>
+   <div class="f full" id="ct-fw"><div class="form" style="margin:0">${sicCatFilter(c.kind,c.filter||{},accCats)}</div></div>
+   <div class="f"><label for="ct-sort">Sıra</label><input class="in" id="ct-sort" inputmode="numeric" value="${esc(String(c.sort??100))}"></div>
+   <div class="f full"><label class="chk"><input type="checkbox" id="ct-menu" ${c.in_menu?'checked':''}> Menüde göster</label> <label class="chk"><input type="checkbox" id="ct-act" ${c.active?'checked':''}> Açık</label></div></div>
+   <div class="err" id="f-err" hidden></div><div class="actions">${id?'<button class="btn danger" data-a="sic-cat-del">Sil</button><span class="sp"></span>':''}<button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sic-cat-save">Kaydet</button></div>`)}
+function sicCatFilter(kind,f,accCats){
+  if(kind==='cihaz')return `<div class="f"><label for="ct-cat">Cihaz türü</label><select class="in" id="ct-cat">${opts(CATS,f.cat||'','Hepsi')}</select></div><div class="f"><label for="ct-dur">Durum</label><select class="in" id="ct-dur">${opts(SIC_DUR,f.durum||'','Hepsi')}</select></div>`;
+  if(kind==='aksesuar')return `<div class="f"><label for="ct-acat">Aksesuar kategorisi (CepOS)</label><select class="in" id="ct-acat">${opts(accCats||[...new Set(sicAccs().map(a=>a.category).filter(Boolean))].sort(),f.category||'','Hepsi')}</select></div>`;
+  return `<div class="f"><label for="ct-path">Sayfa adresi</label><input class="in mono" id="ct-path" maxlength="80" placeholder="/cihazini-sat" value="${esc(f.path||'')}"></div>`}
+/* SSS */
+function vSicFaq(){const fs=S.ui.sicfs||'hepsi',L=S.sic.faq.filter(x=>fs==='hepsi'||x.scope===fs).sort((a,b)=>a.sort-b.sort||String(a.created_at).localeCompare(String(b.created_at)));
+  const where=x=>x.scope==='genel'?'Genel':x.scope==='kategori'?'Kategori: '+((S.sic.cats.find(c=>c.slug===x.category_slug)||{}).name||x.category_slug):'Ürün: '+((S.d.accMap.get(x.accessory_id)||{}).name||'—');
+  return `<div class="card"><div class="row"><h3 style="margin:0">Sık sorulan sorular</h3><div class="sp"></div><button class="btn sm pri" data-a="sic-faq">+ Soru</button></div>
+   <p class="sub">Genel sorular SSS sayfasında, kategori soruları o kategoride, ürün soruları ürün sayfasında görünür (ürüne özel olanlar önce).</p>
+   <div class="seg" role="group" aria-label="Kapsam" style="margin:8px 0">${[['hepsi','Hepsi'],['genel','Genel'],['kategori','Kategori'],['urun','Ürün']].map(([k,l])=>`<button class="${fs===k?'on':''}" aria-pressed="${fs===k}" data-a="sic-fs" data-k="${k}">${l}</button>`).join('')}</div>
+   ${L.map(x=>`<div class="item"><div class="main"><b>${esc(x.question)}</b> ${x.active?'':'<span class="pill">Kapalı</span>'}<div class="meta"><span>${esc(where(x))}</span><span>Sıra ${x.sort}</span></div><div class="sub" style="white-space:pre-line">${esc(x.answer.length>180?x.answer.slice(0,180)+'…':x.answer)}</div></div>
+     <div class="side"><div class="acts"><button class="btn sm" data-a="sic-faq" data-id="${x.id}">Düzenle</button></div></div></div>`).join('')||'<div class="empty">Bu kapsamda soru yok.</div>'}</div>`}
+function sicFaqModal(id){const x=id?S.sic.faq.find(f=>f.id===id):{scope:'genel',active:true,sort:(S.sic.faq.length+1)*10};S.sicF={id:id||null};
+  modal(`<h2>${id?'Soruyu düzenle':'Yeni soru'}</h2><div class="form">
+   <div class="f"><label for="fq-scope">Nerede görünsün</label><select class="in" id="fq-scope" data-c="sic-fqscope">${opts([['genel','Genel (SSS sayfası)'],['kategori','Bir kategoride'],['urun','Bir aksesuarın sayfasında']],x.scope)}</select></div>
+   <div class="f" id="fq-tw">${sicFaqTarget(x.scope,x)}</div>
+   <div class="f full"><label for="fq-q">Soru</label><input class="in" id="fq-q" maxlength="200" value="${esc(x.question||'')}"></div>
+   <div class="f full"><label for="fq-a">Cevap</label><textarea class="in" id="fq-a" rows="5" maxlength="3000">${esc(x.answer||'')}</textarea></div>
+   <div class="f"><label for="fq-sort">Sıra</label><input class="in" id="fq-sort" inputmode="numeric" value="${esc(String(x.sort??100))}"></div>
+   <div class="f full"><label class="chk"><input type="checkbox" id="fq-act" ${x.active?'checked':''}> Yayında</label></div></div>
+   <div class="err" id="f-err" hidden></div><div class="actions">${id?'<button class="btn danger" data-a="sic-faq-del">Sil</button><span class="sp"></span>':''}<button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sic-faq-save">Kaydet</button></div>`)}
+function sicFaqTarget(scope,x){x=x||{};
+  if(scope==='kategori')return `<label for="fq-cat">Kategori</label><select class="in" id="fq-cat">${opts(S.sic.cats.map(c=>[c.slug,c.name]),x.category_slug,'Seçin')}</select>`;
+  if(scope==='urun')return `<label for="fq-acc">Aksesuar</label><select class="in" id="fq-acc">${opts(sicAccs().filter(a=>S.sic.cat.has(a.id)||a.id===x.accessory_id).map(a=>[a.id,a.name]),x.accessory_id,'Seçin (katalogdakiler)')}</select>`;
+  return ''}
+/* aksesuar kataloğu */
+function vSicAcc(){const af=S.ui.sicaf||'yayin',q=(S.ui.sicq||'').toLocaleLowerCase('tr'),C=S.sic.cat;
+  let L=sicAccs().filter(a=>af==='tum'||(af==='yayin'?C.get(a.id)&&C.get(a.id).published:!(C.get(a.id)&&C.get(a.id).published)));
+  if(q)L=L.filter(a=>[a.name,a.category,a.barcode].join(' ').toLocaleLowerCase('tr').includes(q));
+  L.sort((a,b)=>((C.get(b.id)||{}).featured?1:0)-((C.get(a.id)||{}).featured?1:0)||String(a.name).localeCompare(String(b.name),'tr'));
+  const pub=sicAccs().filter(a=>C.get(a.id)&&C.get(a.id).published).length,more=L.length>100;
+  return `<div class="card"><h3 style="margin-top:0">Aksesuar kataloğu</h3><p class="sub">Sitede satılacak aksesuarları seçin; fotoğraf, açıklama ve uyduğu telefon modellerini ekleyin. Fiyat ve stok CepOS'tan otomatik gelir. Sitede yayında: <b>${num(pub)}</b></p>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><div class="seg" role="group" aria-label="Filtre">${[['yayin','Yayında'],['degil','Yayında değil'],['tum','Tümü']].map(([k,l])=>`<button class="${af===k?'on':''}" aria-pressed="${af===k}" data-a="sic-af" data-k="${k}">${l}</button>`).join('')}</div>
+    <input class="in" id="sicq" style="flex:1;min-width:180px" placeholder="Ürün adı, kategori, barkod" aria-label="Aksesuarlarda ara" value="${esc(S.ui.sicq||'')}"></div>
+   ${L.slice(0,100).map(a=>{const c=C.get(a.id),np=S.sic.photos.filter(p=>p.accessory_id===a.id).length,nm=S.sic.models.filter(m=>m.accessory_id===a.id).length;
+     return `<div class="item"><div class="main"><b>${esc(c&&c.title||a.name)}</b> ${c&&c.published?'<span class="pill ok">Yayında</span>':'<span class="pill">Yayında değil</span>'} ${c&&c.featured?'<span class="pill warn">Öne çıkan</span>':''}
+       <div class="meta"><span>${esc(a.category||'')}</span><span>${money(a.sale_price)}</span><span>Stok ${num(a.stock_qty)}</span><span>${np} fotoğraf</span><span>${c&&c.universal?'Tüm telefonlara uyar':nm+' model'}</span>${c&&c.published&&!np?'<span class="neg">Fotoğraf yok</span>':''}${c&&c.published&&!c.universal&&!nm?'<span class="neg">Uyumlu model yok</span>':''}</div></div>
+       <div class="side"><div class="acts"><button class="btn sm" data-a="sic-acc" data-id="${a.id}">${c?'Düzenle':'Kataloğa ekle'}</button></div></div></div>`}).join('')||'<div class="empty">Bu filtrede ürün yok.</div>'}${more?'<p class="sub">İlk 100 ürün gösteriliyor; aramayı daraltın.</p>':''}</div>`}
+const sicAccDraft=()=>{const e=document.getElementById('ac-title');if(!e||!S.sicA)return null;return {title:g('ac-title'),description:g('ac-desc'),highlights:g('ac-hl').split('\n'),sort:g('ac-sort'),published:document.getElementById('ac-pub').checked,featured:document.getElementById('ac-feat').checked,universal:document.getElementById('ac-uni').checked}};
+function sicAccModal(id,keep){const a=S.d.accMap.get(id),d=keep&&S.sicA&&S.sicA.id===id?sicAccDraft():null,c=d||S.sic.cat.get(id)||{published:false,universal:false,featured:false,highlights:[],sort:0};if(!a)return;S.sicA={id};
+  const M=S.sic.models.filter(m=>m.accessory_id===id),P=S.sic.photos.filter(p=>p.accessory_id===id).sort((x,y)=>x.sort-y.sort);
+  const brands=[...new Set(S.sic.models.map(m=>m.brand).concat(['Apple','Samsung','Xiaomi']))].sort(),mdl=[...new Set(S.sic.models.map(m=>m.model))].sort();
+  modal(`<h2>${esc(a.name)}</h2><p class="sub">${esc(a.category||'')} · ${money(a.sale_price)} · stok ${num(a.stock_qty)}</p><div class="form">
+   <div class="f full"><label for="ac-title">Sitedeki adı (boşsa CepOS'taki ad)</label><input class="in" id="ac-title" maxlength="120" value="${esc(c.title||'')}"></div>
+   <div class="f full"><label for="ac-desc">Açıklama</label><textarea class="in" id="ac-desc" rows="4" maxlength="3000">${esc(c.description||'')}</textarea></div>
+   <div class="f full"><label for="ac-hl">Öne çıkan maddeler (her satıra bir tane)</label><textarea class="in" id="ac-hl" rows="3" maxlength="600">${esc((c.highlights||[]).join('\n'))}</textarea></div>
+   <div class="f"><label for="ac-sort">Sıra</label><input class="in" id="ac-sort" inputmode="numeric" value="${esc(String(c.sort??0))}"></div>
+   <div class="f full"><label class="chk"><input type="checkbox" id="ac-pub" ${c.published?'checked':''}> <b>Sitede yayında</b></label> <label class="chk"><input type="checkbox" id="ac-feat" ${c.featured?'checked':''}> Öne çıkan ürün</label> <label class="chk"><input type="checkbox" id="ac-uni" ${c.universal?'checked':''}> Tüm telefonlara uyar</label></div></div>
+   <h3 style="margin:14px 0 6px">Uyumlu telefon modelleri</h3>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${M.map(m=>`<span class="pill">${esc(m.brand)} ${esc(m.model)} <button class="btn sm" style="min-height:28px;padding:0 6px" data-a="sic-mdl-del" data-id="${m.id}" aria-label="${esc(m.brand+' '+m.model)} modelini kaldır">×</button></span>`).join('')||'<span class="sub">Model eklenmedi.</span>'}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><input class="in" id="ac-br" list="ac-brl" style="width:130px" maxlength="30" placeholder="Marka" aria-label="Marka"><input class="in" id="ac-md" list="ac-mdl" style="flex:1;min-width:160px" maxlength="60" placeholder="Model (ör. iPhone 15 Pro)" aria-label="Model"><button class="btn" data-a="sic-mdl-add">Ekle</button>
+    <datalist id="ac-brl">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist><datalist id="ac-mdl">${mdl.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+   <h3 style="margin:14px 0 6px">Fotoğraflar</h3>
+   <div class="row" style="gap:8px;flex-wrap:wrap">${P.map((p,i)=>`<div style="position:relative"><img src="${ctlUrl(p.path)}" alt="${i+1}. fotoğraf" style="width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line,#ddd)"><button class="btn sm danger" style="position:absolute;top:2px;right:2px;min-height:28px;padding:0 6px" data-a="sic-ph-del" data-id="${p.id}" aria-label="${i+1}. fotoğrafı sil">×</button></div>`).join('')}
+    <label class="btn" style="align-self:center">+ Fotoğraf<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-c="sic-ph" hidden></label></div>
+   <p class="sub">İlk fotoğraf vitrinde görünür. JPG, PNG ya da WebP; büyük fotoğraflar otomatik küçültülür.</p>
+   <div class="err" id="f-err" hidden></div><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Kapat</button><button class="btn pri" data-a="sic-acc-save">Kaydet</button></div>`)}
+async function sicAccUpload(id,files){let n=0;const base=S.sic.photos.filter(p=>p.accessory_id===id).length;
+  if(!S.sic.cat.has(id)){const {error}=await sb.from('accessory_catalog').insert({accessory_id:id});if(error)return toast(msg(error),true);S.sic.cat.set(id,{accessory_id:id,published:false,highlights:[]})}
+  for(const f0 of files){try{const f=await shrink(f0);if(!/^image\/(jpeg|png|webp)$/.test(f.type))throw new Error('Yalnız JPG, PNG ya da WebP fotoğraf');if(f.size>8388608)throw new Error('8 MB sınırını aşıyor');
+      const path=`aksesuar/${id}/${(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).slice(0,8)}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`;
+      const up=await sb.storage.from('anka-katalog').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(up.error)throw up.error;
+      const ins=await sb.from('accessory_catalog_photos').insert({accessory_id:id,path,sort:base+n}).select();if(ins.error){await sb.storage.from('anka-katalog').remove([path]);throw ins.error}
+      S.sic.photos.push((ins.data||[])[0]);n++}catch(e){toast(msg(e),true)}}
+  if(n)toast(n+' fotoğraf eklendi');sicAccModal(id,1)}
+Object.assign(A,{
+  'sic-sl'(t){sicSlModal(t.dataset.i==null?null:Number(t.dataset.i))},
+  async 'sic-sl-mv'(t){const L=sicSlides().slice(),i=Number(t.dataset.i),j=i+Number(t.dataset.d);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];
+    try{await sicSaveContent('ana_slaytlar',L);render()}catch(e){toast(msg(e),true)}},
+  async 'sic-sl-save'(t){const E=S.sicE,lt=g('sl-lt'),x={tag:g('sl-tag'),title:g('sl-title'),desc:g('sl-desc'),facts:[0,1,2,3].map(k=>g('sl-f'+k)).filter(Boolean),bg:g('sl-bg'),active:document.getElementById('sl-act').checked};
+    if(x.title.length<2)return setErr('Başlık yazın.');
+    if(lt==='kategori'){x.category_slug=g('sl-cat');if(!x.category_slug)return setErr('Kategori seçin.')}else{x.product_id=g('sl-dev');if(!x.product_id)return setErr('Cihaz seçin.')}
+    const L=sicSlides().slice();if(E.i==null)L.push(x);else L[E.i]=x;t.disabled=true;
+    try{await sicSaveContent('ana_slaytlar',L);toast('Slayt kaydedildi');closeModal();render()}catch(e){t.disabled=false;setErr(msg(e))}},
+  async 'sic-sl-del'(t){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='Emin misiniz? Tekrar basın';return}const L=sicSlides().filter((_,i)=>i!==S.sicE.i);t.disabled=true;
+    try{await sicSaveContent('ana_slaytlar',L);toast('Slayt silindi');closeModal();render()}catch(e){t.disabled=false;setErr(msg(e))}},
+  async 'sic-tr-save'(t){const L=[0,1,2,3].map(i=>({big:g('sic-tb'+i),text:g('sic-tt'+i)})).filter(x=>x.big||x.text);
+    if(L.some(x=>!x.big||!x.text))return toast('Her dolu kutuda hem büyük yazı hem açıklama olmalı',true);t.disabled=true;
+    try{await sicSaveContent('guven_bandi',L);toast('Güven bandı kaydedildi')}catch(e){toast(msg(e),true)}t.disabled=false},
+  'sic-cat'(t){sicCatModal(t.dataset.id)},
+  async 'sic-cat-save'(t){const C=S.sicC,kind=g('ct-kind'),slug=g('ct-slug')||trSlug(g('ct-name'));let filter={};
+    if(kind==='cihaz'){if(g('ct-cat'))filter.cat=g('ct-cat');if(g('ct-dur'))filter.durum=g('ct-dur')}else if(kind==='aksesuar'){if(g('ct-acat'))filter.category=g('ct-acat')}else{const p=g('ct-path');if(!/^\/[a-z0-9\-\/]*$/.test(p))return setErr('Sayfa adresi / ile başlamalı (ör. /cihazini-sat).');filter.path=p}
+    if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))return setErr('Adres yalnız küçük harf, rakam ve tire içerebilir.');
+    const row={name:g('ct-name'),slug,description:g('ct-desc')||null,kind,filter,parent_id:g('ct-par')||null,sort:Math.round(psNum(g('ct-sort')))||100,in_menu:document.getElementById('ct-menu').checked,active:document.getElementById('ct-act').checked};
+    if(row.name.length<2)return setErr('Kategori adını yazın.');t.disabled=true;
+    const r=C.id?await sb.from('site_categories').update(row).eq('id',C.id):await sb.from('site_categories').insert(row);
+    if(r.error){t.disabled=false;return setErr(/duplicate|unique/i.test(r.error.message)?'Bu adres başka bir kategoride kullanılıyor.':msg(r.error))}
+    toast('Kategori kaydedildi');closeModal();await sicReload()},
+  async 'sic-cat-del'(t){const c=S.sic.cats.find(x=>x.id===S.sicC.id),nf=S.sic.faq.filter(f=>f.category_slug===c.slug).length,ns=S.sic.cats.filter(x=>x.parent_id===c.id).length;
+    if(!t.dataset.ok){t.dataset.ok='1';t.textContent=(ns||nf?`${ns?ns+' alt kategori ':''}${nf?nf+' soru ':''}de silinir. `:'')+'Emin misiniz? Tekrar basın';return}t.disabled=true;
+    const {error}=await sb.from('site_categories').delete().eq('id',c.id);if(error){t.disabled=false;return setErr(msg(error))}toast('Kategori silindi');closeModal();await sicReload()},
+  'sic-fs'(t){S.ui.sicfs=t.dataset.k;render()},
+  'sic-faq'(t){sicFaqModal(t.dataset.id)},
+  async 'sic-faq-save'(t){const sc=g('fq-scope'),row={scope:sc,category_slug:sc==='kategori'?g('fq-cat')||null:null,accessory_id:sc==='urun'?g('fq-acc')||null:null,product_id:null,question:g('fq-q'),answer:g('fq-a'),sort:Math.round(psNum(g('fq-sort')))||100,active:document.getElementById('fq-act').checked};
+    if(sc==='kategori'&&!row.category_slug)return setErr('Kategori seçin.');if(sc==='urun'&&!row.accessory_id)return setErr('Aksesuar seçin.');
+    if(row.question.length<5)return setErr('Soruyu yazın (en az 5 harf).');if(row.answer.length<2)return setErr('Cevabı yazın.');t.disabled=true;
+    const id=S.sicF.id,r=id?await sb.from('site_faq').update(row).eq('id',id):await sb.from('site_faq').insert(row);if(r.error){t.disabled=false;return setErr(msg(r.error))}
+    toast('Soru kaydedildi');closeModal();await sicReload()},
+  async 'sic-faq-del'(t){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='Emin misiniz? Tekrar basın';return}t.disabled=true;
+    const {error}=await sb.from('site_faq').delete().eq('id',S.sicF.id);if(error){t.disabled=false;return setErr(msg(error))}toast('Soru silindi');closeModal();await sicReload()},
+  'sic-af'(t){S.ui.sicaf=t.dataset.k;render()},
+  'sic-acc'(t){sicAccModal(t.dataset.id)},
+  async 'sic-acc-save'(t){const id=S.sicA.id,row={accessory_id:id,title:g('ac-title')||null,description:g('ac-desc')||null,highlights:g('ac-hl').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8),sort:Math.round(psNum(g('ac-sort')))||0,
+      published:document.getElementById('ac-pub').checked,featured:document.getElementById('ac-feat').checked,universal:document.getElementById('ac-uni').checked,updated_at:new Date().toISOString()};
+    if(row.highlights.some(h=>h.length>120))return setErr('Her madde en çok 120 harf olabilir.');t.disabled=true;
+    const {data,error}=await sb.from('accessory_catalog').upsert(row).select();if(error){t.disabled=false;return setErr(msg(error))}
+    S.sic.cat.set(id,(data||[])[0]||row);const np=S.sic.photos.filter(p=>p.accessory_id===id).length,nm=S.sic.models.filter(m=>m.accessory_id===id).length;
+    toast(row.published&&(!np||(!row.universal&&!nm))?'Kaydedildi. Sitede düzgün görünmesi için '+(!np?'fotoğraf':'uyumlu model')+' ekleyin':'Kaydedildi');closeModal();render()},
+  async 'sic-mdl-add'(t){const id=S.sicA.id,brand=g('ac-br'),model=g('ac-md');if(brand.length<2||!model)return setErr('Marka ve model yazın.');
+    if(S.sic.models.some(m=>m.accessory_id===id&&m.brand.toLocaleLowerCase('tr')===brand.toLocaleLowerCase('tr')&&m.model.toLocaleLowerCase('tr')===model.toLocaleLowerCase('tr')))return setErr('Bu model zaten ekli.');
+    if(!S.sic.cat.has(id)){const r=await sb.from('accessory_catalog').insert({accessory_id:id});if(r.error)return setErr(msg(r.error));S.sic.cat.set(id,{accessory_id:id,published:false,highlights:[]})}
+    t.disabled=true;const {data,error}=await sb.from('accessory_models').insert({accessory_id:id,brand,model}).select();t.disabled=false;if(error)return setErr(msg(error));
+    S.sic.models.push((data||[])[0]);sicAccModal(id,1);const b=document.getElementById('ac-br');if(b){b.value=brand;document.getElementById('ac-md').focus()}},
+  async 'sic-mdl-del'(t){const {error}=await sb.from('accessory_models').delete().eq('id',t.dataset.id);if(error)return setErr(msg(error));S.sic.models=S.sic.models.filter(m=>m.id!==t.dataset.id);sicAccModal(S.sicA.id,1)},
+  async 'sic-ph-del'(t){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='Sil?';return}const p=S.sic.photos.find(x=>x.id===t.dataset.id);
+    const {error}=await sb.from('accessory_catalog_photos').delete().eq('id',p.id);if(error)return setErr(msg(error));try{await sb.storage.from('anka-katalog').remove([p.path])}catch(e){}
+    S.sic.photos=S.sic.photos.filter(x=>x.id!==p.id);sicAccModal(S.sicA.id,1)},
+});
+document.addEventListener('change',e=>{const t=e.target,c=t&&t.dataset&&t.dataset.c;if(!c||!/^sic-/.test(c))return;
+  if(c==='sic-lt'){const w=document.getElementById('sl-lw');if(w)w.innerHTML=sicLinkField(t.value,S.sicE.x)}
+  else if(c==='sic-ctkind'){const w=document.getElementById('ct-fw');if(w)w.innerHTML=`<div class="form" style="margin:0">${sicCatFilter(t.value,{})}</div>`}
+  else if(c==='sic-fqscope'){const w=document.getElementById('fq-tw');if(w)w.innerHTML=sicFaqTarget(t.value)}
+  else if(c==='sic-ph'){const f=[...t.files];t.value='';if(f.length)sicAccUpload(S.sicA.id,f)}});
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;
+  if(t.id==='ct-name'){const s=document.getElementById('ct-slug');if(s&&s.dataset.auto)s.value=trSlug(t.value)}
+  else if(t.id==='ct-slug')delete t.dataset.auto;
+  else if(t.id==='sicq'){S.ui.sicq=t.value;clearTimeout(S.sicqT);S.sicqT=setTimeout(()=>{render();const i=document.getElementById('sicq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
 sb.auth.onAuthStateChange((ev,session)=>{
   if(session&&session.user&&qsShared()&&qsGet().users[session.user.id])qsStore(session);   // ortak bilgisayar: yenilenen anahtarı sakla
   if(S.switching)return;
