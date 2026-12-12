@@ -11120,7 +11120,7 @@ function ctlSetView(){const R=ctlR(),cats=[...new Set([...CATS,...S.d.products.m
     <div class="err" id="f-err" hidden></div><div class="actions"><button class="btn pri" data-a="ctl-save">Kaydet</button></div></div>
   <div class="card"><h2>Katalog sayfasını yayınlama</h2><p class="sub">Teslim edilen <b>katalog.html</b> dosyasını GitHub'daki CepOS deposuna, <b>index.html</b>'in yanına yükleyin. Adres: <a href="${esc(R.url)}" target="_blank" rel="noopener">${esc(R.url)}</a>. Her cihazın kendi bağlantısı vardır (Cihazlar › Bağlantı); WhatsApp durumunda, Instagram profilinde ve ilanlarda paylaşabilirsiniz.</p></div>`}
 /* ---- cihaz düzenleme ---- */
-function ctlEdit(pid){const p=S.d.productMap.get(pid);if(!p)return;const ci=ctlItem(pid)||{},P=ctlPhotos(pid),docs=(S.d.attachments||[]).filter(a=>a.ref_table==='products'&&a.ref_id===pid&&/^image\//.test(a.mime||''));S.ctlE=pid;
+function ctlEdit(pid){const p=S.d.productMap.get(pid);if(!p)return;if(S.ctlKp===pid&&typeof ctlKusRead==='function')ctlKusRead();const ci=ctlItem(pid)||{},P=ctlPhotos(pid),docs=(S.d.attachments||[]).filter(a=>a.ref_table==='products'&&a.ref_id===pid&&/^image\//.test(a.mime||''));S.ctlE=pid;
   modal(`<div class="nt-mh"><h2 style="margin:0">${esc(p.model)}</h2><div class="sp"></div><button class="ib" data-a="close" aria-label="Kapat">${ic('x')}</button></div>
   <p class="sub">${esc([p.cat,p.sub,p.imei,p.battery!=null?'Pil %'+p.battery:'',p.cosmetic,p.warranty].filter(Boolean).join(' · '))}</p>
   <div class="ctl-ph">${P.map((x,i)=>`<div class="ctl-pi"><img src="${esc(ctlUrl(x.path))}" alt="">${i===0?'<span class="pill">Kapak</span>':''}<div><button class="ib sm" data-a="ctl-pmv" data-id="${x.id}" data-v="-1" ${i?'':'disabled'} aria-label="Sola">‹</button><button class="ib sm" data-a="ctl-pmv" data-id="${x.id}" data-v="1" ${i<P.length-1?'':'disabled'} aria-label="Sağa">›</button><button class="ib sm" data-a="ctl-pdel" data-id="${x.id}" aria-label="Fotoğrafı sil">${ic('x','sm')}</button></div></div>`).join('')}
@@ -11133,9 +11133,23 @@ function ctlEdit(pid){const p=S.d.productMap.get(pid);if(!p)return;const ci=ctlI
     <label class="f">Katalog fiyatı (₺)<input class="in" id="cte-price" type="number" min="1" step="1" value="${ci.price!=null?esc(ci.price):''}" placeholder="${p.target_price!=null?'hedef fiyat '+esc(p.target_price):'fiyat yazın'}"></label>
     <label class="ck"><input type="checkbox" id="cte-sp" ${ci.show_price!==false?'checked':''}> Fiyatı göster</label><label class="ck"><input type="checkbox" id="cte-ft" ${ci.featured?'checked':''}> Öne çıkan</label>
     <label class="f full">Açıklama<textarea class="in" id="cte-desc" rows="4" maxlength="3000" placeholder="Cihazın durumu, kutu içeriği, kullanım geçmişi…">${esc(ci.description||'')}</textarea></label>
-    <label class="f full">Öne çıkan özellikler <span class="sub">(her satıra bir tane)</span><textarea class="in" id="cte-hl" rows="3" placeholder="Kutulu ve faturalı&#10;Orijinal şarj aleti">${esc((ci.highlights||[]).join('\n'))}</textarea></label></div>
+    <label class="f full">Öne çıkan özellikler <span class="sub">(her satıra bir tane)</span><textarea class="in" id="cte-hl" rows="3" placeholder="Kutulu ve faturalı&#10;Orijinal şarj aleti">${esc((ci.highlights||[]).join('\n'))}</textarea></label>${kusInst()?ctlKusHtml(pid,ci):''}</div>
   <div class="err" id="f-err" hidden></div><div class="actions">${ci.published?`<a class="btn" href="${esc(ctlLink(pid))}" target="_blank" rel="noopener">Katalogda gör</a>`:''}<span style="margin-left:auto"></span><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="ctl-esave" data-id="${pid}">Kaydet</button></div>`);
   const box=document.querySelector('#modal .modal');if(box)box.classList.add('wide')}
+/* ---- kusur notları (211): sitede kusur haritası ---- */
+const kusInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_kusur_v'));
+const KUS_Y=[['arka','Arka kasa'],['on','Ön / ekran'],['yan','Yan / çerçeve']];
+function ctlKusHtml(pid,ci){if(!S.ctlK||S.ctlKp!==pid){S.ctlK=(Array.isArray(ci.defects)?ci.defects:[]).map(x=>({y:x.y||'arka',t:x.t||'',n:x.n||''}));S.ctlKp=pid}
+  return `<div class="f full"><span><b>Kusur notları</b> <span class="sub">Sitede ürün sayfasında numaralı “kusur haritası” olarak görünür. En çok 10; boş bırakılırsa gösterilmez.</span></span><div id="cte-kus" style="display:flex;flex-direction:column;gap:8px;margin-top:6px">${ctlKusRows()}</div></div>`}
+function ctlKusRows(){const L=S.ctlK||[];
+  return L.map((x,i)=>`<div class="row" style="gap:6px;align-items:flex-start;flex-wrap:wrap"><b style="min-width:22px;padding-top:10px">${i+1}.</b>
+    <select class="in" id="cte-ky-${i}" aria-label="${i+1}. kusurun yeri" style="flex:0 0 140px">${opts(KUS_Y,x.y)}</select>
+    <input class="in" id="cte-kt-${i}" maxlength="80" value="${esc(x.t)}" placeholder="ör. Arka kasada kılcal çizik" aria-label="${i+1}. kusur" style="flex:2 1 200px">
+    <input class="in" id="cte-kn-${i}" maxlength="200" value="${esc(x.n)}" placeholder="Not (isteğe bağlı): ör. Yalnız ışık altında görünür" aria-label="${i+1}. kusur notu" style="flex:3 1 240px">
+    <button class="ib" data-a="ctl-kdel" data-i="${i}" aria-label="${i+1}. kusuru sil">${ic('x')}</button></div>`).join('')
+   +(L.length<10?`<div><button class="btn sm" data-a="ctl-kadd">+ Kusur ekle</button></div>`:'<span class="sub">En çok 10 kusur notu girilebilir.</span>')}
+function ctlKusRead(){if(!document.getElementById('cte-kus'))return;S.ctlK=(S.ctlK||[]).map((x,i)=>({y:g('cte-ky-'+i)||'arka',t:(document.getElementById('cte-kt-'+i)||{}).value||'',n:(document.getElementById('cte-kn-'+i)||{}).value||''}))}
+function ctlKusDraw(){const b=document.getElementById('cte-kus');if(b)b.innerHTML=ctlKusRows()}
 async function ctlUpsert(pid,row){const ex=ctlItem(pid);const r=ex?await sb.from('catalog_items').update(row).eq('product_id',pid).select():await sb.from('catalog_items').insert({product_id:pid,...row}).select();
   if(r.error)throw r.error;const d=(r.data||[])[0];if(d){const L=S.d.catalog_items=S.d.catalog_items||[];const i=L.findIndex(x=>x.product_id===pid);if(i>=0)L[i]={...L[i],...d};else L.push(d)}return d}
 async function ctlUpload(pid,files){let n=0;const base=ctlPhotos(pid).length;
@@ -11150,7 +11164,9 @@ Object.assign(A,{
   async 'ctl-copy'(){if(await copyText(ctlLink()))toast('Katalog bağlantısı kopyalandı')},
   async 'ctl-plink'(t){const p=S.d.productMap.get(t.dataset.id);if(await copyText(ctlLink(t.dataset.id)))toast((p?p.model+' · ':'')+'bağlantı kopyalandı')},
   'ctl-hist'(t){S.ui.ctOpen=S.ui.ctOpen===t.dataset.id?'':t.dataset.id;render()},
-  'ctl-edit'(t){ctlEdit(t.dataset.id)},
+  'ctl-edit'(t){S.ctlK=null;ctlEdit(t.dataset.id)},
+  'ctl-kadd'(){ctlKusRead();if((S.ctlK||[]).length>=10)return;S.ctlK.push({y:'arka',t:'',n:''});ctlKusDraw();const el=document.getElementById('cte-kt-'+(S.ctlK.length-1));if(el)el.focus()},
+  'ctl-kdel'(t){ctlKusRead();S.ctlK.splice(Number(t.dataset.i),1);ctlKusDraw()},
   async 'ctl-act'(t){const k=t.dataset.k,id=t.dataset.id;
     try{await call('catalog_res_update',{p:{id,action:k}},{iletisim:'Görüşüldü olarak işaretlendi',ayir:'Cihaz müşteri adına ayrıldı',uzat:'Ayırma süresi uzatıldı',birak:'Cihaz yeniden satışa açıldı'}[k]);await reload()}catch(e){}},
   'ctl-note'(t){modal(`<h2>Not ekle</h2><div class="form"><label class="f full">Not<textarea class="in" id="ctn" rows="3" maxlength="300" placeholder="ör. Cumartesi gelecek, kılıf da istiyor"></textarea></label></div><div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="ctl-note-do" data-id="${t.dataset.id}">Kaydet</button></div>`)},
@@ -11191,7 +11207,9 @@ Object.assign(A,{
     const pub=document.getElementById('cte-pub').checked,p=S.d.productMap.get(pid);
     if(pub&&!ctlPhotos(pid).length&&!armed(t,'Fotoğraf yok, yine de yayınla?'))return;
     if(pub&&price==null&&(p.target_price==null)&&document.getElementById('cte-sp').checked)return setErr('Fiyat yazın ya da "Fiyatı göster"i kapatın.');
-    try{await ctlUpsert(pid,{published:pub,title:g('cte-title')||null,color:g('cte-color')||null,price,show_price:document.getElementById('cte-sp').checked,featured:document.getElementById('cte-ft').checked,
+    let kus=null;if(kusInst()&&document.getElementById('cte-kus')){ctlKusRead();kus=S.ctlK.map(x=>({y:x.y,t:x.t.trim(),n:x.n.trim()})).filter(x=>x.t||x.n);
+      const bos=kus.findIndex(x=>!x.t);if(bos>=0)return setErr((bos+1)+'. kusur notunun başlığını yazın.');kus=kus.map(x=>x.n?x:{y:x.y,t:x.t})}
+    try{await ctlUpsert(pid,{...(kus?{defects:kus}:{}),published:pub,title:g('cte-title')||null,color:g('cte-color')||null,price,show_price:document.getElementById('cte-sp').checked,featured:document.getElementById('cte-ft').checked,
       description:document.getElementById('cte-desc').value,highlights:document.getElementById('cte-hl').value.split('\n').map(x=>x.trim()).filter(Boolean)});closeModal();toast(pub?'Katalogda yayında':'Kaydedildi');render()}catch(e){setErr(msg(e))}},
   async 'ctl-pdel'(t){const x=(S.d.catalog_photos||[]).find(y=>y.id===t.dataset.id);if(!x||!armed(t,'Sil?'))return;
     const r=await sb.from('catalog_photos').delete().eq('id',x.id);if(r.error)return toast(msg(r.error),true);try{await sb.storage.from('anka-katalog').remove([x.path])}catch(e){}
