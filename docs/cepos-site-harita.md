@@ -1,7 +1,7 @@
 # CepOS – site entegrasyon haritası
 
 Yeni web sitesi (ankailetisimtr.com) CepOS'un veritabanını ve fonksiyonlarını kullanır. Bu dosya, sitenin CepOS'ta neyi okuduğunu, neyi eklediğini ve neye dokunmadığını sade dille anlatır.
-Son güncelleme: 12.12.2026 · Durum: **E1–E6, E8, E12 migration olarak yazıldı ve yerel testte geçti; canlıya UYGULANMADI.** E7, E9, E11 sırada. E10 CepOS'ta zaten var.
+Son güncelleme: 12.12.2026 · Durum: **E1–E8, E12 migration olarak yazıldı ve yerel testte geçti; canlıya UYGULANMADI.** E9, E11 sırada. E10 CepOS'ta zaten var.
 
 ## Altın kural
 
@@ -57,7 +57,18 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/migrations/203_site_aksesuar_katalog.sql` | E5 uyumlu modeller, E6 aksesuar site kataloğu |
 | `supabase/migrations/204_site_paketler.sql` | E4 paket kanalı, sitenin paket ve garanti okuması |
 | `supabase/migrations/205_site_icerik.sql` | E8 site içerikleri, menü, SSS |
+| `supabase/migrations/206_site_kopru.sql` | E7 site siparişini satışa çeviren köprü, site ayarları, müşteri eşleme, PayTR kasa hesabı |
 | `supabase/tests/site_eklemeleri.test.sql` | 34 test (mağaza satışının aynen çalıştığı dahil) |
+| `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
+
+### Köprü nasıl çalışır (E7)
+
+- Ödeme onaylanınca site sunucusu `web_order_paid` çağırır. Köprü satışı **Web Sitesi** personeli adına, kasanın kullandığı fonksiyonlarla aynen yazar (`complete_sale`, `protection_sale`, `warranty_sale`, `loyalty_sale`). Stok, kâr, prim, garanti ve puan kuralları mağazadakiyle aynıdır.
+- Satış `channel='site'` ve sipariş bağlantısıyla işaretlenir. Kart ödemesi `paytr` türüyle ve kasada ayrı bir "PayTR (aktarım bekleyen)" hesabına yazılır; POS'a karışmaz.
+- Kargo ücreti, CepOS'taki bir "kargo" hizmet ürünüyle fişe girer.
+- Siteden kazanılan puan en erken 14 gün + kargo payı sonra kullanılabilir (cayma hakkı).
+- Satışa çevrilemezse (ör. fiyat değişmiş) sipariş "ödendi" kalır, stok serbest kalmaz ve sipariş geçmişine personel için uyarı yazılır.
+- Sitede puan kullanımı E9 ile gelecek; o zamana kadar köprü puan kullanılan siparişi kabul etmez.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
