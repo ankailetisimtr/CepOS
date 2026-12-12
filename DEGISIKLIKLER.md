@@ -2,6 +2,18 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 12.12.2026 — Site üyeliği ve sitede puan (208) + sadakat Edge Function kodu depoda
+
+- **Ne:**
+  - Site hesabı, SMS ile giriş, üyelik (üç ayrı onay), sitede puan kullanımı (SMS onaylı, süreli ayırma).
+  - sadakat Edge Function kodu depoya alındı (önce canlıdaki hali, sonra site işlemleri ayrı bir değişiklik olarak).
+  - 36 yeni test; Edge Function bu bilgisayarda sahte SMS sunucusuyla uçtan uca denendi.
+- **Neden:** Sahip kararları: site hesabı ayrı, sadakat isteğe bağlı; Edge Function kodu depoda dursun.
+- **Neyi etkiler:** Canlıya **henüz uygulanmadı**. Uygulanınca:
+  - SMS kod kayıtlarına iki yeni amaç eklenir (`site`, `site_puan`); mevcutlar aynı kalır.
+  - sadakat Edge Function'ın sürümü 2026.12.12 olur; mağazanın ve portalın kullandığı işlemler değişmez (denendi).
+  - Siteden üye olan ve sadakat onayı veren müşteri, mağazadaki gibi sadakat üyesi olur (bildirim düşer).
+
 ## 12.12.2026 — Site başlangıç ayarları (207), yalnız yazıldı ve test edildi
 
 - **Ne:** "Kargo ücreti (site)" hizmet ürünü; site puanı için kargo payı 3 gün.

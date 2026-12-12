@@ -1,7 +1,7 @@
 # CepOS – site entegrasyon haritası
 
 Yeni web sitesi (ankailetisimtr.com) CepOS'un veritabanını ve fonksiyonlarını kullanır. Bu dosya, sitenin CepOS'ta neyi okuduğunu, neyi eklediğini ve neye dokunmadığını sade dille anlatır.
-Son güncelleme: 12.12.2026 · Durum: **E1–E8, E12 migration olarak yazıldı ve yerel testte geçti; canlıya UYGULANMADI.** E9, E11 sırada. E10 CepOS'ta zaten var.
+Son güncelleme: 12.12.2026 · Durum: **E1–E9, E12 yazıldı ve yerel testte geçti; canlıya UYGULANMADI.** E11 sırada. E10 CepOS'ta zaten var.
 
 ## Altın kural
 
@@ -58,8 +58,11 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/migrations/204_site_paketler.sql` | E4 paket kanalı, sitenin paket ve garanti okuması |
 | `supabase/migrations/205_site_icerik.sql` | E8 site içerikleri, menü, SSS |
 | `supabase/migrations/206_site_kopru.sql` | E7 site siparişini satışa çeviren köprü, site ayarları, müşteri eşleme, PayTR kasa hesabı |
+| `supabase/migrations/208_site_uyelik_puan.sql` | E9 site üyeliği, SMS ile giriş, sitede puan kullanımı |
 | `supabase/migrations/207_site_ayarlar.sql` | Başlangıç ayarları: "Kargo ücreti (site)" hizmet ürünü, puan kargo payı 3 gün |
 | `supabase/tests/site_eklemeleri.test.sql` | 34 test (mağaza satışının aynen çalıştığı dahil) |
+| `supabase/tests/site_uyelik.test.sql` | 36 test: kod, giriş, üyelik (sadakatli / sadakatsiz), deneme sınırları, puan ayırma / bırakma / kesinleşme |
+| `supabase/functions/sadakat/index.ts` | sadakat Edge Function kodu (site işlemleri eklendi) |
 | `supabase/tests/site_ayarlar.test.sql` | 5 test: başlangıç ayarları |
 | `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
 
@@ -70,7 +73,16 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Kargo ücreti, CepOS'taki bir "kargo" hizmet ürünüyle fişe girer.
 - Siteden kazanılan puan en erken 14 gün + kargo payı (3 gün) = 17 gün sonra kullanılabilir (cayma hakkı).
 - Satışa çevrilemezse (ör. fiyat değişmiş) sipariş "ödendi" kalır, stok serbest kalmaz ve sipariş geçmişine personel için uyarı yazılır.
-- Sitede puan kullanımı E9 ile gelecek; o zamana kadar köprü puan kullanılan siparişi kabul etmez.
+- Puan kullanılan siparişte köprü, ayrılan puanı mağazanın puan harcama kuralıyla kesinleştirir.
+
+### Site üyeliği ve puan (E9)
+
+- Site hesabı ayrıdır; sadakat programı isteğe bağlıdır. Üç ayrı onay: üyelik + KVKK (zorunlu), sadakat, ticari ileti (İYS).
+- Giriş: telefon + SMS kodu. Sadakat üyesinin site oturumu, mevcut portal işlemlerinde de (puan, fişler, izinler) geçerlidir.
+- Sadakat üyeliği mağazanın üyelik fonksiyonuyla açılır; kurallar ve bildirimler aynıdır.
+- Sitede puan: müşteri SMS koduyla onaylar, puan ödeme başlarken ayrılır; ödeme onayında kesinleşir, başarısızlıkta ya da süre dolunca geri bırakılır.
+- sadakat Edge Function'a eklenen işlemler: `site_kod`, `site_giris`, `site_kayit`, `site_bilgi`, `site_guncelle`, `site_puan_kod`, `site_cikis`. Mağazanın mevcut işlemleri değişmedi. Bu işlemler, müşterinin kendi tarayıcısından çağrılır (portal gibi).
+- Puan ayırma (`web_points_hold`) yalnız site sunucusundan çağrılır.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
