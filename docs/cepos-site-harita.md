@@ -65,6 +65,8 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/tests/site_uyelik.test.sql` | 36 test: kod, giriş, üyelik (sadakatli / sadakatsiz), deneme sınırları, puan ayırma / bırakma / kesinleşme |
 | `supabase/functions/sadakat/index.ts` | sadakat Edge Function kodu (site işlemleri eklendi) |
 | `supabase/tests/site_ayarlar.test.sql` | 5 test: başlangıç ayarları |
+| `supabase/migrations/210_site_icerik_ekranlari.sql` | E11 (2. parça): içerik/katalog ekranları için ek izinler, aksesuar fotoğraf klasörü |
+| `supabase/tests/site_icerik_ekranlari.test.sql` | 11 test: site yetkilisi katalog ve fotoğraf düzenler, yetkisiz personel düzenleyemez |
 | `supabase/tests/site_personel.test.sql` | 18 test: yetki, havale onayı, hazırlanıyor / kargo / teslim, iptalde stok geri gelir |
 | `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
 
@@ -95,6 +97,15 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Bildirim: havale bekleyen sipariş, yeni ödenmiş sipariş, satışa çevrilemeyen sipariş (acil).
 - Ayarlar: Web Sitesi personeli seçimi ve hazır olup olmadığı kontrolü, kargo hizmet ürünü, puan kargo payı.
 - Koruma paketlerinde "Nerede satılır" seçimi (mağaza / site / ikisi). Yalnız siteye ait paket, kasadaki paket seçiminde ve önerisinde görünmez.
+
+### CepOS'ta Web Sitesi bölümü (E11, 2. parça)
+
+- Web Sitesi sekmesine dört bölüm eklendi (yalnız 210 kurulunca ve "Web sitesi içeriğini ve ayarlarını yönetir" yetkisiyle):
+  - **Ana sayfa:** slaytlar (`site_content.ana_slaytlar`: etiket, başlık, açıklama, öne çıkan bilgiler, arka plan tonu, bir cihaz ya da kategori bağlantısı; fiyat cihazdan gelir) ve güven bandı (`site_content.guven_bandi`: büyük yazı + açıklama).
+  - **Kategoriler:** `site_categories` (ad, adres, alt yazı, tür, üst kategori, menüde, sıra). Ürün seçimi `filter` alanında: cihazda `cat` + `durum` (sifir / yenilenmis / 2el), aksesuarda CepOS aksesuar kategorisi (`category`), sayfada `path`.
+  - **SSS:** `site_faq` (genel / kategori / aksesuar).
+  - **Aksesuar kataloğu:** `accessory_catalog`, `accessory_models`, `accessory_catalog_photos`. Fotoğraflar cihaz kataloğunun fotoğraf alanında, `aksesuar/` klasöründe.
+- Sitede yayında olup fotoğrafı ya da uyumlu modeli olmayan aksesuar listede kırmızı uyarıyla görünür.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 

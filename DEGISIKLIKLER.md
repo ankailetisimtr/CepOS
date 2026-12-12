@@ -2,6 +2,14 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 12.12.2026 — CepOS'ta "Web Sitesi" bölümü, 2. parça (210 + ekran)
+
+- **Ne:** Web Sitesi sekmesine Ana sayfa (slaytlar, güven bandı), Kategoriler, SSS ve Aksesuar kataloğu (fotoğraf, açıklama, uyumlu modeller) bölümleri. 11 yeni test; ekranlar bu bilgisayarda tarayıcıda denendi.
+- **Neden:** Sitenin içeriği ve satılacak aksesuarlar CepOS'tan yönetilsin.
+- **Neyi etkiler:**
+  - Ekran kodu canlıya gider ama **210 canlıya uygulanana kadar bu bölümler görünmez**.
+  - Uygulanınca site içeriğini yönetme yetkisi olan kişi aksesuar katalog bilgisini ve aksesuar fotoğraflarını da düzenleyebilir. Mevcut yetki kuralları (aksesuar ve cihaz kataloğu) aynen durur.
+
 ## 12.12.2026 — CepOS'ta "Web Sitesi" bölümü, 1. parça (209 + ekran)
 
 - **Ne:**
