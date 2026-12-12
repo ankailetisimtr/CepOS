@@ -2,6 +2,18 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 12.12.2026 — CepOS'ta "Web Sitesi" bölümü, 1. parça (209 + ekran)
+
+- **Ne:**
+  - Yeni "Web Sitesi" sekmesi: site siparişleri (havale onayı, hazırlanıyor, kargo, teslim, iptal) ve site ayarları.
+  - İki yeni yetki, sipariş bildirimleri, koruma paketine "Nerede satılır" seçimi.
+  - 18 yeni test; ekran bu bilgisayarda test veritabanıyla tarayıcıda denendi.
+- **Neden:** Site siparişleri mağazadan takip edilsin; havale onayı ve kargo bilgisi CepOS'tan girilsin.
+- **Neyi etkiler:**
+  - Ekran kodu canlıya gider ama **209 canlıya uygulanana kadar sekme görünmez**; kasa ve diğer ekranlar aynı çalışır.
+  - Uygulanınca Yönetim › Yetkiler'de "Web sitesi" grubu çıkar; müdür ve personelde kapalı başlar.
+  - Yalnız siteye ait işaretlenen koruma paketi kasada görünmez. Mevcut paketler "mağaza" olarak kalır.
+
 ## 12.12.2026 — Site üyeliği ve sitede puan (208) + sadakat Edge Function kodu depoda
 
 - **Ne:**

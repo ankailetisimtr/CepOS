@@ -60,10 +60,12 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/migrations/206_site_kopru.sql` | E7 site siparişini satışa çeviren köprü, site ayarları, müşteri eşleme, PayTR kasa hesabı |
 | `supabase/migrations/208_site_uyelik_puan.sql` | E9 site üyeliği, SMS ile giriş, sitede puan kullanımı |
 | `supabase/migrations/207_site_ayarlar.sql` | Başlangıç ayarları: "Kargo ücreti (site)" hizmet ürünü, puan kargo payı 3 gün |
+| `supabase/migrations/209_site_personel.sql` | E11 (1. parça) CepOS "Web Sitesi" bölümü: yetkiler, havale onayı, sipariş durumu, bildirimler, paket kanalı |
 | `supabase/tests/site_eklemeleri.test.sql` | 34 test (mağaza satışının aynen çalıştığı dahil) |
 | `supabase/tests/site_uyelik.test.sql` | 36 test: kod, giriş, üyelik (sadakatli / sadakatsiz), deneme sınırları, puan ayırma / bırakma / kesinleşme |
 | `supabase/functions/sadakat/index.ts` | sadakat Edge Function kodu (site işlemleri eklendi) |
 | `supabase/tests/site_ayarlar.test.sql` | 5 test: başlangıç ayarları |
+| `supabase/tests/site_personel.test.sql` | 18 test: yetki, havale onayı, hazırlanıyor / kargo / teslim, iptalde stok geri gelir |
 | `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
 
 ### Köprü nasıl çalışır (E7)
@@ -83,6 +85,16 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Sitede puan: müşteri SMS koduyla onaylar, puan ödeme başlarken ayrılır; ödeme onayında kesinleşir, başarısızlıkta ya da süre dolunca geri bırakılır.
 - sadakat Edge Function'a eklenen işlemler: `site_kod`, `site_giris`, `site_kayit`, `site_bilgi`, `site_guncelle`, `site_puan_kod`, `site_cikis`. Mağazanın mevcut işlemleri değişmedi. Bu işlemler, müşterinin kendi tarayıcısından çağrılır (portal gibi).
 - Puan ayırma (`web_points_hold`) yalnız site sunucusundan çağrılır.
+
+### CepOS'ta Web Sitesi bölümü (E11, 1. parça)
+
+- Yeni sekme: **Operasyon › Web Sitesi**. Yalnız 209 kurulduktan sonra ve yetkisi olana görünür.
+- Yeni yetkiler: "Web sitesi siparişlerini yönetir" ve "Web sitesi içeriğini ve ayarlarını yönetir". Sahipte açık; müdür ve personelde kapalı başlar (Yönetim › Yetkiler › Web sitesi).
+- Siparişler: liste, durum filtresi, ayrıntı; "Havale geldi, onayla", "Hazırlanıyor", "Kargoya ver" (takip no), "Teslim edildi", ödeme bekleyen siparişi iptal. Satışa çevrilemeyen sipariş kırmızıyla en üstte durur; sorun giderilince "Yeniden dene".
+- Ödenmiş sipariş bu ekrandan iptal edilmez; iade mağazadaki İade ve Değişim akışıyla satış üzerinden yapılır.
+- Bildirim: havale bekleyen sipariş, yeni ödenmiş sipariş, satışa çevrilemeyen sipariş (acil).
+- Ayarlar: Web Sitesi personeli seçimi ve hazır olup olmadığı kontrolü, kargo hizmet ürünü, puan kargo payı.
+- Koruma paketlerinde "Nerede satılır" seçimi (mağaza / site / ikisi). Yalnız siteye ait paket, kasadaki paket seçiminde ve önerisinde görünmez.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
