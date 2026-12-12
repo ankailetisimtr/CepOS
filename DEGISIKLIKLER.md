@@ -2,6 +2,13 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 12.12.2026 — Sipariş → satış köprüsü (206), yalnız yazıldı ve test edildi
+
+- **Ne:** Ödenen site siparişini CepOS satışına çeviren köprü; site ayarları tablosu; siteden gelen müşteriyi telefonla eşleme; kasaya "PayTR (aktarım bekleyen)" hesabı. 32 yeni test.
+- **Neden:** Site satışları stok, kâr, prim, garanti ve sadakat puanında mağaza satışıyla aynı sayılsın.
+- **Neyi etkiler:** Canlıya **henüz uygulanmadı**. Uygulanınca Kasa'da yeni bir "PayTR (aktarım bekleyen)" hesabı görünür. Mevcut fonksiyonlar değişmez; köprü onları aynen çağırır.
+- **Düzeltme:** Site paket okuması (204), paket uygunluğu ve indirim hesabında artık kasadaki fonksiyonların aynısını kullanıyor.
+
 ## 12.12.2026 — Site eklemeleri (201–205), yalnız yazıldı ve test edildi
 
 - **Ne:** Web sitesi için 5 migration dosyası: site siparişleri, satış kanalı, `paytr` ödeme türü, süreli stok ayırma, aksesuar–model uyumu ve aksesuar kataloğu, site paketleri, site içerikleri ve SSS. Ayrıca yerel test ortamı (`supabase/config.toml`) ve 34 test.

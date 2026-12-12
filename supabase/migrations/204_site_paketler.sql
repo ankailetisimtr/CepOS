@@ -29,8 +29,7 @@ begin
         from accessories a left join accessory_catalog c on c.accessory_id = a.id
        where a.active and not a.is_service and a.sale_price is not null and a.stock_qty >= sl.qty
          and _site_acc_fits(a.id, p_brand, p_model)
-         and exists (select 1 from protection_slot_items i where i.slot_id = sl.id
-                      and ((i.ref_type = 'aksesuar' and i.ref = a.id::text) or (i.ref_type = 'acc_kategori' and i.ref = a.category)));
+         and _k_item_ok(sl.id, a.id);   -- kasadaki paket satışıyla aynı uygunluk kuralı
       if jsonb_array_length(v_cands) = 0 then
         if sl.required then v_ok := false; end if;
       elsif sl.required then
@@ -38,9 +37,7 @@ begin
       end if;
       v_slots := v_slots || jsonb_build_object('id', sl.id, 'name', sl.name, 'qty', sl.qty, 'required', sl.required, 'options', v_cands);
     end loop;
-    v_price := case k.disc_type when 'fiyat' then k.disc_value
-                                when 'yuzde' then round(v_list * (1 - k.disc_value / 100), 2)
-                                else greatest(v_list - k.disc_value, 0) end;
+    v_price := v_list - _k_calc(k.disc_type, k.disc_value, v_list);   -- kasadaki indirim hesabıyla aynı
     v_out := v_out || jsonb_build_object(
       'id', k.id, 'code', k.code, 'name', k.name, 'description', k.description, 'sort', k.sort,
       'available', v_ok and p_model is not null, 'list_price', v_list, 'price', v_price,
