@@ -2,6 +2,23 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Site eklemeleri (201–216) canlıya kuruldu
+
+- **Ne:**
+  - 201–216 numaralı site eklemeleri canlı veritabanına tek işlemde kuruldu (sahibin onayıyla).
+  - `sadakat` Edge Function'ın site işlemlerini içeren sürümü (2026.12.12) yüklendi.
+  - Kurulumdan önce: canlı yapı depodakiyle karşılaştırıldı. Eklenen fonksiyonların hiçbiri canlıda yoktu. Mevcut tablolarda yalnız iki izin listesi genişledi: ödeme yöntemine `paytr`, SMS kodu türlerine `site` ve `site_puan`. Aynı dosya, canlının kopyası olan yerel veritabanında önce denendi.
+  - Kurulumdan sonra: canlı yapı, testlerin çalıştığı yerel yapıyla birebir aynı. Mevcut fonksiyonların hiçbiri değişmedi.
+  - Canlıdaki `sadakat` kodu, yüklemeden önce depodaki temel sürümle karşılaştırıldı; anlam olarak aynıydı.
+- **Neden:** Yeni sitenin ürün, fiyat ve mağaza bilgisini gösterebilmesi ve PayTR yeni mağaza başvurusu (sahip kararı, 13.12.2026).
+- **Neyi etkiler:**
+  - CepOS'ta "Web Sitesi" bölümü görünür hale gelir.
+  - Aksesuar listesinde "Kargo ücreti (site)" hizmet ürünü görünür; silinmemeli.
+  - Kasa'da "PayTR (aktarım bekleyen)" hesabı görünür.
+  - Site, sipariş almaya 1 Ocak'a kadar kapalıdır.
+  - Aşağıdaki maddelerde "henüz uygulanmadı" yazanlar artık canlıdadır.
+- **Sahibin yapacakları:** Web Sitesi › Ayarlar'dan Web Sitesi personelini seçmek. Ayrıca havale hesabı, kargo ve koli ölçüsü, içerik ve sitede gösterilecek ürünler girilmeli.
+
 ## 13.12.2026 — Sitede Cihazını Sat (216)
 
 - **Ne:**
