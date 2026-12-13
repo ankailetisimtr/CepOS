@@ -2,6 +2,15 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Site oturum kontrolü düzeltmesi (217)
+
+- **Ne:**
+  - Sitedeki hesap işlemleri (hesap bilgisi, güncelleme, siparişlerim, portal oturumu, puan kodu, puan ayırma) oturumu artık her zaman önce kontrol ediyor.
+  - Yeni yardımcı işlem: `_site_hesap`.
+  - 7 yeni test (toplam 258, hepsi geçti). Siparişlerim testi, gereken sadakat kampanyasını artık kendi oluşturuyor.
+- **Neden:** Canlı kurulumdan sonraki kontrolde bulundu. Sitede hiç hesap yokken geçersiz oturum, hata yerine boş bilgi döndürüyordu. Hiçbir veri açığa çıkmıyordu.
+- **Neyi etkiler:** Yalnız site işlemleri (208 ve 215'te eklenenler). CepOS'un mevcut ekranları ve fonksiyonları değişmez. Canlıya sahibin onayıyla kurulur.
+
 ## 13.12.2026 — Site eklemeleri (201–216) canlıya kuruldu
 
 - **Ne:**
