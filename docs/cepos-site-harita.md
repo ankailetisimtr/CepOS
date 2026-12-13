@@ -80,6 +80,8 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/tests/site_kusur_puan.test.sql` | 18 test: kusur notu biçimi, yalnız yayındaki cihazın notları, puan önizlemesi (yüzde / sabit, puan dışı, program kapalı) |
 | `supabase/migrations/212_site_kod_magaza.sql` | İndirim kodları (`web_coupons`), mağazada ödeme, köprüde kod indirimi, site ödeme ayarlarının varsayılanları |
 | `supabase/tests/site_kod_magaza.test.sql` | 27 test: kod tanımı ve yetki, kod doğrulama (süre, sınır, en az tutar, Türkçe harf), indirimin kalemlere dağılması, mağazada ödeme |
+| `supabase/migrations/215_site_siparislerim.sql` | Hesabım: site siparişleri listesi, sonradan sadakate katılan hesabın portal oturumu |
+| `supabase/tests/site_siparislerim.test.sql` | 10 test: kendi siparişleri (misafir dahil), başkasınınki gelmez, sınır, geçersiz oturum, portal oturumu |
 
 ### Köprü nasıl çalışır (E7)
 
@@ -151,6 +153,13 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Site sunucusu `web_order_mail_due()` ile gönderilecek e-postaları alır: son 3 günde açılan siparişler için "alındı", sipariş geçmişindeki durum değişiklikleri için "ödendi", "kargoda", "teslim", "iptal". Müşteri e-postası olmayan sipariş gelmez.
 - Gönderimden sonra `web_order_mail_mark()` ile sonucu `web_order_mails` tablosuna yazar (gönderildi / hata / atlandı). Gönderilen tekrar gelmez; hatalı olan en çok 5 kez denenir.
 - Gönderim sitenin kendi Resend anahtarıyla yapılır: sipariş verilince hemen, sonra birkaç dakikada bir çalışan zamanlayıcıyla. CepOS'un `email_queue` / "eposta" otomasyonu kullanılmaz.
+
+### Hesabım (215)
+
+- Giriş: müşterinin tarayıcısı sadakat fonksiyonunun `site_kod`, `site_giris`, `site_kayit` işlemlerini çağırır. Dönen oturum anahtarı sitenin sunucusunda, tarayıcı betiklerinin okuyamadığı bir çerezde 90 gün durur.
+- Hesabım sayfası site sunucusunda şu fonksiyonları oturum anahtarıyla çağırır: `site_account_info`, `site_account_update`, `site_logout`; sadakat üyesi için `ly_portal_info`, `ly_portal_kasa`, `ly_portal_sales`, `ly_portal_prefs`, `ly_portal_kvkk`.
+- `site_orders(anahtar)` (yeni): hesabın site siparişleri; hesabın müşteri kaydına bağlı ya da aynı telefonla verilmiş siparişler (üye olmadan verilenler dahil), yeniden eskiye.
+- `site_portal_session(anahtar)` (yeni): oturum açıkken sadakat programına katılan hesap için aynı anahtarla portal oturumu açar; yeniden giriş gerekmez.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
