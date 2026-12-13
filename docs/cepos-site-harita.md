@@ -132,6 +132,15 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - **Mağazada ödeme:** Siparişte ödeme şekli `magaza` (yalnız mağazadan teslimde). Ürünler ayrılır; personel siparişi açıp **Mağazada ödendi** der, nakit / kart (POS) / havale seçer; satış o ödeme şekliyle yazılır. Süre dolunca sipariş iptal olur.
 - **Ayarlar:** `havale_bekleme_dk` (60), `magaza_bekleme_saat` (24), `kargo_ucretsiz_esik` (500) ve havale hesap bilgisi. Site bu ayarları okur.
 
+### Siparişi tek seferde açma (213)
+
+- Site sunucusu siparişi `web_order_create(sipariş)` ile açar (yalnız service role). Sipariş, satırları (paket alt satırları ve garanti bilgisiyle), indirim kodu ve ürün ayırma tek işlemde yazılır; biri olmazsa hiçbiri yazılmaz.
+- Ödeme şekli şimdilik havale ya da mağazada ödeme. Bekleme süresi ayardan okunur (havale dakika, mağaza saat).
+- Fonksiyon tutarı kendisi yeniden hesaplar; sitenin gösterdiği tutarla 1 kuruştan fazla fark varsa sipariş açılmaz ve "Sepet tutarı değişti" der.
+- Aynı müşteriden ya da aynı ağdan son bir saatte 3 ödenmemiş sipariş varsa yenisi açılmaz.
+- İndirim kodu artık `web_coupon_quote(kod, ürün toplamı, paket payı)` ile denenir: koruma paketleri, paket kuralında "ayrıca iskonto" kapalıysa kodun geçtiği tutara girmez (kasadaki kuralla aynı). Köprü de kodu bu ürünlere dağıtmaz.
+- Satışa çevrilemeyen bir siparişte "Yeniden dene", ayrılmış ürünleri doğru açar (stok iki kez düşmez).
+
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
 ## Dokunulmayacaklar

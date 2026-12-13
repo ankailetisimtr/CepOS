@@ -2,6 +2,16 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Site siparişini tek seferde açma (213)
+
+- **Ne:**
+  - Sitenin havale ve mağazada ödeme siparişlerini açacağı yeni fonksiyon: sipariş, satırlar, indirim kodu ve ürün ayırma birlikte yazılır.
+  - İndirim kodu, koruma paketi kuralı izin vermiyorsa paket ürünlerine uygulanmaz (kasadaki gibi). Önceden böyle bir sipariş satışa çevrilemiyordu.
+  - Satışa çevrilemeyen siparişte "Yeniden dene" artık doğru çalışır.
+  - 29 yeni test (toplam 210, hepsi geçti). Akış bu bilgisayarda site ve test veritabanıyla uçtan uca denendi.
+- **Neden:** Sitede sipariş verme (teslimat, havale, mağazada ödeme) adımı.
+- **Neyi etkiler:** Yalnız site siparişleri. Mağaza satışı, kasa ve mevcut ekranlar aynı çalışır. 212 ile birlikte canlıya uygulanır.
+
 ## 13.12.2026 — İndirim kodları, mağazada ödeme, ödeme ayarları (212 + ekran)
 
 - **Ne:**
