@@ -2,6 +2,16 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Sitede Cihazını Sat (216)
+
+- **Ne:**
+  - Değerleme taleplerine dört yeni alan: talebin geldiği yer (site), teslim yolu (mağaza / kargo), ödeme tercihi (nakit-IBAN / takas) ve takas bonusu.
+  - Sitenin değerleme bilgisini okuyacağı ve talep açacağı iki yeni işlem.
+  - Ekran: Web Sitesi › Ayarlar'da yeni "Cihazını Sat" kartı (takas bonusu, kargo ile gönderim, kargo talimatı); Takas talepleri listesinde siteden gelen taleplere etiketler.
+  - 17 yeni test (toplam 251, hepsi geçti). Akış bu bilgisayarda site ve test veritabanıyla uçtan uca denendi.
+- **Neden:** Sitede Cihazını Sat (sahip kararı, 13.12.2026): mağazaya getirme ya da ücretsiz kargoyla gönderme; nakit ya da takas (bonus oranı ayardan).
+- **Neyi etkiler:** Katalogdaki online değerleme formu ve mevcut işlemler aynen çalışır. Kargo ile gelen talepte randevu yoktur; 7 gün içinde kapanmazsa diğer talepler gibi kendiliğinden düşer. Ekran eklemeleri 216 canlıya uygulanınca görünür.
+
 ## 13.12.2026 — Sitede Hesabım (215)
 
 - **Ne:** Sitenin Hesabım sayfası için iki yeni fonksiyon: müşterinin site siparişlerini listeleyen `site_orders` ve oturum açıkken sadakat programına katılan müşteriye aynı oturumla puan/fiş ekranını açan `site_portal_session`. 10 yeni test (toplam 234, hepsi geçti).

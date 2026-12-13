@@ -5620,6 +5620,8 @@ const tqNewN=()=>{if(!S.tq){tqLoad();return 0}return (S.tq.items||[]).filter(x=>
 const tqFind=id=>(S.tq&&S.tq.items||[]).find(x=>x.id===id);
 const tqDev=x=>esc(x.model)+(x.gb?' '+(x.gb>=1024?x.gb/1024+' TB':x.gb+' GB'):'');
 const tqRange=x=>x.est_high!=null?money(x.est_low)+' – '+money(x.est_high):'<span class="sub">fiyat listesinde yok</span>';
+/* 216: siteden gelen talebin kanal, teslim ve ödeme tercihi */
+const tqSite=x=>x.channel!=='site'?'':` <span class="pill">Site</span>${x.delivery==='kargo'?' <span class="pill warn">Kargo ile gönderecek</span>':''}${x.payout==='takas'?` <span class="pill good">Takas${Number(x.bonus_pct)>0?' +%'+esc(String(x.bonus_pct).replace('.',',')):''}</span>`:x.payout==='nakit'?' <span class="pill">Nakit / IBAN</span>':''}`;
 const tqWa=x=>`Merhaba ${String(x.name||'').split(' ')[0]}, ${x.model} için online değerleme talebinizi aldık (${x.req_no}).${x.visit_date?' '+fmtDate(x.visit_date)+(x.visit_slot?' '+x.visit_slot:'')+' randevunuzu teyit ediyoruz.':''} ${shopSet().name||'Anka İletişim'}`;
 function tqView(){const D=S.tq;if(!D||Date.now()-D.at>60000)tqLoad(true);if(!D)return '<div class="card"><div class="empty">Yükleniyor…</div></div>';
   if(D.err)return `<div class="card err">${esc(D.err)}</div>`;
@@ -5636,7 +5638,7 @@ function tqView(){const D=S.tq;if(!D||Date.now()-D.at>60000)tqLoad(true);if(!D)r
   const card=x=>{const st=TQ_ST[x.status]||[x.status,''],a=x.answers||{},live=['yeni','iletisim'].includes(x.status),vd=x.visit_date,vc=!vd?'':vd<T?'neg':vd===T?'warn':'';
     const ans=TQ_Q.map(([k,l,o])=>a[k]?`<span class="tq-a${(TQ_BAD[k]||[]).includes(String(a[k]))?' bad':''}">${l}: <b>${esc(o[a[k]]||a[k])}</b></span>`:'').join('');
     const hist=(x.history||[]).slice(-3).reverse().map(h=>`<div class="sub">${fmtDate(String(h.at).slice(0,10))} ${new Date(h.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${esc(h.n||'')}</div>`).join('');
-    return `<div class="card tq-it${S.ui.tqHi===x.id?' hi':''}" data-id="${x.id}"><div class="row" style="flex-wrap:wrap;gap:8px"><span class="pill ${st[1]}">${st[0]}</span><b>${esc(x.req_no)}</b><span class="sub">${fmtDate(dayOf(x.created_at))}</span><div class="sp"></div>
+    return `<div class="card tq-it${S.ui.tqHi===x.id?' hi':''}" data-id="${x.id}"><div class="row" style="flex-wrap:wrap;gap:8px"><span class="pill ${st[1]}">${st[0]}</span><b>${esc(x.req_no)}</b><span class="sub">${fmtDate(dayOf(x.created_at))}</span>${tqSite(x)}<div class="sp"></div>
       ${vd?`<span class="tq-v ${vc}">${ic('cal','sm')} ${fmtDate(vd)}${x.visit_slot?' · '+esc(x.visit_slot):''}</span>`:''}</div>
      <div class="tq-g"><div><div class="tq-dev">${tqDev(x)}${x.in_list?'':' <span class="pill">listede yok</span>'}</div><div class="tq-r">${tqRange(x)}</div>${x.offer!=null?`<div class="sub">Ödenen: <b>${money(x.offer)}</b></div>`:''}</div>
       <div><b>${esc(x.contact_name||x.name)}</b> <a class="mono cl-ph" href="tel:0${esc(x.phone)}">${esc(clPh(x.phone))}</a>${x.pref==='whatsapp'?' <span class="pill">WhatsApp tercih ediyor</span>':''}${x.email?`<div class="sub">${esc(x.email)}</div>`:''}${x.note?`<div class="tq-n">“${esc(x.note)}”</div>`:''}</div></div>
@@ -13282,11 +13284,23 @@ function vSiteAyar(){const st=S.sst,mg=can('manage_site');
     ${mg?`<div class="form"><div class="f"><label for="sst-kpg">Site puanı kargo payı (gün)</label><input class="in" id="sst-kpg" inputmode="numeric" value="${esc(String(v.puan_kargo_payi_gun??''))}"></div></div>
      <p class="sub">Siteden kazanılan puan 14 gün cayma süresi + bu kadar gün sonra kullanılabilir.</p>`:`<div>Site puanı kargo payı: <b>${esc(String(v.puan_kargo_payi_gun??'—'))}</b> gün (14 gün cayma süresine eklenir)</div>`}</div>
    ${kodInst()?vSiteOdeme(v,mg):''}
+   ${csInst()?vSiteCihaz(v,mg):''}
    ${mg?'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="sst-save">Kaydet</button></div>':''}`}
 const sstV=(v,k)=>{const x=v[k];return x==null?'':String(x)};
 const sstK=v=>{const k=v.kargo_koli;return k&&typeof k==='object'?k:{}};
 const kkTxt=k=>k.en?`${kkNum(k.en)} × ${kkNum(k.boy)} × ${kkNum(k.yukseklik)} cm, ${kkNum(k.kg)} kg`:'tanımlı değil';
 const kkNum=x=>String(x).replace('.',',');
+/* 216: Cihazını Sat (takas bonusu, kargo ile gönderim) */
+const csInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_cihaz_v'));
+const csK=v=>{const k=v.cihaz_kargo;return k&&typeof k==='object'?k:{}};
+function vSiteCihaz(v,mg){const k=csK(v),b=sstV(v,'takas_bonus');
+  if(!mg)return `<div class="card"><h3 style="margin-top:0">Cihazını Sat</h3><div>Takas bonusu: <b>${b&&+b>0?'%'+esc(kkNum(b)):'yok'}</b> · Kargo ile gönderim: <b>${k.on&&k.talimat?'açık':'kapalı'}</b></div></div>`;
+  return `<div class="card"><h3 style="margin-top:0">Cihazını Sat</h3>
+    <div class="form"><div class="f"><label for="sst-tb">Takas bonusu (%)</label><input class="in" id="sst-tb" inputmode="decimal" placeholder="boş = bonus yok" value="${esc(b?kkNum(b):'')}"></div></div>
+    <p class="sub">Müşteri sitede "Takasla yeni cihaz al" seçerse teklifin bu oran kadar fazlası gösterilir. Boş bırakırsan takas seçeneği bonussuz görünür. Oran talebe kaydedilir.</p>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="sst-ckon"${k.on?' checked':''}> Kargo ile gönderim açık</label>
+    <div class="form"><div class="f full"><label for="sst-ckt">Kargo talimatı (müşteri talepten sonra görür)</label><textarea class="in" id="sst-ckt" rows="3" maxlength="500" placeholder="ör. kargo firması, anlaşma kodu, gönderim adresi">${esc(k.talimat||'')}</textarea></div></div>
+    <p class="sub">Kargo, talimat yazılmadan açılmaz. Kargo ile gelen talepte randevu sorulmaz; talep 7 gün içinde kapanmazsa kendiliğinden düşer.</p></div>`}
 function vSiteOdeme(v,mg){const iban=sstV(v,'havale_iban'),ad=sstV(v,'havale_hesap_adi');
   if(!mg)return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3><div>Havale hesabı: <b class="mono">${esc(iban||'tanımlı değil')}</b>${ad?' · '+esc(ad):''}</div><div>Havale bekleme: <b>${esc(sstV(v,'havale_bekleme_dk')||'—')}</b> dakika · Mağazada ödeme bekleme: <b>${esc(sstV(v,'magaza_bekleme_saat')||'—')}</b> saat · Ücretsiz kargo: <b>${esc(sstV(v,'kargo_ucretsiz_esik')||'—')}</b> ₺ ve üzeri</div><div>Kargo kolisi: <b>${esc(kkTxt(sstK(v)))}</b></div></div>`;
   return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3>
@@ -13344,6 +13358,10 @@ Object.assign(A,{
         if(kk.some((x,i)=>x===''||!(n[i]>=lim[i][0]&&n[i]<=lim[i][1])))return toast('Koli ölçüsü: en, boy, yükseklik 0,1–200 cm; ağırlık 0,01–100 kg olmalı (dördü birlikte)',true);
         koli={en:n[0],boy:n[1],yukseklik:n[2],kg:n[3]}}
       rows.push({key:'havale_iban',value:iban},{key:'havale_hesap_adi',value:ad},{key:'havale_bekleme_dk',value:+hb},{key:'magaza_bekleme_saat',value:+mb},{key:'kargo_ucretsiz_esik',value:kv},{key:'kargo_koli',value:koli})}
+    if(csInst()&&document.getElementById('sst-tb')){const tb=g('sst-tb').trim(),tv=psNum(tb),on=document.getElementById('sst-ckon').checked,tl=g('sst-ckt').trim();
+      if(tb!==''&&(!/^\d{1,2}([.,]\d)?$/.test(tb)||tv>50))return toast('Takas bonusu 0–50 arası bir yüzde olmalı',true);
+      if(on&&!tl)return toast('Kargo ile gönderimi açmak için kargo talimatını yazın',true);
+      rows.push({key:'takas_bonus',value:tb===''?0:Math.round(tv*10)/10},{key:'cihaz_kargo',value:{on,talimat:tl}})}
     if(!rows.length)return;t.disabled=true;
     const {error}=await sb.from('site_settings').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));t.disabled=false;if(error)return toast(error.message,true);toast('Site ayarları kaydedildi');S.sst=undefined;render()},
 });
