@@ -82,6 +82,8 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/tests/site_kod_magaza.test.sql` | 27 test: kod tanımı ve yetki, kod doğrulama (süre, sınır, en az tutar, Türkçe harf), indirimin kalemlere dağılması, mağazada ödeme |
 | `supabase/migrations/215_site_siparislerim.sql` | Hesabım: site siparişleri listesi, sonradan sadakate katılan hesabın portal oturumu |
 | `supabase/tests/site_siparislerim.test.sql` | 10 test: kendi siparişleri (misafir dahil), başkasınınki gelmez, sınır, geçersiz oturum, portal oturumu |
+| `supabase/migrations/216_site_cihazini_sat.sql` | Sitede Cihazını Sat: değerleme talebine teslim yolu, ödeme tercihi, takas bonusu; site bilgi ve talep işlemleri |
+| `supabase/tests/site_cihazini_sat.test.sql` | 17 test: ayarların okunması, mağaza ve kargo talebi, takas bonusu, aynı cihazda talebin güncellenmesi, hatalar, yetki |
 
 ### Köprü nasıl çalışır (E7)
 
@@ -160,6 +162,17 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Hesabım sayfası site sunucusunda şu fonksiyonları oturum anahtarıyla çağırır: `site_account_info`, `site_account_update`, `site_logout`; sadakat üyesi için `ly_portal_info`, `ly_portal_kasa`, `ly_portal_sales`, `ly_portal_prefs`, `ly_portal_kvkk`.
 - `site_orders(anahtar)` (yeni): hesabın site siparişleri; hesabın müşteri kaydına bağlı ya da aynı telefonla verilmiş siparişler (üye olmadan verilenler dahil), yeniden eskiye.
 - `site_portal_session(anahtar)` (yeni): oturum açıkken sadakat programına katılan hesap için aynı anahtarla portal oturumu açar; yeniden giriş gerekmez.
+
+### Cihazını Sat (216)
+
+- Site, `site_trade_info()` ile mevcut online değerleme bilgisini (model ve hafıza listesi, randevu günleri ve saatleri) ve iki site ayarını okur: `takas_bonus` (yüzde) ve `cihaz_kargo` ({açık mı, müşteriye gösterilecek kargo talimatı}).
+- Tahmini fiyat mevcut `trade_quote_estimate` ile hesaplanır (katalogdaki kurallar aynen).
+- Talep `site_trade_create` ile açılır: katalog formundaki kurallar ve sınırlar aynıdır; ek olarak teslim yolu (mağaza / kargo), ödeme tercihi (nakit-IBAN / takas) ve takas bonusu `trade_requests` tablosuna yazılır (`channel = 'site'`). Kargoda randevu sorulmaz.
+- CepOS'ta talepler aynı "Takas talepleri" listesinde görünür; siteden gelenlerde "Site", "Kargo ile gönderecek", "Takas +%X" ya da "Nakit / IBAN" etiketi vardır. Ayarlar: Web Sitesi › Ayarlar › Cihazını Sat.
+
+### Sipariş takibi
+
+- Site, sipariş sayfasında `web_orders.cargo` içindeki kargo firması, takip numarası, kargoya verilme ve teslim zamanını gösterir. `cargo.url` (https) kayıtlıysa takip bağlantısı da gösterilir. Veritabanı değişikliği yok.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
