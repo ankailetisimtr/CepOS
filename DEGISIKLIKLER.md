@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Site sipariş e-postaları kaydı (214)
+
+- **Ne:** Hangi site siparişine hangi e-postanın (sipariş alındı, ödeme onaylandı, kargoda, teslim edildi, iptal) gittiğini tutan yeni tablo ve sitenin kullanacağı iki fonksiyon. 14 yeni test (toplam 224, hepsi geçti).
+- **Neden:** Sipariş e-postaları (sahip kararı, 13.12.2026). E-postaları site, kendi Resend anahtarıyla gönderir; CepOS hangi e-postanın sırada olduğunu söyler ve sonucu kaydeder. Aynı e-posta iki kez gitmez; hata olursa en çok 5 kez yeniden denenir.
+- **Neyi etkiler:** Yalnız site siparişleri. CepOS'un kendi e-posta otomasyonu (kuyruk ve "eposta" fonksiyonu) değişmez. Ekran değişikliği yok.
+
 ## 13.12.2026 — Kargo kolisi ölçüsü (yalnız ekran)
 
 - **Ne:** Ayarlar › Web Sitesi › "Ödeme ve kargo" kartına **Kargo kolisi** alanları: en, boy, yükseklik (cm) ve ağırlık (kg).
