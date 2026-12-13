@@ -48,6 +48,13 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - IMEI Cihazını Sat ya da takasla mağazaya geçince o IMEI'deki Ömür Boyu Garantiler otomatik kapanır.
 - Test ortamı, yerel bilgisayarda çalışan Supabase kopyasıdır (yalnız yapı, müşteri verisi yok).
 
+## Sahip kararları (13.12.2026)
+
+- **İndirim kodu:** Ara sıra kullanılır; CepOS › Web Sitesi › İndirim kodları'ndan tanımlanır. Tüm ürünlerde geçer (telefonlar dahil), siparişte tek kod, sadakat puanıyla birlikte kullanılabilir (önce kod, kalan tutara puan).
+- **Havale/EFT:** Hesap bilgisi CepOS › Web Sitesi › Ayarlar'dan girilir (bu belgede yazılmaz). Ödeme süresi 1 saat; süre dolunca sipariş iptal, ürün satışa açılır.
+- **Mağazadan teslim:** Müşteri sitede öder ya da mağazada öder. Mağazada ödenecek siparişte ürün 24 saat ayrılır.
+- **Kargo:** Eşiğin (500 ₺) altında kargo ücreti kargo firmasının o anki fiyatıdır.
+
 ## Migration dosyaları
 
 | Dosya | İçerik |
@@ -71,6 +78,8 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/tests/site_kopru.test.sql` | 32 uçtan uca test: havale ve kart siparişi, paket, garanti, kargo, puan bekleme, hata durumu |
 | `supabase/migrations/211_site_kusur_puan.sql` | Kusur notları (`catalog_items.defects`), sitenin kusur ve puan okuması |
 | `supabase/tests/site_kusur_puan.test.sql` | 18 test: kusur notu biçimi, yalnız yayındaki cihazın notları, puan önizlemesi (yüzde / sabit, puan dışı, program kapalı) |
+| `supabase/migrations/212_site_kod_magaza.sql` | İndirim kodları (`web_coupons`), mağazada ödeme, köprüde kod indirimi, site ödeme ayarlarının varsayılanları |
+| `supabase/tests/site_kod_magaza.test.sql` | 27 test: kod tanımı ve yetki, kod doğrulama (süre, sınır, en az tutar, Türkçe harf), indirimin kalemlere dağılması, mağazada ödeme |
 
 ### Köprü nasıl çalışır (E7)
 
@@ -114,6 +123,14 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - **Kusur notları:** Katalog › cihaz düzenleme penceresinde "Kusur notları" (yalnız 211 kurulunca). Her satır: yer (ön / arka / yan), kısa başlık, isteğe bağlı not; en çok 10. `catalog_items.defects` alanında durur.
 - Site, notları `site_device_defects_public(cihaz)` ile okur: yalnız katalogda yayında, stokta ya da rezerve cihazlar. Ürün sayfasında numaralı "kusur haritası" olarak görünür.
 - **Puan:** Site, `site_points_preview(tür, id)` ile "bu üründen X puan kazan" sayısını okur. Hesap kasadaki kazanımla aynıdır (yüzde ya da sabit kural, puan dışı listesi, konsinye ayarı). Fişe bağlı sınırlar (günlük sınır vb.) bu sayıda yoktur. Program kapalıysa ya da ürün puan dışıysa site yazıyı göstermez.
+
+### İndirim kodları ve mağazada ödeme (212)
+
+- **İndirim kodları:** `web_coupons` tablosu (kod, yüzde ya da tutar, en az sepet tutarı, başlangıç/bitiş, kullanım sınırı, açık/kapalı). CepOS'ta site içeriğini yöneten tanımlar.
+- Site sunucusu kodu `web_coupon_check(kod, ürün toplamı)` ile doğrular; dönen indirimi siparişe `discount`, `coupon_id`, `coupon_code` olarak yazar. Kullanım sayısına iptal edilmeyen siparişler girer.
+- Köprü, kod indirimini ürün kalemlerine tutar oranında dağıtır (kargo hariç), sonra puanı uygular. Satış kaydı bu yüzden kalem indirimi içerir; Web Sitesi personelinin rolünde **indirim verme** yetkisi açık olmalı (Ayarlar ekranı uyarır).
+- **Mağazada ödeme:** Siparişte ödeme şekli `magaza` (yalnız mağazadan teslimde). Ürünler ayrılır; personel siparişi açıp **Mağazada ödendi** der, nakit / kart (POS) / havale seçer; satış o ödeme şekliyle yazılır. Süre dolunca sipariş iptal olur.
+- **Ayarlar:** `havale_bekleme_dk` (60), `magaza_bekleme_saat` (24), `kargo_ucretsiz_esik` (500) ve havale hesap bilgisi. Site bu ayarları okur.
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 

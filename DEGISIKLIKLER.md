@@ -2,6 +2,20 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — İndirim kodları, mağazada ödeme, ödeme ayarları (212 + ekran)
+
+- **Ne:**
+  - Web Sitesi bölümüne **İndirim kodları** sekmesi (kod ekle, düzenle, kapat; kullanım sayısı).
+  - Site siparişinde **Mağazada ödendi** butonu: ödeme şekli (nakit / kart / havale) seçilir, satış yazılır.
+  - Ayarlar'a **Ödeme ve kargo** kartı: havale hesabı, havale ödeme süresi, mağazada ödeme süresi, ücretsiz kargo eşiği.
+  - Satışa çevrilemeyen siparişte artık yanlışlıkla "satış yazıldı" bildirimi çıkmaz, hata gösterilir.
+  - 27 yeni test (toplam 181, hepsi geçti); ekranlar bu bilgisayarda test veritabanıyla tarayıcıda denendi.
+- **Neden:** Sahip kararları (13.12.2026): sitede ara sıra indirim kodu, havale için 1 saat, mağazadan teslimde mağazada ödeme seçeneği.
+- **Neyi etkiler:**
+  - Ekran kodu canlıya gider ama **212 canlıya uygulanana kadar yeni sekme ve alanlar görünmez**.
+  - İndirim kodlu site siparişleri için Web Sitesi personelinin rolünde "indirim verme" yetkisi açık olmalı.
+  - Mağaza satışı, kasa ve mevcut ekranlar aynı çalışır.
+
 ## 12.12.2026 — Kusur notları ve "X puan kazan" (211 + ekran)
 
 - **Ne:**

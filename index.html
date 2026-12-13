@@ -13162,6 +13162,8 @@ document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.c
 /* ================= WEB SİTESİ (209) ================= */
 const siteInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_v'));
 const SO_ST={odeme_bekliyor:['Ödeme bekliyor','warn'],odendi:['Ödendi','ok'],hazirlaniyor:['Hazırlanıyor','stock'],kargoda:['Kargoda','stock'],teslim_edildi:['Teslim edildi','sold'],iptal:['İptal',''],iade:['İade','']};
+const soPay=o=>o.pay_method==='havale'?'Havale/EFT':o.pay_method==='magaza'?'Mağazada ödeme':'Kart'+(o.installments>1?' · '+o.installments+' taksit':'');
+const SO_PAS=[['nakit','Nakit'],['pos','Kart (POS)'],['havale','Havale/EFT']];
 const SO_F=[['aktif','Açık'],['odeme_bekliyor','Ödeme bekleyen'],['hazir','Hazırlanacak'],['kargoda','Kargoda'],['tum','Tümü']];
 const soBroken=o=>o.status==='odendi'&&!o.sale_id;
 const soPill=o=>soBroken(o)?'<span class="pill bad">Satışa çevrilemedi</span>':`<span class="pill ${SO_ST[o.status][1]}">${SO_ST[o.status][0]}</span>`;
@@ -13173,34 +13175,36 @@ async function soLoad(){const S2=S.so={ld:1,list:[],err:''};
     const {data,error}=await q;if(error)throw error;S2.list=data||[]}
   catch(e){S2.err=msg(e)}
   S2.ld=2;if(S.ui.tab==='site')render()}
-function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();
+function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();if(t==='kod'&&S.wc===undefined)wcLoad();
   if(S.ui.soOpen&&S.so&&S.so.ld===2){const id=S.ui.soOpen;S.ui.soOpen=null;if(S.so.list.some(o=>o.id===id))soModal(id)}}
-const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
+const kodInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_kod_v'));
+const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site']]:[]),...(kodInst()?[['kod','İndirim kodları','manage_site']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
 const siteTab=()=>{const T=siteTabs();return T.some(t=>t[0]===S.ui.sit)?S.ui.sit:(T[0]||[''])[0]};
 function vSite(){
   if(!siteInst())return '<h1>Web Sitesi</h1><div class="card empty">Web sitesi bölümü henüz kurulmadı (209_site_personel.sql).</div>';
   const T=siteTabs(),t=siteTab();
   return `<div class="row"><h1>Web Sitesi</h1><div class="sp"></div>${t==='siparis'?'<button class="btn" data-a="so-reload">Yenile</button>':''}</div>
    ${T.length>1?`<div class="seg ly-tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="${t===k?'on':''}" aria-selected="${t===k}" data-a="site-tab" data-k="${k}">${l}</button>`).join('')}</div>`:''}
-   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
+   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():t==='kod'?vKod():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
 function vSoList(){const so=S.so,f=S.ui.sof||'aktif';
   if(!so||so.ld===1)return '<div class="card empty">Siparişler yükleniyor…</div>';
   if(so.err)return `<div class="note bad">${esc(so.err)}</div>`;
   let l=so.list.slice();
   if(S.ui.soq){const q=S.ui.soq.toLocaleLowerCase('tr');l=l.filter(o=>[o.order_no,soCust(o),o.customer&&o.customer.phone,o.cargo&&o.cargo.tracking].join(' ').toLocaleLowerCase('tr').includes(q))}
   l.sort((a,b)=>(soBroken(b)-soBroken(a))||String(b.created_at).localeCompare(String(a.created_at)));
-  const br=so.list.filter(soBroken).length,hv=so.list.filter(o=>o.status==='odeme_bekliyor'&&o.pay_method==='havale').length;
+  const br=so.list.filter(soBroken).length,hv=so.list.filter(o=>o.status==='odeme_bekliyor'&&o.pay_method!=='kart').length;
   const row=o=>{const n=(o.web_order_lines||[]).filter(x=>!x.parent_id).length;
-    return `<div class="item"${soBroken(o)?' style="border-left:3px solid var(--bad,#c0392b);padding-left:9px"':''}><div class="main"><b>${esc(o.order_no)}</b> ${soPill(o)} <span class="pill">${o.pay_method==='havale'?'Havale/EFT':o.installments>1?'Kart · '+o.installments+' taksit':'Kart'}</span> <span class="pill">${o.delivery==='magaza'?'Mağazadan teslim':'Kargo'}</span>
+    return `<div class="item"${soBroken(o)?' style="border-left:3px solid var(--bad,#c0392b);padding-left:9px"':''}><div class="main"><b>${esc(o.order_no)}</b> ${soPill(o)} <span class="pill">${soPay(o)}</span> <span class="pill">${o.delivery==='magaza'?'Mağazadan teslim':'Kargo'}</span>
       <div class="meta"><span>${esc(soCust(o))}</span><span>${num(n)} kalem</span><span><b>${money(o.total)}</b></span><span>${fmtTime(o.created_at)}</span>${o.status==='odeme_bekliyor'&&o.pay_deadline?`<span>Son ödeme ${fmtTime(o.pay_deadline)}</span>`:''}${o.cargo&&o.cargo.tracking?`<span class="mono">${esc(o.cargo.tracking)}</span>`:''}</div></div>
       <div class="side"><div class="acts"><button class="btn sm${soBroken(o)?' pri':''}" data-a="so-open" data-id="${o.id}">Aç</button></div></div></div>`};
   return `${br?`<div class="note bad"><b>${num(br)} sipariş satışa çevrilemedi.</b> Para alındı ama CepOS'a satış olarak yazılamadı. Siparişi açıp nedenini okuyun, sorunu giderin (ör. stok, Web Sitesi personeli) ve "Yeniden dene" deyin.</div>`:''}
-   <div class="grid g4">${tile('Açık sipariş',num(so.list.filter(o=>['odeme_bekliyor','odendi','hazirlaniyor','kargoda'].includes(o.status)).length),f==='aktif'?'listede':'bu listede')}${tile('Havale bekleyen',num(hv),'onay bekliyor')}${tile('Hazırlanacak',num(so.list.filter(o=>['odendi','hazirlaniyor'].includes(o.status)&&o.sale_id).length),'ödendi')}${tile('Kargoda',num(so.list.filter(o=>o.status==='kargoda').length),'yolda')}</div>
+   <div class="grid g4">${tile('Açık sipariş',num(so.list.filter(o=>['odeme_bekliyor','odendi','hazirlaniyor','kargoda'].includes(o.status)).length),f==='aktif'?'listede':'bu listede')}${tile(kodInst()?'Havale / mağazada ödeme':'Havale bekleyen',num(hv),'onay bekliyor')}${tile('Hazırlanacak',num(so.list.filter(o=>['odendi','hazirlaniyor'].includes(o.status)&&o.sale_id).length),'ödendi')}${tile('Kargoda',num(so.list.filter(o=>o.status==='kargoda').length),'yolda')}</div>
    <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0"><div class="seg" role="group" aria-label="Durum">${SO_F.map(([k,lb])=>`<button class="${f===k?'on':''}" aria-pressed="${f===k}" data-a="so-f" data-k="${k}">${lb}</button>`).join('')}</div>
     <input class="in" id="soq" style="flex:1;min-width:180px" placeholder="Sipariş no, müşteri, telefon, takip no" aria-label="Siparişlerde ara" value="${esc(S.ui.soq||'')}"></div>
    <div class="card">${l.map(row).join('')||'<div class="empty">Bu filtrede sipariş yok.</div>'}</div>`}
 function soActs(o){const B=[];
   if(o.status==='odeme_bekliyor'&&o.pay_method==='havale')B.push('<button class="btn pri" data-a="so-conv" data-k="havale">Havale geldi, onayla</button>');
+  if(o.status==='odeme_bekliyor'&&o.pay_method==='magaza'&&can('make_sale'))B.push('<button class="btn pri" data-a="so-store">Mağazada ödendi</button>');
   if(soBroken(o))B.push('<button class="btn pri" data-a="so-conv" data-k="tekrar">Yeniden dene</button>');
   if(o.sale_id){
     if(o.status==='odendi')B.push('<button class="btn" data-a="so-st" data-k="hazirlaniyor">Hazırlanıyor</button>');
@@ -13213,19 +13217,54 @@ function soModal(id){const o=(S.so&&S.so.list||[]).find(x=>x.id===id);if(!o)retu
   const c=o.customer||{},sh=o.shipping||{},K={cihaz:'Cihaz',aksesuar:'Aksesuar',paket:'Paket',garanti:'Ömür Boyu Garanti'};
   const ln=x=>{const sub=L.filter(y=>y.parent_id===x.id),m=x.meta||{};return `<tr><td style="text-align:left;white-space:normal"><b>${esc(x.title)}</b> <span class="sub">${K[x.kind]}</span>${m.imei?`<div class="sub mono">IMEI ${esc(m.imei)}</div>`:''}${sub.map(y=>`<div class="sub">· ${esc(y.title)}${y.qty>1?' × '+y.qty:''}</div>`).join('')}</td><td>${num(x.qty)}</td><td>${money(x.unit_price*x.qty-x.discount)}</td></tr>`};
   const err=soBroken(o)&&[...E].reverse().find(e=>/SATIŞA ÇEVRİLEMEDİ/.test(e.note||''));
-  modal(`<h2>${esc(o.order_no)} ${soPill(o)}</h2><p class="sub">${fmtTime(o.created_at)} · ${o.pay_method==='havale'?'Havale/EFT':'Kart'+(o.installments>1?' · '+o.installments+' taksit':'')} · ${o.delivery==='magaza'?'Mağazadan teslim':'Kargo'}</p>
+  modal(`<h2>${esc(o.order_no)} ${soPill(o)}</h2><p class="sub">${fmtTime(o.created_at)} · ${soPay(o)} · ${o.delivery==='magaza'?'Mağazadan teslim':'Kargo'}</p>
    ${err?`<div class="note bad"><b>Satışa çevrilemedi:</b> ${esc(err.note)}</div>`:''}
    ${o.status==='odeme_bekliyor'&&o.pay_method==='havale'?`<div class="note">Havaleyi banka hesabında <b>${money(o.total)}</b> tutarı ve <b>${esc(o.order_no)}</b> açıklamasıyla gördükten sonra onaylayın. Onayla satış CepOS'a Web Sitesi personeli adına yazılır.${o.pay_deadline?' Son ödeme: '+fmtTime(o.pay_deadline)+'; süre dolunca ürünler satışa geri açılır.':''}</div>`:''}
+   ${o.status==='odeme_bekliyor'&&o.pay_method==='magaza'?`<div class="note">Müşteri ödemeyi mağazada yapacak; ürünler ayrıldı. Ödemeyi (<b>${money(o.total)}</b>) alınca "Mağazada ödendi" deyip ödeme şeklini seçin; satış CepOS'a Web Sitesi personeli adına yazılır.${o.pay_deadline?' Son gün: '+fmtTime(o.pay_deadline)+'; süre dolunca sipariş iptal olur, ürünler satışa açılır.':''}</div>`:''}
    <div class="grid g2"><div class="card"><h3 style="margin-top:0">Müşteri</h3><div><b>${esc(soCust(o))}</b></div>${c.phone?`<div>${esc(c.phone)}</div>`:''}${c.email?`<div class="sub">${esc(c.email)}</div>`:''}${o.member_id?'<div class="sub">Sadakat üyesi</div>':''}</div>
     <div class="card"><h3 style="margin-top:0">${o.delivery==='magaza'?'Teslim':'Teslimat adresi'}</h3>${o.delivery==='magaza'?'<div>Mağazadan teslim alacak</div>':`<div style="white-space:pre-line">${esc([sh.name,sh.address,[sh.district,sh.city].filter(Boolean).join(' / '),sh.phone].filter(Boolean).join('\n'))||'—'}</div>`}${o.cargo&&o.cargo.tracking?`<div class="sub">${esc(o.cargo.carrier||'Kargo')} · <span class="mono">${esc(o.cargo.tracking)}</span></div>`:''}</div></div>
    <div class="tw"><table class="ly-t"><tr><th style="text-align:left">Ürün</th><th>Adet</th><th>Tutar</th></tr>${top.map(ln).join('')}
-    ${o.discount>0?`<tr><td style="text-align:left">İndirim</td><td></td><td>−${money(o.discount)}</td></tr>`:''}${o.points_used>0?`<tr><td style="text-align:left">Sadakat puanı</td><td></td><td>−${money(o.points_used)}</td></tr>`:''}
+    ${o.discount>0?`<tr><td style="text-align:left">İndirim${o.coupon_code?' · kod <span class="mono">'+esc(o.coupon_code)+'</span>':''}</td><td></td><td>−${money(o.discount)}</td></tr>`:''}${o.points_used>0?`<tr><td style="text-align:left">Sadakat puanı</td><td></td><td>−${money(o.points_used)}</td></tr>`:''}
     <tr><td style="text-align:left">Kargo</td><td></td><td>${o.delivery==='magaza'?'—':o.shipping_fee>0?money(o.shipping_fee):'Ücretsiz'}</td></tr><tr><td style="text-align:left"><b>Toplam</b></td><td></td><td><b>${money(o.total)}</b></td></tr></table></div>
    ${o.note?`<p class="sub">Müşteri notu: ${esc(o.note)}</p>`:''}
    <h3 style="margin:14px 0 6px">Geçmiş</h3><div class="sub">${E.map(e=>`<div>${fmtTime(e.created_at)} · ${esc(SO_ST[e.status_to]?SO_ST[e.status_to][0]:e.status_to)} · ${esc(e.actor)}${e.note?' · '+esc(e.note):''}</div>`).join('')||'—'}</div>
    <div id="so-x"></div><div class="err" id="f-err" hidden></div>
    <div class="actions">${can('manage_site_orders')?soActs(o):''}<span class="sp"></span><button class="btn" data-a="close">Kapat</button></div>`)}
-async function soRun(t,name,args,ok){t.disabled=true;try{await call(name,args,ok);const id=S.soId;closeModal();await soLoad();S.ui.soOpen=null;if((S.so.list||[]).some(o=>o.id===id))soModal(id)}catch(e){t.disabled=false;setErr(msg(e))}}
+async function soRun(t,name,args,ok){t.disabled=true;try{const r=await call(name,args);if(r&&r.ok===false)toast('Satışa çevrilemedi: '+(r.error||'bilinmeyen hata'),true);else toast(ok);const id=S.soId;closeModal();await soLoad();S.ui.soOpen=null;if((S.so.list||[]).some(o=>o.id===id))soModal(id)}catch(e){t.disabled=false;setErr(msg(e))}}
+/* indirim kodları (212) */
+async function wcLoad(){S.wc=null;
+  try{const [a,b]=await Promise.all([sb.from('web_coupons').select('*').order('created_at',{ascending:false}),sb.from('web_orders').select('coupon_id,status').not('coupon_id','is',null)]);
+    if(a.error)throw a.error;const use=new Map();for(const o of (b.error?[]:b.data||[]))if(o.status!=='iptal')use.set(o.coupon_id,(use.get(o.coupon_id)||0)+1);
+    S.wc={list:a.data||[],use,useErr:!!b.error}}catch(e){S.wc={err:msg(e),list:[]}}
+  if(S.ui.tab==='site')render()}
+const wcNorm=v=>String(v||'').replace(/[çÇ]/g,'C').replace(/[ğĞ]/g,'G').replace(/[ıİ]/g,'I').replace(/[şŞ]/g,'S').replace(/[öÖ]/g,'O').replace(/[üÜ]/g,'U').toUpperCase().replace(/\s/g,'');
+const wcVal=c=>c.kind==='yuzde'?'%'+String(c.value).replace('.',','):money(c.value);
+const wcState=c=>{const n=Date.now();if(!c.active)return ['Kapalı',''];if(c.ends_at&&n>=new Date(c.ends_at))return ['Süresi doldu',''];if(c.starts_at&&n<new Date(c.starts_at))return ['Başlamadı','warn'];
+  if(c.max_uses&&(S.wc.use.get(c.id)||0)>=c.max_uses)return ['Sınır doldu',''];return ['Geçerli','ok']};
+function vKod(){const W=S.wc;
+  if(!W)return '<div class="card empty">İndirim kodları yükleniyor…</div>';
+  if(W.err)return `<div class="note bad">${esc(W.err)}</div>`;
+  return `<div class="card"><div class="row"><h3 style="margin:0">İndirim kodları</h3><div class="sp"></div><button class="btn sm pri" data-a="wc-edit">+ Kod</button></div>
+   <p class="sub">Kod sitede ödeme adımında yazılır, tüm ürünlerde (telefonlar dahil) geçer. Siparişte tek kod kullanılır; sadakat puanıyla birlikte kullanılabilir (önce kod indirimi, kalan tutara puan). Kullanım sayısına iptal edilmeyen siparişler girer.</p>
+   ${W.list.map(c=>{const [st,cl]=wcState(c),u=W.use.get(c.id)||0;
+     return `<div class="item"><div class="main"><b class="mono">${esc(c.code)}</b> <span class="pill ${cl}">${st}</span> <b>${wcVal(c)}</b> indirim
+       <div class="meta">${c.min_total>0?`<span>En az ${money(c.min_total)}</span>`:''}${c.starts_at||c.ends_at?`<span>${c.starts_at?fmtDT(c.starts_at):'…'} – ${c.ends_at?fmtDT(c.ends_at):'…'}</span>`:''}<span>${W.useErr?'':num(u)+(c.max_uses?' / '+num(c.max_uses):'')+' kullanım'}</span>${c.note?`<span>${esc(c.note)}</span>`:''}</div></div>
+       <div class="side"><div class="acts"><button class="btn sm" data-a="wc-edit" data-id="${c.id}" aria-label="${esc(c.code)} kodunu düzenle">Düzenle</button></div></div></div>`}).join('')||'<div class="empty">Henüz indirim kodu yok.</div>'}</div>`}
+const fmtDT=ts=>{const d=new Date(ts);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const dtIn=ts=>{if(!ts)return '';const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+function wcModal(id){const c=id?S.wc.list.find(x=>x.id===id):{kind:'yuzde',active:true,min_total:0};S.wcId=id||null;const u=id?S.wc.use.get(id)||0:0;
+  modal(`<h2>${id?'Kodu düzenle':'Yeni indirim kodu'}</h2><div class="form">
+   <div class="f"><label for="wc-code">Kod</label><input class="in mono" id="wc-code" maxlength="30" autocomplete="off" placeholder="ör. YILBASI10" value="${esc(c.code||'')}" ${id&&u?'readonly':''}></div>
+   <div class="f"><label for="wc-kind">İndirim türü</label><select class="in" id="wc-kind">${opts([['yuzde','Yüzde (%)'],['tutar','Tutar (₺)']],c.kind)}</select></div>
+   <div class="f"><label for="wc-val">İndirim</label><input class="in" id="wc-val" inputmode="decimal" value="${esc(c.value!=null?String(c.value).replace('.',','):'')}"></div>
+   <div class="f"><label for="wc-min">En az sepet tutarı (₺, isteğe bağlı)</label><input class="in" id="wc-min" inputmode="decimal" value="${c.min_total>0?esc(String(c.min_total).replace('.',',')):''}"></div>
+   <div class="f"><label for="wc-st">Başlangıç (isteğe bağlı)</label><input class="in" type="datetime-local" id="wc-st" value="${dtIn(c.starts_at)}"></div>
+   <div class="f"><label for="wc-en">Bitiş (isteğe bağlı)</label><input class="in" type="datetime-local" id="wc-en" value="${dtIn(c.ends_at)}"></div>
+   <div class="f"><label for="wc-max">Kullanım sınırı (isteğe bağlı)</label><input class="in" id="wc-max" inputmode="numeric" placeholder="Sınırsız" value="${c.max_uses||''}"></div>
+   <div class="f"><label for="wc-note">Not (yalnız CepOS'ta görünür)</label><input class="in" id="wc-note" maxlength="200" value="${esc(c.note||'')}"></div>
+   <div class="f full"><label class="chk"><input type="checkbox" id="wc-act" ${c.active?'checked':''}> Açık</label></div></div>
+   ${id&&u?`<p class="sub">Bu kod ${num(u)} siparişte kullanıldı; kodun yazılışı değiştirilemez, silinemez. Kullanımı durdurmak için kapatın.</p>`:''}
+   <div class="err" id="f-err" hidden></div><div class="actions">${id&&!u?'<button class="btn danger" data-a="wc-del">Sil</button><span class="sp"></span>':''}<button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="wc-save">Kaydet</button></div>`)}
 /* site ayarları */
 async function sstLoad(){S.sst=null;try{const [a,b]=await Promise.all([sb.from('site_settings').select('key,value'),sb.rpc('site_staff_check')]);if(a.error)throw a.error;
   S.sst={v:Object.fromEntries((a.data||[]).map(r=>[r.key,r.value])),chk:b.error?{err:b.error.message}:b.data}}catch(e){S.sst={err:msg(e),v:{}}}if(S.ui.tab==='site')render()}
@@ -13233,7 +13272,7 @@ function vSiteAyar(){const st=S.sst,mg=can('manage_site');
   if(st===undefined||st===null)return '<div class="card empty">Ayarlar yükleniyor…</div>';
   if(st.err)return `<div class="note bad">${esc(st.err)}</div>`;
   const v=st.v,ck=st.chk||{},kg=v.kargo_hizmet_id&&S.d.accMap.get(v.kargo_hizmet_id),P=(S.d.profiles||[]).filter(p=>p.active!==false);
-  const warn=[];if(ck.set){if(!ck.active)warn.push('Profil pasif.');if(!ck.make_sale)warn.push('Rolünde "satış yapabilir" yetkisi kapalı; site satışları CepOS\'a yazılamaz.');if(!ck.warranty_use)warn.push('Rolünde Ömür Boyu Garanti satış yetkisi kapalı; garanti içeren siparişler yazılamaz.');if(ck.commission>0)warn.push('Prim oranı 0 değil; site satışları bu profile prim yazar.')}
+  const warn=[];if(ck.set){if(!ck.active)warn.push('Profil pasif.');if(!ck.make_sale)warn.push('Rolünde "satış yapabilir" yetkisi kapalı; site satışları CepOS\'a yazılamaz.');if(!ck.warranty_use)warn.push('Rolünde Ömür Boyu Garanti satış yetkisi kapalı; garanti içeren siparişler yazılamaz.');if(kodInst()&&!ck.give_discount)warn.push('Rolünde "indirim verme" yetkisi kapalı; indirim kodlu site siparişleri satışa yazılamaz.');if(ck.commission>0)warn.push('Prim oranı 0 değil; site satışları bu profile prim yazar.')}
   return `<div class="card"><h3 style="margin-top:0">Web Sitesi personeli</h3>
     <p class="sub">Siteden gelen satışlar CepOS'a bu profil adına yazılır. Bunun için ayrı bir "Web Sitesi" kullanıcısı açın (kimse bu kullanıcıyla giriş yapmaz), prim oranını 0 yapın, rolünde satış ve garanti satışı yetkisi açık olsun.</p>
     ${ck.err?`<div class="note bad">${esc(ck.err)}</div>`:''}${!ck.set?'<div class="note bad">Web Sitesi personeli seçilmedi. Seçilmeden site siparişleri satışa çevrilemez.</div>':warn.length?`<div class="note bad">${warn.map(esc).join('<br>')}</div>`:`<div class="note">Profil hazır: <b>${esc(ck.name||'')}</b></div>`}
@@ -13242,10 +13281,35 @@ function vSiteAyar(){const st=S.sst,mg=can('manage_site');
     <div>Kargo ücreti fişe şu hizmet ürünüyle yazılır: <b>${kg?esc(kg.name):'tanımlı değil'}</b></div>
     ${mg?`<div class="form"><div class="f"><label for="sst-kpg">Site puanı kargo payı (gün)</label><input class="in" id="sst-kpg" inputmode="numeric" value="${esc(String(v.puan_kargo_payi_gun??''))}"></div></div>
      <p class="sub">Siteden kazanılan puan 14 gün cayma süresi + bu kadar gün sonra kullanılabilir.</p>`:`<div>Site puanı kargo payı: <b>${esc(String(v.puan_kargo_payi_gun??'—'))}</b> gün (14 gün cayma süresine eklenir)</div>`}</div>
+   ${kodInst()?vSiteOdeme(v,mg):''}
    ${mg?'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="sst-save">Kaydet</button></div>':''}`}
+const sstV=(v,k)=>{const x=v[k];return x==null?'':String(x)};
+function vSiteOdeme(v,mg){const iban=sstV(v,'havale_iban'),ad=sstV(v,'havale_hesap_adi');
+  if(!mg)return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3><div>Havale hesabı: <b class="mono">${esc(iban||'tanımlı değil')}</b>${ad?' · '+esc(ad):''}</div><div>Havale bekleme: <b>${esc(sstV(v,'havale_bekleme_dk')||'—')}</b> dakika · Mağazada ödeme bekleme: <b>${esc(sstV(v,'magaza_bekleme_saat')||'—')}</b> saat · Ücretsiz kargo: <b>${esc(sstV(v,'kargo_ucretsiz_esik')||'—')}</b> ₺ ve üzeri</div></div>`;
+  return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3>
+    ${iban?'':'<div class="note bad">Havale hesabı girilmedi. Girilmeden sitede havale/EFT seçeneği gösterilmez.</div>'}
+    <div class="form"><div class="f"><label for="sst-iban">Havale IBAN</label><input class="in mono" id="sst-iban" maxlength="40" autocomplete="off" placeholder="TR00 0000 …" value="${esc(iban)}"></div>
+     <div class="f"><label for="sst-had">Hesap adı</label><input class="in" id="sst-had" maxlength="80" value="${esc(ad)}"></div>
+     <div class="f"><label for="sst-hbd">Havale ödeme süresi (dakika)</label><input class="in" id="sst-hbd" inputmode="numeric" value="${esc(sstV(v,'havale_bekleme_dk'))}"></div>
+     <div class="f"><label for="sst-mbs">Mağazada ödeme süresi (saat)</label><input class="in" id="sst-mbs" inputmode="numeric" value="${esc(sstV(v,'magaza_bekleme_saat'))}"></div>
+     <div class="f"><label for="sst-kue">Ücretsiz kargo eşiği (₺)</label><input class="in" id="sst-kue" inputmode="decimal" value="${esc(sstV(v,'kargo_ucretsiz_esik'))}"></div></div>
+    <p class="sub">Müşteri havale siparişinde bu hesabı görür. Süre dolunca ödenmeyen sipariş iptal olur, ürünler satışa açılır. Eşiğin altındaki siparişlerde kargo ücreti o anki kargo fiyatıdır.</p></div>`}
 Object.assign(A,{
   'site-tab'(t){S.ui.sit=t.dataset.k;render()},
   'so-reload'(){S.so=null;render()},
+  'wc-edit'(t){wcModal(t.dataset.id)},
+  async 'wc-save'(t){const code=wcNorm(g('wc-code')),kind=g('wc-kind'),val=psNum(g('wc-val')),min=psNum(g('wc-min')),mx=g('wc-max'),st=g('wc-st'),en=g('wc-en');
+    if(!/^[A-Z0-9][A-Z0-9_-]{2,29}$/.test(code))return setErr('Kod 3–30 karakter olmalı; yalnız harf, rakam, - ve _ (Türkçe harfler otomatik çevrilir: ş → S).');
+    if(!(val>0))return setErr('İndirimi yazın.');if(kind==='yuzde'&&val>100)return setErr('Yüzde indirim 100\'ü geçemez.');
+    if(min<0)return setErr('En az sepet tutarı eksi olamaz.');if(mx&&!/^\d{1,6}$/.test(mx))return setErr('Kullanım sınırı bir sayı olmalı.');
+    if(st&&en&&new Date(en)<=new Date(st))return setErr('Bitiş, başlangıçtan sonra olmalı.');
+    const row={code,kind,value:Math.round(val*100)/100,min_total:Math.round(min*100)/100,max_uses:mx?+mx:null,starts_at:st?new Date(st).toISOString():null,ends_at:en?new Date(en).toISOString():null,
+      note:g('wc-note')||null,active:document.getElementById('wc-act').checked,updated_at:new Date().toISOString()};
+    t.disabled=true;const id=S.wcId,r=id?await sb.from('web_coupons').update(row).eq('id',id):await sb.from('web_coupons').insert(row);
+    if(r.error){t.disabled=false;return setErr(/duplicate|unique/i.test(r.error.message)?'Bu kod zaten var.':msg(r.error))}
+    toast('İndirim kodu kaydedildi');closeModal();S.wc=undefined;await wcLoad()},
+  async 'wc-del'(t){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='Emin misiniz? Tekrar basın';return}t.disabled=true;
+    const {error}=await sb.from('web_coupons').delete().eq('id',S.wcId);if(error){t.disabled=false;return setErr(msg(error))}toast('Kod silindi');closeModal();S.wc=undefined;await wcLoad()},
   'so-f'(t){S.ui.sof=t.dataset.k;S.so=null;render()},
   'so-open'(t){soModal(t.dataset.id)},
   'so-conv'(t){if(t.dataset.k==='havale'&&!t.dataset.ok){t.dataset.ok='1';t.textContent='Para hesapta mı? Onaylamak için tekrar basın';return}
@@ -13253,10 +13317,20 @@ Object.assign(A,{
   'so-st'(t){soRun(t,'web_order_set_status',{p_order:S.soId,p_status:t.dataset.k,p:{}},t.dataset.k==='teslim_edildi'?'Teslim edildi olarak işaretlendi':'Hazırlanıyor olarak işaretlendi')},
   'so-ship'(t){const x=document.getElementById('so-x');if(x.innerHTML){const tr=g('so-trk');if(!tr.trim())return setErr('Kargo takip numarasını yazın.');return soRun(t,'web_order_set_status',{p_order:S.soId,p_status:'kargoda',p:{carrier:g('so-car'),tracking:tr}},'Kargoya verildi')}
     x.innerHTML=`<div class="form" style="margin-top:10px"><div class="f"><label for="so-car">Kargo firması</label><input class="in" id="so-car" maxlength="40"></div><div class="f"><label for="so-trk">Takip numarası</label><input class="in" id="so-trk" maxlength="60"></div></div>`;t.textContent='Kargoya verildi olarak kaydet';document.getElementById('so-car').focus()},
+  'so-store'(t){const x=document.getElementById('so-x');
+    if(x.innerHTML){const v=(document.querySelector('input[name="so-pas"]:checked')||{}).value;if(!v)return setErr('Ödeme şeklini seçin.');return soRun(t,'web_order_store_paid',{p_order:S.soId,p_pay_as:v},'Ödeme alındı, satış yazıldı')}
+    x.innerHTML=`<fieldset class="form" style="margin-top:10px;border:0;padding:0"><legend class="sub">Ödeme nasıl alındı?</legend><div class="row" style="gap:12px;flex-wrap:wrap">${SO_PAS.map(([k,l])=>`<label class="chk"><input type="radio" name="so-pas" value="${k}"> ${l}</label>`).join('')}</div></fieldset>`;t.textContent='Ödemeyi kaydet'},
   'so-cancel'(t){const x=document.getElementById('so-x');if(x.innerHTML)return soRun(t,'web_order_set_status',{p_order:S.soId,p_status:'iptal',p:{note:g('so-cn')}},'Sipariş iptal edildi, ürünler satışa açıldı');
     x.innerHTML=`<div class="form" style="margin-top:10px"><div class="f full"><label for="so-cn">İptal nedeni</label><input class="in" id="so-cn" maxlength="300" placeholder="ör. müşteri vazgeçti, havale gelmedi"></div></div><p class="sub">Ayrılan ürünler satışa açılır, ayrılan puan müşteriye geri döner.</p>`;t.textContent='İptali onayla';document.getElementById('so-cn').focus()},
   async 'sst-save'(t){const staff=g('sst-staff'),kpg=g('sst-kpg').trim();if(kpg!==''&&!/^\d{1,2}$/.test(kpg))return toast('Kargo payı 0–99 gün arası bir sayı olmalı',true);
-    const rows=[];if(staff)rows.push({key:'web_staff_id',value:staff});if(kpg!=='')rows.push({key:'puan_kargo_payi_gun',value:kpg});if(!rows.length)return;t.disabled=true;
+    const rows=[];if(staff)rows.push({key:'web_staff_id',value:staff});if(kpg!=='')rows.push({key:'puan_kargo_payi_gun',value:kpg});
+    if(kodInst()&&document.getElementById('sst-iban')){const iban=g('sst-iban').replace(/\s/g,'').toUpperCase(),ad=g('sst-had'),hb=g('sst-hbd'),mb=g('sst-mbs'),ke=g('sst-kue');
+      if(iban&&!/^TR\d{24}$/.test(iban))return toast('IBAN TR ile başlayıp 24 rakamla devam etmeli',true);if(iban&&!ad)return toast('Hesap adını yazın',true);
+      if(!/^\d{1,4}$/.test(hb)||+hb<5||+hb>10080)return toast('Havale ödeme süresi 5–10080 dakika olmalı',true);
+      if(!/^\d{1,3}$/.test(mb)||+mb<1||+mb>168)return toast('Mağazada ödeme süresi 1–168 saat olmalı',true);
+      const kv=psNum(ke);if(ke===''||kv<0||kv>1000000)return toast('Ücretsiz kargo eşiğini yazın',true);
+      rows.push({key:'havale_iban',value:iban},{key:'havale_hesap_adi',value:ad},{key:'havale_bekleme_dk',value:+hb},{key:'magaza_bekleme_saat',value:+mb},{key:'kargo_ucretsiz_esik',value:kv})}
+    if(!rows.length)return;t.disabled=true;
     const {error}=await sb.from('site_settings').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));t.disabled=false;if(error)return toast(error.message,true);toast('Site ayarları kaydedildi');S.sst=undefined;render()},
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='soq'){S.ui.soq=e.target.value;clearTimeout(S.soqT);S.soqT=setTimeout(()=>{render();const i=document.getElementById('soq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
