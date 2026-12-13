@@ -146,6 +146,12 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Site, ayarlardaki `kargo_koli` değerini (en, boy, yükseklik cm; ağırlık kg) okur ve Geliver fiyat listesinden en ucuz firmanın KDV dahil fiyatını alır. Geliver'e yalnız koli ölçüsü gider, müşteri bilgisi gitmez.
 - Kargo ücreti siparişe `shipping_fee` olarak, önerilen firma `shipping.carrier_hint` olarak yazılır. Köprü ücreti "Kargo ücreti (site)" hizmet ürünüyle fişe ekler.
 
+### Sipariş e-postaları (214)
+
+- Site sunucusu `web_order_mail_due()` ile gönderilecek e-postaları alır: son 3 günde açılan siparişler için "alındı", sipariş geçmişindeki durum değişiklikleri için "ödendi", "kargoda", "teslim", "iptal". Müşteri e-postası olmayan sipariş gelmez.
+- Gönderimden sonra `web_order_mail_mark()` ile sonucu `web_order_mails` tablosuna yazar (gönderildi / hata / atlandı). Gönderilen tekrar gelmez; hatalı olan en çok 5 kez denenir.
+- Gönderim sitenin kendi Resend anahtarıyla yapılır: sipariş verilince hemen, sonra birkaç dakikada bir çalışan zamanlayıcıyla. CepOS'un `email_queue` / "eposta" otomasyonu kullanılmaz.
+
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
 ## Dokunulmayacaklar
