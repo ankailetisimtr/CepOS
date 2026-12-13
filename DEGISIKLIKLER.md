@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Sitede Hesabım (215)
+
+- **Ne:** Sitenin Hesabım sayfası için iki yeni fonksiyon: müşterinin site siparişlerini listeleyen `site_orders` ve oturum açıkken sadakat programına katılan müşteriye aynı oturumla puan/fiş ekranını açan `site_portal_session`. 10 yeni test (toplam 234, hepsi geçti).
+- **Neden:** Sitede SMS ile giriş ve Hesabım (puan, kasa kodu, damga kartı, garantiler, siparişler, mağaza fişleri, izinler). Mevcut sadakat portalı işlemleri aynen kullanılır.
+- **Neyi etkiler:** Yalnız site. Mevcut tablolar, fonksiyonlar ve sadakat fonksiyonu değişmez. Ekran değişikliği yok. 208 ile birlikte canlıya uygulanır.
+
 ## 13.12.2026 — Site sipariş e-postaları kaydı (214)
 
 - **Ne:** Hangi site siparişine hangi e-postanın (sipariş alındı, ödeme onaylandı, kargoda, teslim edildi, iptal) gittiğini tutan yeni tablo ve sitenin kullanacağı iki fonksiyon. 14 yeni test (toplam 224, hepsi geçti).
