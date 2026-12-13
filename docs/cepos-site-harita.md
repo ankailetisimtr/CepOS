@@ -141,6 +141,11 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - İndirim kodu artık `web_coupon_quote(kod, ürün toplamı, paket payı)` ile denenir: koruma paketleri, paket kuralında "ayrıca iskonto" kapalıysa kodun geçtiği tutara girmez (kasadaki kuralla aynı). Köprü de kodu bu ürünlere dağıtmaz.
 - Satışa çevrilemeyen bir siparişte "Yeniden dene", ayrılmış ürünleri doğru açar (stok iki kez düşmez).
 
+### Kargo ücreti (eşiğin altı)
+
+- Site, ayarlardaki `kargo_koli` değerini (en, boy, yükseklik cm; ağırlık kg) okur ve Geliver fiyat listesinden en ucuz firmanın KDV dahil fiyatını alır. Geliver'e yalnız koli ölçüsü gider, müşteri bilgisi gitmez.
+- Kargo ücreti siparişe `shipping_fee` olarak, önerilen firma `shipping.carrier_hint` olarak yazılır. Köprü ücreti "Kargo ücreti (site)" hizmet ürünüyle fişe ekler.
+
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
 ## Dokunulmayacaklar

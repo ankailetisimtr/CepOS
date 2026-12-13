@@ -13284,8 +13284,11 @@ function vSiteAyar(){const st=S.sst,mg=can('manage_site');
    ${kodInst()?vSiteOdeme(v,mg):''}
    ${mg?'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="sst-save">Kaydet</button></div>':''}`}
 const sstV=(v,k)=>{const x=v[k];return x==null?'':String(x)};
+const sstK=v=>{const k=v.kargo_koli;return k&&typeof k==='object'?k:{}};
+const kkTxt=k=>k.en?`${kkNum(k.en)} × ${kkNum(k.boy)} × ${kkNum(k.yukseklik)} cm, ${kkNum(k.kg)} kg`:'tanımlı değil';
+const kkNum=x=>String(x).replace('.',',');
 function vSiteOdeme(v,mg){const iban=sstV(v,'havale_iban'),ad=sstV(v,'havale_hesap_adi');
-  if(!mg)return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3><div>Havale hesabı: <b class="mono">${esc(iban||'tanımlı değil')}</b>${ad?' · '+esc(ad):''}</div><div>Havale bekleme: <b>${esc(sstV(v,'havale_bekleme_dk')||'—')}</b> dakika · Mağazada ödeme bekleme: <b>${esc(sstV(v,'magaza_bekleme_saat')||'—')}</b> saat · Ücretsiz kargo: <b>${esc(sstV(v,'kargo_ucretsiz_esik')||'—')}</b> ₺ ve üzeri</div></div>`;
+  if(!mg)return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3><div>Havale hesabı: <b class="mono">${esc(iban||'tanımlı değil')}</b>${ad?' · '+esc(ad):''}</div><div>Havale bekleme: <b>${esc(sstV(v,'havale_bekleme_dk')||'—')}</b> dakika · Mağazada ödeme bekleme: <b>${esc(sstV(v,'magaza_bekleme_saat')||'—')}</b> saat · Ücretsiz kargo: <b>${esc(sstV(v,'kargo_ucretsiz_esik')||'—')}</b> ₺ ve üzeri</div><div>Kargo kolisi: <b>${esc(kkTxt(sstK(v)))}</b></div></div>`;
   return `<div class="card"><h3 style="margin-top:0">Ödeme ve kargo</h3>
     ${iban?'':'<div class="note bad">Havale hesabı girilmedi. Girilmeden sitede havale/EFT seçeneği gösterilmez.</div>'}
     <div class="form"><div class="f"><label for="sst-iban">Havale IBAN</label><input class="in mono" id="sst-iban" maxlength="40" autocomplete="off" placeholder="TR00 0000 …" value="${esc(iban)}"></div>
@@ -13293,7 +13296,14 @@ function vSiteOdeme(v,mg){const iban=sstV(v,'havale_iban'),ad=sstV(v,'havale_hes
      <div class="f"><label for="sst-hbd">Havale ödeme süresi (dakika)</label><input class="in" id="sst-hbd" inputmode="numeric" value="${esc(sstV(v,'havale_bekleme_dk'))}"></div>
      <div class="f"><label for="sst-mbs">Mağazada ödeme süresi (saat)</label><input class="in" id="sst-mbs" inputmode="numeric" value="${esc(sstV(v,'magaza_bekleme_saat'))}"></div>
      <div class="f"><label for="sst-kue">Ücretsiz kargo eşiği (₺)</label><input class="in" id="sst-kue" inputmode="decimal" value="${esc(sstV(v,'kargo_ucretsiz_esik'))}"></div></div>
-    <p class="sub">Müşteri havale siparişinde bu hesabı görür. Süre dolunca ödenmeyen sipariş iptal olur, ürünler satışa açılır. Eşiğin altındaki siparişlerde kargo ücreti o anki kargo fiyatıdır.</p></div>`}
+    <p class="sub">Müşteri havale siparişinde bu hesabı görür. Süre dolunca ödenmeyen sipariş iptal olur, ürünler satışa açılır. Eşiğin altındaki siparişlerde kargo ücreti o anki kargo fiyatıdır.</p>
+    <h4 style="margin:14px 0 6px">Kargo kolisi</h4>
+    ${sstK(v).en?'':'<div class="note bad">Koli ölçüsü girilmedi. Girilmeden eşiğin altındaki siparişlerde sitede kargo seçilemez (mağazadan teslim açık kalır).</div>'}
+    <div class="form"><div class="f"><label for="sst-ken">En (cm)</label><input class="in" id="sst-ken" inputmode="decimal" value="${esc(kkNum(sstK(v).en??''))}"></div>
+     <div class="f"><label for="sst-kbo">Boy (cm)</label><input class="in" id="sst-kbo" inputmode="decimal" value="${esc(kkNum(sstK(v).boy??''))}"></div>
+     <div class="f"><label for="sst-kyu">Yükseklik (cm)</label><input class="in" id="sst-kyu" inputmode="decimal" value="${esc(kkNum(sstK(v).yukseklik??''))}"></div>
+     <div class="f"><label for="sst-kkg">Ağırlık (kg)</label><input class="in" id="sst-kkg" inputmode="decimal" value="${esc(kkNum(sstK(v).kg??''))}"></div></div>
+    <p class="sub">Eşiğin altındaki siparişlerde (aksesuar) kullandığın koli ya da zarf. Site kargo fiyatını bu ölçüye göre Geliver'den alır. Dördünü de boş bırakırsan sitede kargo kapalı kalır.</p></div>`}
 Object.assign(A,{
   'site-tab'(t){S.ui.sit=t.dataset.k;render()},
   'so-reload'(){S.so=null;render()},
@@ -13329,7 +13339,11 @@ Object.assign(A,{
       if(!/^\d{1,4}$/.test(hb)||+hb<5||+hb>10080)return toast('Havale ödeme süresi 5–10080 dakika olmalı',true);
       if(!/^\d{1,3}$/.test(mb)||+mb<1||+mb>168)return toast('Mağazada ödeme süresi 1–168 saat olmalı',true);
       const kv=psNum(ke);if(ke===''||kv<0||kv>1000000)return toast('Ücretsiz kargo eşiğini yazın',true);
-      rows.push({key:'havale_iban',value:iban},{key:'havale_hesap_adi',value:ad},{key:'havale_bekleme_dk',value:+hb},{key:'magaza_bekleme_saat',value:+mb},{key:'kargo_ucretsiz_esik',value:kv})}
+      const kk=['sst-ken','sst-kbo','sst-kyu','sst-kkg'].map(i=>g(i).trim());let koli={};
+      if(kk.some(x=>x!=='')){const n=kk.map(psNum);const lim=[[0.1,200],[0.1,200],[0.1,200],[0.01,100]];
+        if(kk.some((x,i)=>x===''||!(n[i]>=lim[i][0]&&n[i]<=lim[i][1])))return toast('Koli ölçüsü: en, boy, yükseklik 0,1–200 cm; ağırlık 0,01–100 kg olmalı (dördü birlikte)',true);
+        koli={en:n[0],boy:n[1],yukseklik:n[2],kg:n[3]}}
+      rows.push({key:'havale_iban',value:iban},{key:'havale_hesap_adi',value:ad},{key:'havale_bekleme_dk',value:+hb},{key:'magaza_bekleme_saat',value:+mb},{key:'kargo_ucretsiz_esik',value:kv},{key:'kargo_koli',value:koli})}
     if(!rows.length)return;t.disabled=true;
     const {error}=await sb.from('site_settings').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));t.disabled=false;if(error)return toast(error.message,true);toast('Site ayarları kaydedildi');S.sst=undefined;render()},
 });
