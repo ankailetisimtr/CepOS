@@ -22,7 +22,7 @@ select ok(not (site_orders((select t from tk))::text like '%0000000002e3%'), 'ba
 select is(jsonb_array_length(site_orders((select t from tk), 1)), 1, 'sınır uygulanır');
 select throws_ok($$select site_orders('gecersiz-anahtar-gecersiz-anahtar-gecersiz')$$, 'P0001', 'OTURUM: Oturum süresi doldu, yeniden giriş yapın', 'geçersiz oturum reddedilir');
 -- portal oturumu: üye değilken açılmaz; sadakat açık ve üye olunca aynı anahtarla açılır
-update campaigns set active = true where kind = 'sadakat';
+insert into campaigns (kind, name, active) values ('sadakat', 'Sadakat', true) on conflict (kind) do update set active = true;
 select is(site_portal_session((select t from tk)) ->> 'ok', 'false', 'üye olmayan hesapta portal oturumu açılmaz');
 insert into loyalty_members (id, contact_id, phone) select '00000000-0000-0000-0000-0000000002b1', c1, '5550000301' from kc;
 update site_accounts set member_id = '00000000-0000-0000-0000-0000000002b1' where id = '00000000-0000-0000-0000-0000000002a1';
