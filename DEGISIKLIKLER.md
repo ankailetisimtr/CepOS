@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 13.12.2026 — Kargo kolisi ölçüsü (yalnız ekran)
+
+- **Ne:** Ayarlar › Web Sitesi › "Ödeme ve kargo" kartına **Kargo kolisi** alanları: en, boy, yükseklik (cm) ve ağırlık (kg).
+- **Neden:** Ücretsiz kargo eşiğinin altındaki site siparişlerinde kargo ücreti Geliver'in o anki fiyatıdır (sahip kararı); fiyat bu koli ölçüsüne göre alınır. Kargo firması otomatik olarak en ucuzu seçilir.
+- **Neyi etkiler:** Veritabanı değişikliği yok (mevcut site ayarlarına yeni bir değer). Kart, 212 canlıya uygulanınca görünür. Ölçü girilmezse sitede eşiğin altında kargo kapalı kalır, mağazadan teslim açık kalır.
+
 ## 13.12.2026 — Site siparişini tek seferde açma (213)
 
 - **Ne:**
