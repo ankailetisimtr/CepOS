@@ -1,7 +1,7 @@
 # CepOS – site entegrasyon haritası
 
 Yeni web sitesi (ankailetisimtr.com) CepOS'un veritabanını ve fonksiyonlarını kullanır. Bu dosya, sitenin CepOS'ta neyi okuduğunu, neyi eklediğini ve neye dokunmadığını sade dille anlatır.
-Son güncelleme: 12.12.2026 · Durum: **E1–E9, E12 yazıldı ve yerel testte geçti; canlıya UYGULANMADI.** E11 sırada. E10 CepOS'ta zaten var.
+Son güncelleme: 13.12.2026 · Durum: **Site eklemeleri 201–216 ve `sadakat` site işlemleri canlıda (13.12.2026).**
 
 ## Altın kural
 
