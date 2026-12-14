@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 14.12.2026 — Aksesuarlar: "Kategorisiz" filtresi
+
+- **Ne:** Aksesuarlar ekranındaki kategori listesine "Kategorisiz (sayı)" seçeneği eklendi; yalnız kategorisi boş ürünleri gösterir. Arama kutusuyla birlikte çalışır; aramaya "kategorisiz" yazmak da aynı ürünleri bulur.
+- **Neden:** Toplu aksesuar aktarımında kategorisi belirlenemeyen ürünler boş bırakıldı; bunları bulup düzeltmek kolaylaşsın.
+- **Neyi etkiler:** Yalnız Aksesuarlar listesinin görünümü. Veritabanı değişmedi.
+
 ## 14.12.2026 — Yeni Supabase API anahtarlarına geçiş planı
 
 - **Ne:**
