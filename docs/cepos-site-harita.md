@@ -84,6 +84,8 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/tests/site_siparislerim.test.sql` | 10 test: kendi siparişleri (misafir dahil), başkasınınki gelmez, sınır, geçersiz oturum, portal oturumu |
 | `supabase/migrations/216_site_cihazini_sat.sql` | Sitede Cihazını Sat: değerleme talebine teslim yolu, ödeme tercihi, takas bonusu; site bilgi ve talep işlemleri |
 | `supabase/tests/site_cihazini_sat.test.sql` | 17 test: ayarların okunması, mağaza ve kargo talebi, takas bonusu, aynı cihazda talebin güncellenmesi, hatalar, yetki |
+| `supabase/migrations/218_site_kaplama_secenek_model.sql` | Çok seçenekli varyant (seçenek adları), stoksuz ana ürün, telefon modeli listesi; katalog ve puan önizlemesi stoksuz varyantları da kapsar |
+| `supabase/tests/site_kaplama_secenek_model.test.sql` | 21 test: seçenek adı kuralları, stoksuz varyantın katalogda ve siparişte davranışı, varyantsız hizmetin katalogda görünmemesi, telefon listesi yetkisi |
 
 ### Köprü nasıl çalışır (E7)
 
@@ -169,6 +171,14 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 - Tahmini fiyat mevcut `trade_quote_estimate` ile hesaplanır (katalogdaki kurallar aynen).
 - Talep `site_trade_create` ile açılır: katalog formundaki kurallar ve sınırlar aynıdır; ek olarak teslim yolu (mağaza / kargo), ödeme tercihi (nakit-IBAN / takas) ve takas bonusu `trade_requests` tablosuna yazılır (`channel = 'site'`). Kargoda randevu sorulmaz.
 - CepOS'ta talepler aynı "Takas talepleri" listesinde görünür; siteden gelenlerde "Site", "Kargo ile gönderecek", "Takas +%X" ya da "Nakit / IBAN" etiketi vardır. Ayarlar: Web Sitesi › Ayarlar › Cihazını Sat.
+
+### Kaplama: çok seçenekli ve stoksuz varyant, telefon modelleri (218)
+
+- **Seçenek adları:** `accessory_families.option_names` (2 ya da 3 ad, ör. Doku, Desen, Renk). Doluysa varyant adı bölümleri bu sırayla " · " ile yazılır (ör. "Süet · Mat · Siyah"). Satış, stok ve raporlar varyant adını olduğu gibi kullanır; site adı bölüp seçim kutuları gösterir. Boşsa eskisi gibi tek "varyant adı".
+- **Stoksuz ana ürün:** `accessory_families.made_to_order`. Açıkken ana ürünün tüm varyantları "stok takibi yok" (`is_service`) olur; yeni eklenen varyant da stoksuz başlar. Siparişe göre üretilen ürünler içindir (kaplama). Satış, iade ve site siparişi mevcut hizmet akışıyla çalışır; puan hizmet oranıyla hesaplanır. Ayar: Aksesuarlar › Ana ürünü düzenle (`set_accessory_family_options`).
+- **Katalog:** `accessory_catalog_public` stoksuz varyantları da döndürür (`in_stock` her zaman doğru) ve yeni alanlar ekler: `family_id`, `family`, `options`, `made_to_order`. Varyantsız hizmetler (kargo ücreti, garanti paketleri) eskisi gibi katalogda yoktur. `site_points_preview` aynı kurala uyar.
+- **Telefon modelleri:** `phone_models` (marka, model, sıra, açık). Site, model bulucuda `phone_models_public()` ile yalnız açık modelleri okur. CepOS › Web Sitesi › Telefon modelleri ekranından düzenlenir (`manage_site`). Yazım, `accessory_models` kayıtlarıyla aynıdır (ör. "Galaxy Z Flip7").
+- **Kesim modeli:** Kaplama siparişinde müşterinin seçtiği telefon `web_order_lines.meta` içinde `{brand, model}` olarak tutulur; CepOS sipariş ekranında "Kesim modeli" olarak görünür. Veritabanı değişikliği gerekmez.
 
 ### Sipariş takibi
 
