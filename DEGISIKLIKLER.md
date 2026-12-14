@@ -2,6 +2,16 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 14.12.2026 — Kaplama: çok seçenekli ve stoksuz varyant, telefon modelleri (218)
+
+- **Ne:**
+  - Ana ürüne "seçenek adları" (ör. Doku, Desen, Renk) ve "stoksuz ürün" ayarı eklendi. Seçenek adı olan üründe varyant eklerken her seçenek ayrı kutuda sorulur. Stoksuz üründe varyantların stoğu tutulmaz.
+  - Web Sitesi bölümüne "Telefon modelleri" ekranı eklendi (sitedeki model bulucunun listesi).
+  - Site siparişinde kaplama satırının altında "Kesim modeli" görünür.
+  - Aksesuar kataloğunda ayarları bir ana ürünün tüm varyantlarına tek seferde uygulama seçeneği eklendi.
+- **Neden:** Premium Dokulu Telefon Kaplaması üç seçenekli (doku, desen, renk), siparişe göre kesiliyor ve her telefon modeline yapılıyor.
+- **Neyi etkiler:** Yalnız seçenek adı ya da stoksuz ayarı açılan ürünler. Diğer ürünler, satış, stok ve raporlar eskisi gibi çalışır. Migration 218 sahibin onayıyla kurulur.
+
 ## 14.12.2026 — Aksesuarlar: "Kategorisiz" filtresi
 
 - **Ne:** Aksesuarlar ekranındaki kategori listesine "Kategorisiz (sayı)" seçeneği eklendi; yalnız kategorisi boş ürünleri gösterir. Arama kutusuyla birlikte çalışır; aramaya "kategorisiz" yazmak da aynı ürünleri bulur.

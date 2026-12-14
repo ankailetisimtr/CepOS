@@ -9017,24 +9017,25 @@ function accCatsModal(){
   ${cs.map(c=>`<div class="item" style="padding:6px 0;${c.active?'':'opacity:.55'}"><div class="main"><input class="in" id="ac-rn-${c.id}" value="${esc(c.name)}" style="max-width:240px">${c.is_builtin?' <span class="pill">Hazır</span>':''}${c.active?'':' <span class="pill warn">Pasif</span>'}</div><div class="side"><button class="btn sm" data-a="acat-rename" data-id="${c.id}">Adı kaydet</button> <button class="btn sm" data-a="acat-toggle" data-id="${c.id}" data-v="${c.active?0:1}">${c.active?'Pasifleştir':'Etkinleştir'}</button></div></div>`).join('')||'<div class="empty">Kategori yok.</div>'}
   <div class="actions"><button class="btn" data-a="close">Kapat</button></div><p class="sub">Ad değişirse ürünlerdeki kategori de güncellenir. Pasif kategori yeni üründe seçilemez.</p>`)}
 /* --- varyantlı ürün sihirbazı --- */
-const fmRow=()=>({label:'',bar:'',price:'',min:'',qty:'',cost:''});
+const fmRow=()=>({label:'',bar:'',price:'',min:'',qty:'',cost:'',o:[]});
 function famOpen(o,host){const a=o&&o.accId?S.d.accMap.get(o.accId):null,f=o&&o.famId?(S.d.accessory_families||[]).find(x=>x.id===o.famId):null;
   S.fm={host:!!host,cur:(S.pf&&S.pf.cur)||'TRY',fid:f?f.id:null,conv:a?a.id:null,name:f?f.name:(a?a.name:''),cat:f?f.category:(a?a.category:''),convLabel:'',price:'',method:'nakit',auto:true,rows:[fmRow()]};famModal()}
 function famModal(){const m=S.fm,existing=!!(m.fid||m.conv),fam=m.fid?(S.d.accessory_families||[]).find(x=>x.id===m.fid):null,sib=fam?S.d.accessories.filter(a=>a.family_id===fam.id).sort((a,b)=>a.variant_label.localeCompare(b.variant_label,'tr')):[];
+  const on=fam&&mdlInst()?(fam.option_names||[]):[],mto=!!(fam&&mdlInst()&&fam.made_to_order);m.on=on;m.mto=mto;
   modal(`<h2>${m.fid?'Varyant ekle · '+esc(m.name):m.conv?'Varyant ekle · '+esc(m.name):'Varyantlı ürün'}</h2>
-  ${m.fid?`<p class="sub">Mevcut varyantlar: ${sib.map(a=>`<span class="pill">${esc(a.variant_label)} · ${a.stock_qty}</span>`).join(' ')||'-'}</p>`:''}
+  ${m.fid?`<p class="sub">Mevcut varyantlar${mto?' (stoksuz)':''}: ${sib.map(a=>`<span class="pill">${esc(a.variant_label)}${mto?'':' · '+a.stock_qty}</span>`).join(' ')||'-'}</p>`:''}
   <div class="form">${existing?'':`<label class="f full">Ana ürün adı<input class="in" data-c="fmtop" data-f="name" value="${esc(m.name)}" placeholder="Örn. Silikon kılıf iPhone 13"></label>${catCtl('fm-cat','fm-newcat',m.cat)}`}
    ${m.conv?`<label class="f full">Mevcut ürünün varyant adı (stok ve geçmiş korunur)<input class="in" data-c="fmtop" data-f="convLabel" value="${esc(m.convLabel)}" placeholder="Örn. Siyah"></label>`:''}
    <label class="f">Ortak satış fiyatı (₺, boş bırakılan varyantlara)<input class="in" type="number" min="0" step="0.01" inputmode="decimal" data-c="fmtop" data-f="price" value="${esc(m.price)}"></label>
-   ${m.host?`<label class="f">Maliyet para birimi (faturadaki satırlar)<select class="in" data-c="fmtop" data-f="cur">${opts([['TRY','₺ TL'],['USD','$ Dolar']],m.cur)}</select></label>`:`<label class="f">İlk alış ödeme şekli<select class="in" data-c="fmtop" data-f="method">${payOpts(m.method)}</select></label>`}
-   <label class="f full">Hızlı ekle: virgülle ayırın<span class="inl"><input class="in" id="fm-quick" placeholder="Siyah, Mavi, Kırmızı"><button type="button" class="btn sm" data-a="fm-quick-add">Satırlara ekle</button></span></label></div>
+   ${mto?'':m.host?`<label class="f">Maliyet para birimi (faturadaki satırlar)<select class="in" data-c="fmtop" data-f="cur">${opts([['TRY','₺ TL'],['USD','$ Dolar']],m.cur)}</select></label>`:`<label class="f">İlk alış ödeme şekli<select class="in" data-c="fmtop" data-f="method">${payOpts(m.method)}</select></label>`}
+   <label class="f full">Hızlı ekle: virgülle ayırın${on.length?' (seçenekleri / ile: '+esc(on.join(' / '))+')':''}<span class="inl"><input class="in" id="fm-quick" placeholder="${on.length?'Süet / Mat / Siyah, Süet / Mat / Beyaz':'Siyah, Mavi, Kırmızı'}"><button type="button" class="btn sm" data-a="fm-quick-add">Satırlara ekle</button></span></label></div>
   <h3 style="margin:12px 0 4px">Yeni varyantlar</h3>
-  ${m.rows.map((r,i)=>`<div class="card" style="margin:6px 0"><div class="form"><label class="f">Varyant adı<input class="in" data-c="fmrow" data-i="${i}" data-f="label" value="${esc(r.label)}" placeholder="Renk / model / beden"></label>
+  ${m.rows.map((r,i)=>`<div class="card" style="margin:6px 0"><div class="form">${on.length?on.map((n,k)=>`<label class="f">${esc(n)}<input class="in" data-c="fmopt" data-i="${i}" data-k="${k}" value="${esc((r.o||[])[k]||'')}" maxlength="40"></label>`).join(''):`<label class="f">Varyant adı<input class="in" data-c="fmrow" data-i="${i}" data-f="label" value="${esc(r.label)}" placeholder="Renk / model / beden"></label>`}
     <label class="f">Barkod (boşsa otomatik)<input class="in mono" data-c="fmrow" data-i="${i}" data-f="bar" value="${esc(r.bar)}"></label>
     <label class="f">Satış (₺)<input class="in" type="number" min="0" step="0.01" inputmode="decimal" data-c="fmrow" data-i="${i}" data-f="price" value="${esc(r.price)}"></label>
-    <label class="f">Asgari stok<input class="in" type="number" min="0" step="1" inputmode="numeric" data-c="fmrow" data-i="${i}" data-f="min" value="${esc(r.min)}"></label>
+    ${mto?'':`<label class="f">Asgari stok<input class="in" type="number" min="0" step="1" inputmode="numeric" data-c="fmrow" data-i="${i}" data-f="min" value="${esc(r.min)}"></label>
     <label class="f">${m.host?'Faturadaki adet':'İlk alış adedi'}<input class="in" type="number" min="0" step="1" inputmode="numeric" data-c="fmrow" data-i="${i}" data-f="qty" value="${esc(r.qty)}"></label>
-    <label class="f">Birim maliyet (₺)<input class="in" type="number" min="0" step="0.01" inputmode="decimal" data-c="fmrow" data-i="${i}" data-f="cost" value="${esc(r.cost)}"></label></div>
+    <label class="f">Birim maliyet (₺)<input class="in" type="number" min="0" step="0.01" inputmode="decimal" data-c="fmrow" data-i="${i}" data-f="cost" value="${esc(r.cost)}"></label>`}</div>
     ${m.rows.length>1?`<div class="actions" style="margin-top:4px"><button class="btn sm" data-a="fm-del" data-i="${i}">Satırı sil</button></div>`:''}</div>`).join('')}
   <div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-a="fm-addrow">+ Varyant satırı</button></div>
   <label class="chk"><input type="checkbox" data-c="fmauto" ${m.auto?'checked':''}> Barkodu boş olanlara otomatik barkod üret</label>
@@ -9043,6 +9044,7 @@ async function famSave(){const m=S.fm;
   try{const rows=m.rows.filter(r=>r.label.trim()||r.bar||r.qty||r.cost);
     const labels=rows.map(r=>r.label.trim().toLowerCase());
     if(rows.some(r=>!r.label.trim()))return setErr('Her satır için varyant adı yazın.');
+    if((m.on||[]).length&&rows.some(r=>(r.o||[]).filter(x=>(x||'').trim()).length!==m.on.length))return setErr('Her satırda tüm seçenekleri doldurun ('+m.on.join(', ')+').');
     if(new Set(labels).size!==labels.length)return setErr('Aynı varyant adı iki kez yazılmış.');
     if(!m.conv&&!rows.length)return setErr('En az bir varyant ekleyin.');
     const vs=rows.map(r=>({label:r.label.trim(),barcode:r.bar||null,sale_price:r.price!==''?Number(r.price):(m.price!==''?Number(m.price):null),min_stock:Math.max(0,Math.round(Number(r.min)||0)),notes:null}));
@@ -9059,7 +9061,9 @@ async function famSave(){const m=S.fm;
     if(m.host&&S.pf){await syncData();S.pf.accs.push(...added);if(!S.pf.term&&added.length)S.pf.cur=m.cur||'TRY';S.fm=null;pfModal();toast(added.length?added.length+' varyant faturaya eklendi':'Varyantlar tanımlandı (faturaya adet girilmedi)');return}
     toast('Varyantlar kaydedildi');S.fm=null;closeModal();await reload()}catch(e){setErr(msg(e));await (S.fm&&S.fm.host?loadAll():reload()).catch(()=>{})}}
 function famEditModal(id){const f=(S.d.accessory_families||[]).find(x=>x.id===id);if(!f)return;
-  modal(`<h2>Ana ürünü düzenle</h2><div class="form"><label class="f full">Ürün adı<input class="in" id="fe-name" value="${esc(f.name)}"></label>${catCtl('fe-cat','fe-newcat',f.category)}</div>
+  modal(`<h2>Ana ürünü düzenle</h2><div class="form"><label class="f full">Ürün adı<input class="in" id="fe-name" value="${esc(f.name)}"></label>${catCtl('fe-cat','fe-newcat',f.category)}
+   ${mdlInst()?`<div class="f full"><label for="fe-o0">Seçenek adları <span class="sub">(isteğe bağlı, 2 ya da 3 tane)</span></label><span class="inl">${[0,1,2].map(i=>`<input class="in" id="fe-o${i}" maxlength="20" style="flex:1;min-width:80px" placeholder="${['Doku','Desen','Renk'][i]}" value="${esc((f.option_names||[])[i]||'')}" aria-label="${i+1}. seçenek adı">`).join('')}</span><span class="sub">Doluysa varyant eklerken her seçenek ayrı kutuda sorulur; varyant adı "Doku · Desen · Renk" gibi bu sırayla yazılır.</span></div>
+   <label class="chk full"><input type="checkbox" id="fe-mto" ${f.made_to_order?'checked':''}> <b>Stoksuz ürün</b> (siparişe göre üretilir, ör. kaplama; varyantların stoğu tutulmaz)</label>`:''}</div>
   <p class="sub">Ad ve kategori değişirse tüm varyantlara yansır.</p><div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="fe-save" data-id="${id}">Kaydet</button></div>`)}
 
 function accModal(a){
@@ -9777,9 +9781,12 @@ const A={
   async 'acat-rename'(t){try{await call('rename_accessory_category',{p_id:t.dataset.id,p_name:g('ac-rn-'+t.dataset.id)},'Kategori adı güncellendi');await reload();accCatsModal()}catch(e){setErr(msg(e))}},
   async 'acat-toggle'(t){try{await call('set_accessory_category_active',{p_id:t.dataset.id,p_active:t.dataset.v==='1'});await reload();accCatsModal()}catch(e){setErr(msg(e))}},
   'fam-new'(){famOpen()},'fam-add'(t){famOpen({famId:t.dataset.id})},'fam-conv'(t){famOpen({accId:t.dataset.id})},'fam-edit'(t){famEditModal(t.dataset.id)},
-  'fm-quick-add'(){const v=g('fm-quick');if(!v)return;const L=v.split(/[,\n;]/).map(x=>x.trim()).filter(Boolean);S.fm.rows=S.fm.rows.filter(r=>r.label||r.bar||r.qty||r.cost).concat(L.map(l=>({...fmRow(),label:l})));famModal()},
+  'fm-quick-add'(){const v=g('fm-quick');if(!v)return;const L=v.split(/[,\n;]/).map(x=>x.trim()).filter(Boolean),on=(S.fm.on||[]).length;
+    S.fm.rows=S.fm.rows.filter(r=>r.label||r.bar||r.qty||r.cost).concat(L.map(l=>{if(!on)return {...fmRow(),label:l};const o=l.split(/\s*[\/·]\s*/).map(x=>x.trim()).filter(Boolean);return {...fmRow(),o,label:o.join(' · ')}}));famModal()},
   'fm-addrow'(){S.fm.rows.push(fmRow());famModal()},'fm-del'(t){S.fm.rows.splice(+t.dataset.i,1);famModal()},'fm-save'(){famSave()},
-  async 'fe-save'(t){try{const cat=await catResolve('fe-cat','fe-newcat');await call('rename_accessory_family',{p_family:t.dataset.id,p_name:g('fe-name'),p_category:cat},'Ana ürün güncellendi');closeModal();await reload()}catch(e){setErr(msg(e))}},
+  async 'fe-save'(t){try{const cat=await catResolve('fe-cat','fe-newcat');
+    if(mdlInst())await call('set_accessory_family_options',{p_family:t.dataset.id,p_names:[0,1,2].map(i=>g('fe-o'+i)).filter(Boolean),p_made_to_order:document.getElementById('fe-mto').checked});
+    await call('rename_accessory_family',{p_family:t.dataset.id,p_name:g('fe-name'),p_category:cat},'Ana ürün güncellendi');closeModal();await reload()}catch(e){setErr(msg(e))}},
   'acc-new'(){accModal()},'acc-edit'(t){accModal(S.d.accMap.get(t.dataset.id))},'acc-sell'(t){accAdd(t.dataset.id)},
   'acc-recv'(t){accRecvModal(t.dataset.id)},'acc-count'(t){accCountModal(t.dataset.id)},'acc-write'(t){accWriteModal(t.dataset.id)},'acc-moves'(t){accMovesModal(t.dataset.id)},'pm-set'(t){pmSetModal(t.dataset.id)},'pm-add'(t){accAdd(t.dataset.id)},
   async 'pm-save'(t){const id=t.dataset.id,v=(g('pm-in')||'').replace(/\s+/g,' ').trim();if(v&&v.length<2)return setErr('En az 2 karakter yazın.');t.disabled=true;
@@ -12691,6 +12698,7 @@ document.addEventListener('input',e=>{
     if(t.dataset.f)w[t.dataset.f]=v;else{insSet(t.dataset.g,t.dataset.k,t.dataset.k==='gb'?Number(v):v);if(t.dataset.k==='source'){insSrcApply();insRender()}}return}
   if(t.dataset.c==='qwb'&&S.qw){const it=S.qw.buy[+t.dataset.i];if(it){it[t.dataset.f]=t.value;qwHint(+t.dataset.i);qwTotals()}return}
   if(t.dataset.c==='fmrow'&&S.fm){S.fm.rows[+t.dataset.i][t.dataset.f]=t.value;return}
+  if(t.dataset.c==='fmopt'&&S.fm){const r=S.fm.rows[+t.dataset.i];r.o=r.o||[];r.o[+t.dataset.k]=t.value;r.label=r.o.map(x=>(x||'').trim()).filter(Boolean).join(' · ');return}
   if(t.dataset.c==='fmtop'&&S.fm){S.fm[t.dataset.f]=t.value;return}
   if(t.dataset.c==='skmamt'){skmPrev();return}
   if(t.dataset.c==='gs'&&S.gs){const x=S.gs[t.dataset.s];x[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;gsSums();return}
@@ -13179,17 +13187,17 @@ async function soLoad(){const S2=S.so={ld:1,list:[],err:''};
     const {data,error}=await q;if(error)throw error;S2.list=data||[]}
   catch(e){S2.err=msg(e)}
   S2.ld=2;if(S.ui.tab==='site')render()}
-function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();if(t==='kod'&&S.wc===undefined)wcLoad();
+function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();if(t==='kod'&&S.wc===undefined)wcLoad();if(t==='model'&&S.tml===undefined)tmLoad();
   if(S.ui.soOpen&&S.so&&S.so.ld===2){const id=S.ui.soOpen;S.ui.soOpen=null;if(S.so.list.some(o=>o.id===id))soModal(id)}}
 const kodInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_kod_v'));
-const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site']]:[]),...(kodInst()?[['kod','İndirim kodları','manage_site']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
+const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site'],...(mdlInst()?[['model','Telefon modelleri','manage_site']]:[])]:[]),...(kodInst()?[['kod','İndirim kodları','manage_site']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
 const siteTab=()=>{const T=siteTabs();return T.some(t=>t[0]===S.ui.sit)?S.ui.sit:(T[0]||[''])[0]};
 function vSite(){
   if(!siteInst())return '<h1>Web Sitesi</h1><div class="card empty">Web sitesi bölümü henüz kurulmadı (209_site_personel.sql).</div>';
   const T=siteTabs(),t=siteTab();
   return `<div class="row"><h1>Web Sitesi</h1><div class="sp"></div>${t==='siparis'?'<button class="btn" data-a="so-reload">Yenile</button>':''}</div>
    ${T.length>1?`<div class="seg ly-tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="${t===k?'on':''}" aria-selected="${t===k}" data-a="site-tab" data-k="${k}">${l}</button>`).join('')}</div>`:''}
-   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():t==='kod'?vKod():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
+   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():t==='kod'?vKod():t==='model'?vTm():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
 function vSoList(){const so=S.so,f=S.ui.sof||'aktif';
   if(!so||so.ld===1)return '<div class="card empty">Siparişler yükleniyor…</div>';
   if(so.err)return `<div class="note bad">${esc(so.err)}</div>`;
@@ -13219,7 +13227,7 @@ function soActs(o){const B=[];
 function soModal(id){const o=(S.so&&S.so.list||[]).find(x=>x.id===id);if(!o)return;S.soId=id;
   const L=(o.web_order_lines||[]).slice().sort((a,b)=>a.line_no-b.line_no),top=L.filter(x=>!x.parent_id),E=(o.web_order_events||[]).slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
   const c=o.customer||{},sh=o.shipping||{},K={cihaz:'Cihaz',aksesuar:'Aksesuar',paket:'Paket',garanti:'Ömür Boyu Garanti'};
-  const ln=x=>{const sub=L.filter(y=>y.parent_id===x.id),m=x.meta||{};return `<tr><td style="text-align:left;white-space:normal"><b>${esc(x.title)}</b> <span class="sub">${K[x.kind]}</span>${m.imei?`<div class="sub mono">IMEI ${esc(m.imei)}</div>`:''}${sub.map(y=>`<div class="sub">· ${esc(y.title)}${y.qty>1?' × '+y.qty:''}</div>`).join('')}</td><td>${num(x.qty)}</td><td>${money(x.unit_price*x.qty-x.discount)}</td></tr>`};
+  const ln=x=>{const sub=L.filter(y=>y.parent_id===x.id),m=x.meta||{};return `<tr><td style="text-align:left;white-space:normal"><b>${esc(x.title)}</b> <span class="sub">${K[x.kind]}</span>${m.imei?`<div class="sub mono">IMEI ${esc(m.imei)}</div>`:''}${m.model&&x.kind==='aksesuar'?`<div class="sub">Kesim modeli: <b>${esc([m.brand,m.model].filter(Boolean).join(' '))}</b></div>`:m.model&&x.kind==='paket'?`<div class="sub">Telefon: ${esc([m.brand,m.model].filter(Boolean).join(' '))}</div>`:''}${sub.map(y=>`<div class="sub">· ${esc(y.title)}${y.qty>1?' × '+y.qty:''}</div>`).join('')}</td><td>${num(x.qty)}</td><td>${money(x.unit_price*x.qty-x.discount)}</td></tr>`};
   const err=soBroken(o)&&[...E].reverse().find(e=>/SATIŞA ÇEVRİLEMEDİ/.test(e.note||''));
   modal(`<h2>${esc(o.order_no)} ${soPill(o)}</h2><p class="sub">${fmtTime(o.created_at)} · ${soPay(o)} · ${o.delivery==='magaza'?'Mağazadan teslim':'Kargo'}</p>
    ${err?`<div class="note bad"><b>Satışa çevrilemedi:</b> ${esc(err.note)}</div>`:''}
@@ -13370,6 +13378,7 @@ Object.assign(A,{
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='soq'){S.ui.soq=e.target.value;clearTimeout(S.soqT);S.soqT=setTimeout(()=>{render();const i=document.getElementById('soq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
 /* ---- Web Sitesi 2. parça (210): ana sayfa, kategoriler, SSS, aksesuar kataloğu ---- */
 const sicInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_icerik_v'));
+const mdlInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_model_v'));   // 218: seçenek adları, stoksuz ana ürün, telefon modelleri
 const SIC_BG=[['#081A2A','Lacivert'],['#22081A','Fuşya gölge'],['#0A1E1A','Yeşil gölge'],['#16181C','Grafit'],['#0E0F12','Siyah']];
 const SIC_DUR=[['sifir','Sıfır'],['yenilenmis','Yenilenmiş'],['2el','2. el']];
 const SIC_KIND={cihaz:'Cihaz',aksesuar:'Aksesuar',sayfa:'Sayfa'};
@@ -13385,7 +13394,7 @@ const sicSlides=()=>{const v=S.sic.content.ana_slaytlar;return Array.isArray(v)?
 const sicTrust=()=>{const v=S.sic.content.guven_bandi;return Array.isArray(v)?v:[]};
 const sicDev=id=>S.d.productMap?S.d.productMap.get(id):(S.d.products||[]).find(p=>p.id===id);
 const sicDevTxt=p=>p?`${p.model} · ${p.sub}${p.imei?' · …'+String(p.imei).slice(-4):''}`:'Cihaz bulunamadı (satılmış ya da silinmiş)';
-const sicAccs=()=>(S.d.accessories||[]).filter(a=>a.active!==false&&!isSvc(a));
+const sicAccs=()=>(S.d.accessories||[]).filter(a=>a.active!==false&&(!isSvc(a)||!!a.family_id));   // 218: stoksuz varyantlar (ör. kaplama) da sitede satılır
 async function sicSaveContent(key,value){const {error}=await sb.from('site_content').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;S.sic.content[key]=value}
 function vSic(t){const C=S.sic;
   if(!C)return '<div class="card empty">Yükleniyor…</div>';
@@ -13466,6 +13475,19 @@ function sicFaqTarget(scope,x){x=x||{};
   if(scope==='kategori')return `<label for="fq-cat">Kategori</label><select class="in" id="fq-cat">${opts(S.sic.cats.map(c=>[c.slug,c.name]),x.category_slug,'Seçin')}</select>`;
   if(scope==='urun')return `<label for="fq-acc">Aksesuar</label><select class="in" id="fq-acc">${opts(sicAccs().filter(a=>S.sic.cat.has(a.id)||a.id===x.accessory_id).map(a=>[a.id,a.name]),x.accessory_id,'Seçin (katalogdakiler)')}</select>`;
   return ''}
+/* 218: telefon modelleri (sitedeki model bulucu) */
+async function tmLoad(){S.tml=null;try{const list=await all('phone_models');list.sort((a,b)=>a.brand.localeCompare(b.brand,'tr')||a.sort-b.sort||a.model.localeCompare(b.model,'tr'));S.tml={list}}catch(e){S.tml={err:msg(e)}}if(S.ui.tab==='site')render()}
+function vTm(){const T=S.tml;if(!T)return '<div class="card empty">Yükleniyor…</div>';if(T.err)return `<div class="note bad">${esc(T.err)}</div>`;
+  const B=[...new Set(T.list.map(x=>x.brand))].sort((a,b)=>a.localeCompare(b,'tr')),b=B.includes(S.ui.tmb)?S.ui.tmb:(B[0]||''),q=(S.ui.tmq||'').toLocaleLowerCase('tr');
+  const F=T.list.filter(x=>q?(x.brand+' '+x.model).toLocaleLowerCase('tr').includes(q):x.brand===b),L=F.slice(0,300);
+  return `<div class="card"><h3 style="margin-top:0">Telefon modelleri</h3><p class="sub">Sitedeki model bulucunun listesi (ör. kaplamada müşteri telefonunu buradan seçer). Kapalı model sitede görünmez. Yazım, aksesuarların uyumlu model kayıtlarıyla aynı olmalı (ör. "Galaxy Z Flip7").</p>
+   <div class="row"><input class="in" id="tmq" type="search" style="flex:1;min-width:200px" placeholder="Model ara (tüm markalarda)" aria-label="Telefon modeli ara" value="${esc(S.ui.tmq||'')}"></div>
+   ${q?'':`<div class="seg" style="flex-wrap:wrap;margin:8px 0">${B.map(x=>`<button data-a="tm-brand" data-v="${esc(x)}" aria-pressed="${x===b}">${esc(x)} (${T.list.filter(y=>y.brand===x).length})</button>`).join('')}</div>`}
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><input class="in" id="tm-br" list="tm-brl" style="width:140px" maxlength="30" placeholder="Marka" aria-label="Marka" value="${esc(q?'':b)}"><datalist id="tm-brl">${B.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><input class="in" id="tm-md" style="flex:1;min-width:160px" maxlength="60" placeholder="Model (ör. iPhone 17 Pro)" aria-label="Model"><button class="btn pri" data-a="tm-add">+ Model ekle</button></div>
+   <div class="err" id="f-err" hidden></div>
+   <div class="sub" style="margin:6px 0">${q?'Aramada':esc(b)+' markasında'} <b>${F.length}</b> model</div>
+   ${L.map(x=>`<div class="item"><div class="main"><b>${esc(x.model)}</b> <span class="sub">${esc(x.brand)}</span>${x.active?'':' <span class="pill">Kapalı</span>'}</div><div class="acts"><button class="btn sm" data-a="tm-tog" data-id="${x.id}">${x.active?'Kapat':'Aç'}</button><button class="btn sm danger" data-a="tm-del" data-id="${x.id}" aria-label="${esc(x.brand+' '+x.model)} modelini sil">Sil</button></div></div>`).join('')||'<div class="empty">Model yok.</div>'}
+   ${F.length>300?'<p class="sub">İlk 300 model gösteriliyor; aramayı daraltın.</p>':''}</div>`}
 /* aksesuar kataloğu */
 function vSicAcc(){const af=S.ui.sicaf||'yayin',q=(S.ui.sicq||'').toLocaleLowerCase('tr'),C=S.sic.cat;
   let L=sicAccs().filter(a=>af==='tum'||(af==='yayin'?C.get(a.id)&&C.get(a.id).published:!(C.get(a.id)&&C.get(a.id).published)));
@@ -13483,7 +13505,9 @@ const sicAccDraft=()=>{const e=document.getElementById('ac-title');if(!e||!S.sic
 function sicAccModal(id,keep){const a=S.d.accMap.get(id),d=keep&&S.sicA&&S.sicA.id===id?sicAccDraft():null,c=d||S.sic.cat.get(id)||{published:false,universal:false,featured:false,highlights:[],sort:0};if(!a)return;S.sicA={id};
   const M=S.sic.models.filter(m=>m.accessory_id===id),P=S.sic.photos.filter(p=>p.accessory_id===id).sort((x,y)=>x.sort-y.sort);
   const brands=[...new Set(S.sic.models.map(m=>m.brand).concat(['Apple','Samsung','Xiaomi']))].sort(),mdl=[...new Set(S.sic.models.map(m=>m.model))].sort();
-  modal(`<h2>${esc(a.name)}</h2><p class="sub">${esc(a.category||'')} · ${money(a.sale_price)} · stok ${num(a.stock_qty)}</p><div class="form">
+  const sib=a.family_id?sicAccs().filter(x=>x.family_id===a.family_id):[];
+  modal(`<h2>${esc(a.name)}</h2><p class="sub">${esc(a.category||'')} · ${money(a.sale_price)} · ${isSvc(a)?'stoksuz':'stok '+num(a.stock_qty)}</p><div class="form">
+   ${sib.length>1?`<div class="f full note"><label class="chk"><input type="checkbox" id="ac-all"> Kaydederken yayın, açıklama, maddeler, sıra ve "tüm telefonlara uyar" ayarlarını ana ürünün <b>tüm varyantlarına (${sib.length})</b> uygula</label></div>`:''}
    <div class="f full"><label for="ac-title">Sitedeki adı (boşsa CepOS'taki ad)</label><input class="in" id="ac-title" maxlength="120" value="${esc(c.title||'')}"></div>
    <div class="f full"><label for="ac-desc">Açıklama</label><textarea class="in" id="ac-desc" rows="4" maxlength="3000">${esc(c.description||'')}</textarea></div>
    <div class="f full"><label for="ac-hl">Öne çıkan maddeler (her satıra bir tane)</label><textarea class="in" id="ac-hl" rows="3" maxlength="600">${esc((c.highlights||[]).join('\n'))}</textarea></div>
@@ -13546,9 +13570,18 @@ Object.assign(A,{
   async 'sic-acc-save'(t){const id=S.sicA.id,row={accessory_id:id,title:g('ac-title')||null,description:g('ac-desc')||null,highlights:g('ac-hl').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8),sort:Math.round(psNum(g('ac-sort')))||0,
       published:document.getElementById('ac-pub').checked,featured:document.getElementById('ac-feat').checked,universal:document.getElementById('ac-uni').checked,updated_at:new Date().toISOString()};
     if(row.highlights.some(h=>h.length>120))return setErr('Her madde en çok 120 harf olabilir.');t.disabled=true;
-    const {data,error}=await sb.from('accessory_catalog').upsert(row).select();if(error){t.disabled=false;return setErr(msg(error))}
-    S.sic.cat.set(id,(data||[])[0]||row);const np=S.sic.photos.filter(p=>p.accessory_id===id).length,nm=S.sic.models.filter(m=>m.accessory_id===id).length;
+    const all=document.getElementById('ac-all'),a0=S.d.accMap.get(id),R=all&&all.checked&&a0&&a0.family_id?sicAccs().filter(x=>x.family_id===a0.family_id).map(x=>x.id===id?row:{...row,accessory_id:x.id,title:(S.sic.cat.get(x.id)||{}).title||null}):[row];
+    const {data,error}=await sb.from('accessory_catalog').upsert(R).select();if(error){t.disabled=false;return setErr(msg(error))}
+    (data||R).forEach(r=>S.sic.cat.set(r.accessory_id,r));const np=S.sic.photos.filter(p=>p.accessory_id===id).length,nm=S.sic.models.filter(m=>m.accessory_id===id).length;
     toast(row.published&&(!np||(!row.universal&&!nm))?'Kaydedildi. Sitede düzgün görünmesi için '+(!np?'fotoğraf':'uyumlu model')+' ekleyin':'Kaydedildi');closeModal();render()},
+  'tm-brand'(t){S.ui.tmb=t.dataset.v;render()},
+  async 'tm-add'(t){const brand=g('tm-br'),model=g('tm-md');if(brand.length<2||!model)return setErr('Marka ve model yazın.');
+    if(S.tml.list.some(x=>x.brand.toLocaleLowerCase('tr')===brand.toLocaleLowerCase('tr')&&x.model.toLocaleLowerCase('tr')===model.toLocaleLowerCase('tr')))return setErr('Bu model zaten listede.');
+    const mx=Math.max(-1,...S.tml.list.filter(x=>x.brand===brand).map(x=>x.sort));t.disabled=true;
+    const {data,error}=await sb.from('phone_models').insert({brand,model,sort:mx+1}).select();t.disabled=false;if(error)return setErr(msg(error));
+    S.tml.list.push(...(data||[]));S.ui.tmb=brand;S.ui.tmq='';toast('Model eklendi');render()},
+  async 'tm-tog'(t){const x=S.tml.list.find(y=>y.id===t.dataset.id);if(!x)return;const {error}=await sb.from('phone_models').update({active:!x.active}).eq('id',x.id);if(error)return setErr(msg(error));x.active=!x.active;render()},
+  async 'tm-del'(t){const x=S.tml.list.find(y=>y.id===t.dataset.id);if(!x)return;const {error}=await sb.from('phone_models').delete().eq('id',x.id);if(error)return setErr(msg(error));S.tml.list=S.tml.list.filter(y=>y.id!==x.id);toast(x.brand+' '+x.model+' silindi');render()},
   async 'sic-mdl-add'(t){const id=S.sicA.id,brand=g('ac-br'),model=g('ac-md');if(brand.length<2||!model)return setErr('Marka ve model yazın.');
     if(S.sic.models.some(m=>m.accessory_id===id&&m.brand.toLocaleLowerCase('tr')===brand.toLocaleLowerCase('tr')&&m.model.toLocaleLowerCase('tr')===model.toLocaleLowerCase('tr')))return setErr('Bu model zaten ekli.');
     if(!S.sic.cat.has(id)){const r=await sb.from('accessory_catalog').insert({accessory_id:id});if(r.error)return setErr(msg(r.error));S.sic.cat.set(id,{accessory_id:id,published:false,highlights:[]})}
@@ -13567,6 +13600,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t&&t.dataset&&t.datase
 document.addEventListener('input',e=>{const t=e.target;if(!t)return;
   if(t.id==='ct-name'){const s=document.getElementById('ct-slug');if(s&&s.dataset.auto)s.value=trSlug(t.value)}
   else if(t.id==='ct-slug')delete t.dataset.auto;
+  else if(t.id==='tmq'){S.ui.tmq=t.value;clearTimeout(S.tmqT);S.tmqT=setTimeout(()=>{render();const i=document.getElementById('tmq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}
   else if(t.id==='sicq'){S.ui.sicq=t.value;clearTimeout(S.sicqT);S.sicqT=setTimeout(()=>{render();const i=document.getElementById('sicq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
 sb.auth.onAuthStateChange((ev,session)=>{
   if(session&&session.user&&qsShared()&&qsGet().users[session.user.id])qsStore(session);   // ortak bilgisayar: yenilenen anahtarı sakla
