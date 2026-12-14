@@ -2,6 +2,14 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 14.12.2026 — Yeni Supabase API anahtarlarına geçiş planı
+
+- **Ne:**
+  - Site yeni `sb_publishable_…` / `sb_secret_…` anahtarlarına geçti.
+  - CepOS'un da geçmesi için yapılacaklar `docs/cepos-site-harita.md` dosyasına yazıldı ("Yeni Supabase API anahtarlarına geçiş" bölümü). Kod değişmedi.
+- **Neden:** Supabase'in eski anon/service_role anahtarları 2027 başında kalkıyor.
+- **Neyi etkiler:** Şimdilik hiçbir şeyi. Eski anahtarlar kapatılmadan önce CepOS ekranları, Edge Function'lar ve veritabanı webhook'ları yeni anahtarlara geçirilmelidir.
+
 ## 13.12.2026 — Site oturum kontrolü düzeltmesi (217)
 
 - **Ne:**

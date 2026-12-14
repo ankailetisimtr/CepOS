@@ -176,6 +176,22 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 
 Numaralar 200'lü aralıkta: CepOS'un kendi migration'larıyla (şu an 163'e kadar) çakışmasın diye.
 
+## Yeni Supabase API anahtarlarına geçiş (sahip kararı, 14.12.2026)
+
+Supabase'in eski anahtarları (anon ve service_role) 2027 başında kalkıyor. Yerine `sb_publishable_…` (herkese açık) ve `sb_secret_…` (yalnız sunucu) anahtarları geliyor. Eski anahtarlar kapatılınca onları kullanan her şey durur. Bu yüzden kapatmadan önce aşağıdakilerin hepsi yeni anahtarlara geçmelidir. Anahtar değerleri hiçbir zaman bu depoya yazılmaz.
+
+**Site (tamamlandı):**
+- Site yalnız yeni anahtarları kullanır: `SUPABASE_PUBLISHABLE_KEY` (tarayıcı ve herkese açık okuma) ve `SUPABASE_SECRET_KEY` (yalnız site sunucusu).
+- `sadakat` çağrılarında anahtar yalnız `apikey` başlığında gider.
+- Canlıda denendi: herkese açık okuma, Hesabım işlemleri ve yalnız sunucuya açık fonksiyonlar yeni anahtarlarla çalışıyor. Herkese açık anahtarla sunucu fonksiyonu çağrılınca istek reddediliyor.
+
+**CepOS'ta yapılacaklar (eski anahtarlar kapatılmadan önce):**
+1. `index.html` ve `katalog.html`: içlerindeki herkese açık anahtar, yeni `sb_publishable_…` anahtarıyla değiştirilir. Personel girişten sonra kendi oturumuyla çalıştığı için yetkiler değişmez.
+2. Edge Function'lar (`sadakat`, `push-notify`, `eposta`, `yedek`, `cepos-asistan`, `fx-rate`, `user-admin`): `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY` yerine Supabase'in verdiği `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` okunur. Bunlar JSON biçimindedir; `default` adlı anahtar kullanılır. Davranış değişmez, yalnız okunan anahtar değişir.
+3. `fx-rate` ve `user-admin` JWT doğrulamasıyla çalışıyor. Personel oturumuyla çağrıldıkları sürece sorun yok. Yalnız anahtarla çağrılan bir yol varsa o yol ayrıca ele alınır.
+4. Veritabanından Edge Function çağıran webhook'lar (ör. `notifications` tablosundaki `push-bildirim`) ve zamanlanmış işler (pg_cron) yeni anahtarla yeniden kurulur.
+5. Sıra: her parça ayrı dalda yapılır ve test edilir. Sahibin onayıyla canlıya alınır. Hepsi geçince eski anahtarlar Supabase panelinden kapatılır. Kapatma işini sahip yapar.
+
 ## Dokunulmayacaklar
 
 - Mevcut tabloların sütunları, kuralları ve yetkileri; mevcut fonksiyonların gövdeleri; mevcut Edge Function işlemleri.
