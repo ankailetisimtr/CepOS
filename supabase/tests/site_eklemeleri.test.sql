@@ -66,6 +66,8 @@ select is((select status from web_orders where id = '00000000-0000-0000-0000-000
 select is((select stock_qty from accessories where id = '00000000-0000-0000-0000-00000000ee01'), 5, 'süre dolunca stok geri geldi');
 
 -- ---------- 203/204/205: herkese açık okumalar ----------
+-- yerel veritabanında önceden yayında ürün kalmışsa sayımı bozmasın (test sonunda geri alınır)
+update accessory_catalog set published = false where accessory_id <> '00000000-0000-0000-0000-00000000ee01';
 insert into accessory_catalog (accessory_id, published) values ('00000000-0000-0000-0000-00000000ee01', true);
 insert into accessory_models (accessory_id, brand, model) values ('00000000-0000-0000-0000-00000000ee01', 'Apple', 'iPhone 15');
 select is(jsonb_array_length(accessory_catalog_public('{"brand":"Apple","model":"iPhone 15"}')), 1, 'uyumlu aksesuar listelenir');
