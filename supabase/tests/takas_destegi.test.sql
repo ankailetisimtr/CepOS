@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path to public, extensions;
-select plan(42);
+select plan(46);
 
 insert into cash_accounts (code, name, kind, sort) values ('nakit_gunluk', 'Günlük nakit', 'nakit', 1), ('havale', 'Havale', 'banka', 2), ('pos', 'POS', 'banka', 3) on conflict do nothing;
 insert into auth.users (id, email, aud, role) values
@@ -125,6 +125,16 @@ select is((select status from trade_coupons where code = (select v from k where 
 update trade_coupons set status = 'ayrildi', sale_id = null where code = (select v from k where n = 'b');
 update web_orders set status = 'iptal' where ip_hash = 'ip222';
 select is((select status from trade_coupons where code = (select v from k where n = 'b')), 'aktif', 'E: iptal edilen siparişteki kupon geri açıldı');
+
+-- ---------- F) E-posta Bildirimleri: önizleme ve deneme örneği (223) ----------
+select is(em_sample('00000000-0000-0000-0000-0000000007a1', 'takas_kupon') -> 'data' ->> 'code', 'TAKAS-7K4P2M', 'F: önizleme örneği kupon kodu içerir');
+select is((em_sample('00000000-0000-0000-0000-0000000007a1', 'takas_kupon') -> 'data' ->> 'amount')::numeric, (_tk_rules() ->> 'amount')::numeric, 'F: örnek tutar kampanyadan');
+
+select ok((_em_defaults() -> 'kinds') ? 'takas_kupon', 'F: tür listesinde takas_kupon var');
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000007a1","role":"authenticated"}';
+set local role authenticated;
+select lives_ok($$ select set_email_rules(_em_rules()) $$, 'F: E-posta Bildirimleri ayarları takas türüyle kaydedilir');
+reset role;
 
 select * from finish();
 rollback;
