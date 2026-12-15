@@ -13505,9 +13505,9 @@ const sicAccDraft=()=>{const e=document.getElementById('ac-title');if(!e||!S.sic
 function sicAccModal(id,keep){const a=S.d.accMap.get(id),d=keep&&S.sicA&&S.sicA.id===id?sicAccDraft():null,c=d||S.sic.cat.get(id)||{published:false,universal:false,featured:false,highlights:[],sort:0};if(!a)return;S.sicA={id};
   const M=S.sic.models.filter(m=>m.accessory_id===id),P=S.sic.photos.filter(p=>p.accessory_id===id).sort((x,y)=>x.sort-y.sort);
   const brands=[...new Set(S.sic.models.map(m=>m.brand).concat(['Apple','Samsung','Xiaomi']))].sort(),mdl=[...new Set(S.sic.models.map(m=>m.model))].sort();
-  const sib=a.family_id?sicAccs().filter(x=>x.family_id===a.family_id):[];
+  const sib=a.family_id?sicAccs().filter(x=>x.family_id===a.family_id):[],sibP=sib.filter(x=>S.sic.photos.some(p=>p.accessory_id===x.id)).length;
   modal(`<h2>${esc(a.name)}</h2><p class="sub">${esc(a.category||'')} · ${money(a.sale_price)} · ${isSvc(a)?'stoksuz':'stok '+num(a.stock_qty)}</p><div class="form">
-   ${sib.length>1?`<div class="f full note"><label class="chk"><input type="checkbox" id="ac-all"> Kaydederken yayın, açıklama, maddeler, sıra ve "tüm telefonlara uyar" ayarlarını ana ürünün <b>tüm varyantlarına (${sib.length})</b> uygula</label></div>`:''}
+   ${sib.length>1?`<div class="f full note"><label class="chk"><input type="checkbox" id="ac-all"> Kaydederken yayın, açıklama, maddeler, sıra ve "tüm telefonlara uyar" ayarlarını ana ürünün <b>tüm varyantlarına (${sib.length})</b> uygula</label>${sibP<sib.length?`<br><label class="chk"><input type="checkbox" id="ac-nofoto" checked> Tüm varyantlara uygularken fotoğrafı olmayanları yayına alma (${sibP} fotoğraflı · ${sib.length-sibP} fotoğrafsız)</label>`:''}</div>`:''}
    <div class="f full"><label for="ac-title">Sitedeki adı (boşsa CepOS'taki ad)</label><input class="in" id="ac-title" maxlength="120" value="${esc(c.title||'')}"></div>
    <div class="f full"><label for="ac-desc">Açıklama</label><textarea class="in" id="ac-desc" rows="4" maxlength="3000">${esc(c.description||'')}</textarea></div>
    <div class="f full"><label for="ac-hl">Öne çıkan maddeler (her satıra bir tane)</label><textarea class="in" id="ac-hl" rows="3" maxlength="600">${esc((c.highlights||[]).join('\n'))}</textarea></div>
@@ -13571,9 +13571,13 @@ Object.assign(A,{
       published:document.getElementById('ac-pub').checked,featured:document.getElementById('ac-feat').checked,universal:document.getElementById('ac-uni').checked,updated_at:new Date().toISOString()};
     if(row.highlights.some(h=>h.length>120))return setErr('Her madde en çok 120 harf olabilir.');t.disabled=true;
     const all=document.getElementById('ac-all'),a0=S.d.accMap.get(id),R=all&&all.checked&&a0&&a0.family_id?sicAccs().filter(x=>x.family_id===a0.family_id).map(x=>x.id===id?row:{...row,accessory_id:x.id,title:(S.sic.cat.get(x.id)||{}).title||null}):[row];
-    const {data,error}=await sb.from('accessory_catalog').upsert(R).select();if(error){t.disabled=false;return setErr(msg(error))}
-    (data||R).forEach(r=>S.sic.cat.set(r.accessory_id,r));const np=S.sic.photos.filter(p=>p.accessory_id===id).length,nm=S.sic.models.filter(m=>m.accessory_id===id).length;
-    toast(row.published&&(!np||(!row.universal&&!nm))?'Kaydedildi. Sitede düzgün görünmesi için '+(!np?'fotoğraf':'uyumlu model')+' ekleyin':'Kaydedildi');closeModal();render()},
+    // fotoğrafsız varyantlar toplu yayına alınmaz (kutu işaretliyse); diğer ayarlar yine hepsine yazılır
+    const nf=document.getElementById('ac-nofoto'),hasP=x=>S.sic.photos.some(p=>p.accessory_id===x);let skip=0;
+    const R2=R.length>1&&row.published&&nf&&nf.checked?R.map(r=>hasP(r.accessory_id)?r:(skip++,{...r,published:false})):R;
+    const {data,error}=await sb.from('accessory_catalog').upsert(R2).select();if(error){t.disabled=false;return setErr(msg(error))}
+    (data||R2).forEach(r=>S.sic.cat.set(r.accessory_id,r));const np=S.sic.photos.filter(p=>p.accessory_id===id).length,nm=S.sic.models.filter(m=>m.accessory_id===id).length;
+    if(R2.length>1)toast(`${R2.length} varyant kaydedildi; yayında: ${R2.filter(r=>r.published).length}`+(skip?` · fotoğrafsız ${skip} varyant yayına alınmadı`:''));
+    else toast(row.published&&(!np||(!row.universal&&!nm))?'Kaydedildi. Sitede düzgün görünmesi için '+(!np?'fotoğraf':'uyumlu model')+' ekleyin':'Kaydedildi');closeModal();render()},
   'tm-brand'(t){S.ui.tmb=t.dataset.v;render()},
   async 'tm-add'(t){const brand=g('tm-br'),model=g('tm-md');if(brand.length<2||!model)return setErr('Marka ve model yazın.');
     if(S.tml.list.some(x=>x.brand.toLocaleLowerCase('tr')===brand.toLocaleLowerCase('tr')&&x.model.toLocaleLowerCase('tr')===model.toLocaleLowerCase('tr')))return setErr('Bu model zaten listede.');
