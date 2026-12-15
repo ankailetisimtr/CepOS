@@ -2,6 +2,11 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 16.12.2026 — Düzeltme: Kampanyalar ekranı açılmıyordu
+
+- **Ne:** Takas Desteği eklenirken hediye çeki kampanyasını bulan satır (`hcCamp`) yanlışlıkla silinmişti; Kampanyalar ekranı açılmıyor, hediye çeki kullanılan yerler hata veriyordu. Satır geri kondu.
+- **Neyi etkiler:** Yalnız ekran (index.html). Veritabanı değişmedi.
+
 ## 16.12.2026 — Takas Desteği Kampanyası: otomatik kupon, e-posta, mağazada ve sitede kullanım (222)
 
 - **Ne:**
