@@ -2,6 +2,17 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 16.12.2026 — Web Sitesi hesabı personel raporlarından ayrıldı, Web Sitesi › Rapor (220)
+
+- **Ne:**
+  - Site satışlarının yazıldığı "Web Sitesi" kullanıcısı artık bir **sistem hesabı**. Ekip performansı, Ekip hedefleri, Personel listesi, karne, çalışma günleri, prim, hakediş/maaş hazırlığı, eğitim hedef kitlesi ve "eklenen kullanıcı giriş yapmadı" bildiriminde görünmez. Yönetim › Kullanıcılar'da "Sistem hesabı · Web Sitesi" etiketiyle durur (silinmemeli; site satışları bu hesap adına yazılır).
+  - Sistem hesabı, Web Sitesi › Ayarlar'daki "Web Sitesi personeli" seçiminden kendiliğinden belirlenir; personel değiştiremez.
+  - **Mağaza hedefi** (sahip kararı, 16.12.2026) yalnız mağaza satışlarıyla hesaplanır; site satışları sayılmaz. Panelde ve Hedefler'de "web sitesi hariç" yazar. Hedef tamamlandı ve ay ortası hedef bildirimleri de aynı hesabı kullanır.
+  - Yeni **Web Sitesi › Rapor** sekmesi (Rapor merkezinde de "Web Sitesi Raporu"): seçilen tarih aralığında gerçekleşen sipariş, ciro, ortalama sepet, ödeme bekleyen, iptal (süresi dolanlar ayrıca), iade, kullanılan puan, indirim kodu indirimi, alınan kargo ücreti; ödeme yöntemi ve teslim şekli dağılımı; en çok satanlar; indirim kodları.
+  - **Satış Raporu**'nda ciro "Mağaza · Web sitesi · Toplam" olarak ayrıca gösterilir.
+- **Neden:** Web Sitesi hesabı personel raporlarında gerçek bir çalışan gibi görünüyordu; site satışları ayrı raporlanmak isteniyor.
+- **Neyi etkiler:** 14 rapor/liste fonksiyonu canlıdaki son hâllerinden kopyalanıp yalnız sistem hesabı süzgeci ve mağaza hedefi satırları eklendi. Gerçek çalışanların sonuçları değişmez. Mağaza toplam cirosu, gün sonu ve diğer satış raporları değişmez (site satışları dahil). Prim kurallarındaki "mağaza aksesuar ciro hedefi" primi şimdilik eskisi gibi tüm satışlara bakar (sahibe soruldu). Testler: 1 yeni test dosyası (28 test); toplam 311, hepsi geçti.
+
 ## 16.12.2026 — Sistem durumu uyarıları düzeltildi (219)
 
 - **Ne:**
