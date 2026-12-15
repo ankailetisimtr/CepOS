@@ -13381,6 +13381,9 @@ const sicInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_icerik_v'
 const mdlInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_model_v'));   // 218: seçenek adları, stoksuz ana ürün, telefon modelleri
 const SIC_BG=[['#081A2A','Lacivert'],['#22081A','Fuşya gölge'],['#0A1E1A','Yeşil gölge'],['#16181C','Grafit'],['#0E0F12','Siyah']];
 const SIC_DUR=[['sifir','Sıfır'],['yenilenmis','Yenilenmiş'],['2el','2. el']];
+// görsel slayt: sitede bağlanacak sayfa ve vitrindeki 3D model (dosyalar sitede: public/modeller)
+const SIC_SAYFA=[['yenilenmis','Yenilenmiş Telefonlar'],['sifir','Sıfır Telefonlar'],['2el','2. El Telefonlar'],['aksesuar','Aksesuarlar'],['kaplama','Kaplamalar']];
+const SIC_3D=[['iphone-17-pro-max-silver','iPhone 17 Pro Max · Silver'],['iphone-17-pro-max-turuncu','iPhone 17 Pro Max · Turuncu'],['iphone-18-pro-max-burgonya','iPhone 18 Pro Max · Burgonya']];
 const SIC_KIND={cihaz:'Cihaz',aksesuar:'Aksesuar',sayfa:'Sayfa'};
 const trSlug=t=>String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
 async function sicLoad(){S.sic=null;
@@ -13404,28 +13407,30 @@ function vSic(t){const C=S.sic;
 function vSicHome(){const L=sicSlides(),T=sicTrust();
   const sl=(x,i)=>{const dev=x.product_id&&sicDev(x.product_id),cat=x.category_slug&&S.sic.cats.find(c=>c.slug===x.category_slug);
     return `<div class="item"><div class="main"><b>${esc(x.title||'Başlıksız')}</b> ${x.active===false?'<span class="pill">Kapalı</span>':'<span class="pill ok">Yayında</span>'} ${x.tag?`<span class="pill">${esc(x.tag)}</span>`:''}
-      <div class="meta"><span>${x.product_id?'Cihaz: '+esc(sicDevTxt(dev)):cat?'Kategori: '+esc(cat.name):'Bağlantı yok'}</span>${x.product_id&&dev&&dev.status!=='stokta'?'<span class="neg">Cihaz stokta değil; slayt sitede gösterilmez</span>':''}</div></div>
+      <div class="meta"><span>${x.product_id?'Cihaz: '+esc(sicDevTxt(dev)):cat?'Kategori: '+esc(cat.name):x.page?'Görsel slayt · '+esc((SIC_SAYFA.find(p=>p[0]===x.page)||[,x.page])[1]):'Bağlantı yok'}</span>${x.model?`<span>3D: ${esc((SIC_3D.find(m=>m[0]===x.model)||[,x.model])[1])}</span>`:''}${x.product_id&&dev&&dev.status!=='stokta'?'<span class="neg">Cihaz stokta değil; slayt sitede gösterilmez</span>':''}</div></div>
       <div class="side"><div class="acts"><button class="btn sm" data-a="sic-sl-mv" data-i="${i}" data-d="-1" aria-label="Yukarı taşı" ${i?'':'disabled'}>↑</button><button class="btn sm" data-a="sic-sl-mv" data-i="${i}" data-d="1" aria-label="Aşağı taşı" ${i<L.length-1?'':'disabled'}>↓</button><button class="btn sm" data-a="sic-sl" data-i="${i}">Düzenle</button></div></div></div>`};
   const tr=[0,1,2,3].map(i=>{const x=T[i]||{};return `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><input class="in" id="sic-tb${i}" style="width:140px" maxlength="20" placeholder="Büyük yazı" aria-label="${i+1}. kutu büyük yazı" value="${esc(x.big||'')}"><input class="in" id="sic-tt${i}" style="flex:1;min-width:180px" maxlength="80" placeholder="Açıklama" aria-label="${i+1}. kutu açıklama" value="${esc(x.text||'')}"></div>`}).join('');
   return `<div class="card"><div class="row"><h3 style="margin:0">Ana sayfa slaytları</h3><div class="sp"></div><button class="btn sm pri" data-a="sic-sl">+ Slayt</button></div>
-    <p class="sub">Sitenin en üstünde dönen ürünler. Fiyat ve taksit yazılmaz; bağlanan cihazdan otomatik gelir. Cihaz satılınca slayt kendiliğinden gizlenir.</p>
+    <p class="sub">Sitenin en üstünde dönen ürünler. Fiyat ve taksit yazılmaz; bağlanan cihazdan otomatik gelir. Cihaz satılınca slayt kendiliğinden gizlenir. Stokta olmayan bir telefonu tanıtmak için "Bir sayfa (görsel slayt)" seçip 3D telefonu belirleyin.</p>
     ${L.map(sl).join('')||'<div class="empty">Henüz slayt yok.</div>'}</div>
    <div class="card"><h3 style="margin-top:0">Güven bandı</h3><p class="sub">Ana sayfanın altındaki 4 kutu. Puan, rakam gibi bilgileri yalnız doğruysa yazın; boş kutu sitede gösterilmez.</p>${tr}
     <div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="sic-tr-save">Güven bandını kaydet</button></div></div>`}
 function sicSlModal(i){const L=sicSlides(),x=i==null?{active:true,facts:['','','',''],bg:SIC_BG[0][0]}:{...L[i]};S.sicE={i,x};
   const devs=(S.d.products||[]).filter(p=>p.status==='stokta'||p.id===x.product_id).sort((a,b)=>String(a.model).localeCompare(String(b.model),'tr'));
-  const f=x.facts||[],lt=x.category_slug?'kategori':'cihaz';
+  const f=x.facts||[],lt=x.page?'sayfa':x.category_slug?'kategori':'cihaz';
   modal(`<h2>${i==null?'Yeni slayt':'Slaytı düzenle'}</h2><div class="form">
    <div class="f"><label for="sl-tag">Etiket</label><input class="in" id="sl-tag" maxlength="40" placeholder="ör. YENİLENMİŞ · MÜKEMMEL" value="${esc(x.tag||'')}"></div>
    <div class="f"><label for="sl-title">Başlık</label><input class="in" id="sl-title" maxlength="60" value="${esc(x.title||'')}"></div>
    <div class="f full"><label for="sl-desc">Kısa açıklama</label><textarea class="in" id="sl-desc" rows="2" maxlength="200">${esc(x.desc||'')}</textarea></div>
-   <div class="f"><label for="sl-lt">Bağlantı</label><select class="in" id="sl-lt" data-c="sic-lt">${opts([['cihaz','Bir cihaz'],['kategori','Bir kategori']],lt)}</select></div>
+   <div class="f"><label for="sl-lt">Bağlantı</label><select class="in" id="sl-lt" data-c="sic-lt">${opts([['cihaz','Bir cihaz'],['kategori','Bir kategori'],['sayfa','Bir sayfa (görsel slayt)']],lt)}</select></div>
    <div class="f" id="sl-lw">${sicLinkField(lt,x,devs)}</div>
+   <div class="f full"><label for="sl-3d">Vitrindeki 3D telefon</label><select class="in" id="sl-3d">${opts(SIC_3D,x.model||'','Otomatik (cihaza göre; modeli yoksa çizim)')}</select><p class="sub">Görsel slaytta stok ya da fiyat gösterilmez; yalnız seçilen telefon döner ve düğme seçilen sayfaya gider.</p></div>
    ${[0,1,2,3].map(k=>`<div class="f"><label for="sl-f${k}">Öne çıkan bilgi ${k+1}</label><input class="in" id="sl-f${k}" maxlength="40" value="${esc(f[k]||'')}"></div>`).join('')}
    <div class="f"><label for="sl-bg">Arka plan tonu</label><select class="in" id="sl-bg">${opts(SIC_BG,x.bg)}</select></div>
    <div class="f full"><label class="chk"><input type="checkbox" id="sl-act" ${x.active!==false?'checked':''}> Yayında</label></div></div>
    <div class="err" id="f-err" hidden></div><div class="actions">${i!=null?'<button class="btn danger" data-a="sic-sl-del">Sil</button><span class="sp"></span>':''}<button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sic-sl-save">Kaydet</button></div>`)}
 function sicLinkField(lt,x,devs){
+  if(lt==='sayfa')return `<label for="sl-page">Sayfa</label><select class="in" id="sl-page">${opts(SIC_SAYFA,x.page,'Seçin')}</select>`;
   if(lt==='kategori')return `<label for="sl-cat">Kategori</label><select class="in" id="sl-cat">${opts(S.sic.cats.filter(c=>c.active).map(c=>[c.slug,c.name]),x.category_slug,'Seçin')}</select>`;
   devs=devs||(S.d.products||[]).filter(p=>p.status==='stokta');
   return `<label for="sl-dev">Cihaz (stokta olanlar)</label><select class="in" id="sl-dev">${opts(devs.map(p=>[p.id,sicDevTxt(p)]),x.product_id,'Seçin')}</select>`}
@@ -13536,7 +13541,8 @@ Object.assign(A,{
     try{await sicSaveContent('ana_slaytlar',L);render()}catch(e){toast(msg(e),true)}},
   async 'sic-sl-save'(t){const E=S.sicE,lt=g('sl-lt'),x={tag:g('sl-tag'),title:g('sl-title'),desc:g('sl-desc'),facts:[0,1,2,3].map(k=>g('sl-f'+k)).filter(Boolean),bg:g('sl-bg'),active:document.getElementById('sl-act').checked};
     if(x.title.length<2)return setErr('Başlık yazın.');
-    if(lt==='kategori'){x.category_slug=g('sl-cat');if(!x.category_slug)return setErr('Kategori seçin.')}else{x.product_id=g('sl-dev');if(!x.product_id)return setErr('Cihaz seçin.')}
+    if(lt==='sayfa'){x.page=g('sl-page');if(!x.page)return setErr('Sayfa seçin.')}else if(lt==='kategori'){x.category_slug=g('sl-cat');if(!x.category_slug)return setErr('Kategori seçin.')}else{x.product_id=g('sl-dev');if(!x.product_id)return setErr('Cihaz seçin.')}
+    const m3=g('sl-3d');if(m3)x.model=m3;
     const L=sicSlides().slice();if(E.i==null)L.push(x);else L[E.i]=x;t.disabled=true;
     try{await sicSaveContent('ana_slaytlar',L);toast('Slayt kaydedildi');closeModal();render()}catch(e){t.disabled=false;setErr(msg(e))}},
   async 'sic-sl-del'(t){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='Emin misiniz? Tekrar basın';return}const L=sicSlides().filter((_,i)=>i!==S.sicE.i);t.disabled=true;

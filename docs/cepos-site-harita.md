@@ -118,7 +118,7 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 ### CepOS'ta Web Sitesi bölümü (E11, 2. parça)
 
 - Web Sitesi sekmesine dört bölüm eklendi (yalnız 210 kurulunca ve "Web sitesi içeriğini ve ayarlarını yönetir" yetkisiyle):
-  - **Ana sayfa:** slaytlar (`site_content.ana_slaytlar`: etiket, başlık, açıklama, öne çıkan bilgiler, arka plan tonu, bir cihaz ya da kategori bağlantısı; fiyat cihazdan gelir) ve güven bandı (`site_content.guven_bandi`: büyük yazı + açıklama).
+  - **Ana sayfa:** slaytlar (`site_content.ana_slaytlar`: etiket, başlık, açıklama, öne çıkan bilgiler, arka plan tonu, bir cihaz, kategori ya da sayfa bağlantısı; fiyat cihazdan gelir. Sayfa bağlantılı "görsel slayt" (`page`: yenilenmis, sifir, 2el, aksesuar, kaplama) stoksuz tanıtımdır, fiyat göstermez. `model`: vitrindeki 3D telefon, sitedeki `public/modeller/<model>.glb`; boşsa cihaza göre) ve güven bandı (`site_content.guven_bandi`: büyük yazı + açıklama).
   - **Kategoriler:** `site_categories` (ad, adres, alt yazı, tür, üst kategori, menüde, sıra). Ürün seçimi `filter` alanında: cihazda `cat` + `durum` (sifir / yenilenmis / 2el), aksesuarda CepOS aksesuar kategorisi (`category`), sayfada `path`.
   - **SSS:** `site_faq` (genel / kategori / aksesuar).
   - **Aksesuar kataloğu:** `accessory_catalog`, `accessory_models`, `accessory_catalog_photos`. Fotoğraflar cihaz kataloğunun fotoğraf alanında, `aksesuar/` klasöründe.

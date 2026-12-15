@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 15.12.2026 — Ana sayfa slaytı: görsel slayt ve 3D telefon seçimi
+
+- **Ne:** Web Sitesi › Ana sayfa slaytında "Bağlantı" listesine üçüncü seçenek eklendi: "Bir sayfa (görsel slayt)". Bu seçenekte bir cihaz değil, sitedeki bir sayfa seçilir (Yenilenmiş, Sıfır, 2. El Telefonlar, Aksesuarlar, Kaplamalar). Her slayta ayrıca "Vitrindeki 3D telefon" seçimi eklendi (Otomatik ya da hazır 3D modellerden biri). Slayt listesinde görsel slaytın sayfası ve seçilen 3D telefon yazar.
+- **Neden:** Stokta olmayan telefonları ana sayfada yalnız tanıtım amacıyla göstermek. Görsel slaytta fiyat ve stok gösterilmez; düğme seçilen sayfaya gider.
+- **Neyi etkiler:** Yalnız slayt penceresi. Var olan cihaz ve kategori slaytları eskisi gibi çalışır; 3D seçimi "Otomatik" kalırsa davranış değişmez. Veritabanı değişmedi (slaytlar yine `site_content.ana_slaytlar` içinde; iki yeni alan: `page`, `model`).
+
 ## 15.12.2026 — Aksesuar kataloğu: fotoğrafsız varyantlar toplu yayına alınmaz
 
 - **Ne:** Bir ana ürünün ayarlarını tüm varyantlarına uygularken ikinci bir kutu çıkar: "fotoğrafı olmayanları yayına alma" (fotoğraflı ve fotoğrafsız varyant sayısıyla). Kutu işaretli gelir. İşaretliyken açıklama, maddeler, sıra ve "tüm telefonlara uyar" yine bütün varyantlara yazılır, ama yalnız fotoğrafı olan varyantlar yayına alınır. Kayıttan sonra kaç varyantın yayında olduğu ve kaç fotoğrafsız varyantın yayına alınmadığı yazılır.
