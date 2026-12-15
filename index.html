@@ -2238,12 +2238,12 @@ function pnStoreGoal(){if(!pnAll()&&!can('view_store_targets'))return '';const m
   const c=tgCalc(r,m),K=tgCats(r,c),exp=c.cur&&c.dim>0?(c.WE||parse(today()).getDate())/(c.WT||c.dim):null;
   const tot=[c.T>0?['Aylık ciro',c.mt,c.T,pnMoney]:null,c.C>0?['Satış adedi',c.mc,c.C,num]:null,c.cur&&c.Dt>0?['Bugün',c.tt,c.Dt,pnMoney,1]:null].filter(Boolean);
   const any=K.some(x=>x.t>0)||tot.length;
-  const left=c.cur?`${MONN[d0.getMonth()]} ${d0.getFullYear()} · ${c.dim} gün · geçen ${c.WE} · kalan ${c.WL}`:MONN[d0.getMonth()]+' '+d0.getFullYear();
+  const left=(c.cur?`${MONN[d0.getMonth()]} ${d0.getFullYear()} · ${c.dim} gün · geçen ${c.WE} · kalan ${c.WL}`:MONN[d0.getMonth()]+' '+d0.getFullYear())+(siteRaporV()?' · web sitesi satışları hedefe dahil değil':'');
   if(!any)return `<section class="pcard" id="pn-store-goal">${head(left)}<div class="pb"><div class="empty2">${ic('target','lg')}<span>Bu ay için mağaza hedefi tanımlanmamış.</span>${can('manage_targets')?'<a class="lnk" href="#hedef">Hedef tanımla</a>':''}</div></div></section>`;
   const cell=(bar,note)=>`<div class="sgc">${bar}${note?`<div class="gnote">${note}</div>`:''}</div>`;
   return `<section class="pcard" id="pn-store-goal">${head(left)}<div class="pb">
     ${K.length?`<div class="sgrid">${K.map(x=>cell(tgBar(`<span class="kdot ${PN_K[x.k].t}"></span>${x.l}`,x.v,x.t,x.f,x.k==='dev'?'b':'p',exp,x.pct),x.t>0?tgCatNote(x,c):'')).join('')}</div>`:''}
-    ${tot.length?`<div class="tgsec">Toplam (tüm satışlar)</div><div class="sgrid">${tot.map(([l,v,t,f,today_])=>cell(tgBar(l,v,t,f,'g',today_?null:exp,Math.round(v/t*100)),today_?'':(v>=t?`<span class="up">${ic('check','sm')} tamamlandı</span>`:c.cur&&l==='Aylık ciro'?`Kalan <b>${pnMoney(t-v)}</b> · günde <b>${pnMoney(c.need)}</b>${c.proj!=null?` · ay sonu <b class="${c.proj>=t?'pos':'neg'}">${pnMoney(c.proj)}</b>`:''}`:c.cur?`Kalan <b>${f(t-v)}</b>`:''))).join('')}</div>`:''}
+    ${tot.length?`<div class="tgsec">Toplam (mağaza satışları)</div><div class="sgrid">${tot.map(([l,v,t,f,today_])=>cell(tgBar(l,v,t,f,'g',today_?null:exp,Math.round(v/t*100)),today_?'':(v>=t?`<span class="up">${ic('check','sm')} tamamlandı</span>`:c.cur&&l==='Aylık ciro'?`Kalan <b>${pnMoney(t-v)}</b> · günde <b>${pnMoney(c.need)}</b>${c.proj!=null?` · ay sonu <b class="${c.proj>=t?'pos':'neg'}">${pnMoney(c.proj)}</b>`:''}`:c.cur?`Kalan <b>${f(t-v)}</b>`:''))).join('')}</div>`:''}
     </div></section>`}
 /* Ekip hedefleri: Hedefler bölümündeki bu ayın tanımları ve ilerlemesi */
 async function pnLoadTargets(){const m=monthStart(today());if(S.tpp&&S.tpp.key===m)return;S.tpp={key:m,rows:null};
@@ -2254,7 +2254,7 @@ function pnGoals(){const m=monthStart(today()),rows=S.tpp&&S.tpp.key===m?S.tpp.r
   const card=r=>{const c=tgCalc(r,m),K=tgCats(r,c),exp=c.cur&&c.WT>0?c.WE/c.WT:null,tot=c.T>0||c.C>0;
     const kv=K.filter(x=>x.t>0),notes=kv.filter(x=>x.v<x.t&&c.cur).map(x=>`${x.k==='dev'?'Cihaz':'Aksesuar'}${r.is_store?(x.m==='rev'?' ciro':' adet'):''}: günde <b>${x.nf(x.need)}</b>`);
     const done=kv.length&&kv.every(x=>x.v>=x.t);
-    return `<div class="gc"><div class="gch"><span class="av ${r.is_store?'b':pnAv(r.name)}">${r.is_store?ic('building','sm'):esc(initials(r.name))}</span><div style="min-width:0"><b>${esc(r.is_store?'Mağaza hedefi':r.name)}</b><div class="sub">${c.wd?`${c.WT} çalışma günü · geçen ${c.WE} · kalan ${c.WL}`:r.is_store?'Tüm satışlar':'Takvim günü esas'}</div></div></div>
+    return `<div class="gc"><div class="gch"><span class="av ${r.is_store?'b':pnAv(r.name)}">${r.is_store?ic('building','sm'):esc(initials(r.name))}</span><div style="min-width:0"><b>${esc(r.is_store?'Mağaza hedefi':r.name)}</b><div class="sub">${c.wd?`${c.WT} çalışma günü · geçen ${c.WE} · kalan ${c.WL}`:r.is_store?(siteRaporV()?'Mağaza satışları (web sitesi hariç)':'Tüm satışlar'):'Takvim günü esas'}</div></div></div>
       ${K.map(x=>tgBar(`<span class="kdot ${PN_K[x.k].t}"></span>${x.l}`,x.v,x.t,x.f,x.k==='dev'?'b':'p',exp,x.pct)).join('')}
       ${tot?`<div class="tgsec sm">Toplam</div>${c.T>0?tgBar('Aylık ciro',c.mt,c.T,pnMoney,'g',exp,Math.round(c.mt/c.T*100)):''}${c.C>0?tgBar('Satış adedi',c.mc,c.C,num,'g',exp,Math.round(c.mc/c.C*100)):''}`:''}
       ${c.cur&&c.Dt>0&&(!c.wd||r.today_work)?tgBar('Bugün',c.tt,c.Dt,pnMoney,'g',null,Math.round(c.tt/c.Dt*100)):''}
@@ -3781,7 +3781,7 @@ function crInit(G){const to=today();if(!G.from||!G.to){const L=S.ui.crLast;if(L&
 /* rapor durumunu ortak dönemle eşitler; değiştiyse true */
 function crSync(R,g){const G=crInit(crObj(g));archNeed(G.from);if(R.from!==G.from||R.to!==G.to){R.from=G.from;R.to=G.to;return true}return false}
 function crPreset(k){const to=today(),m=to.slice(0,8)+'01';return {ay:[m,to],gecen:[addMonths(m,-1),addDays(m,-1)],'30':[addDays(to,-29),to],'90':[addDays(to,-89),to],yil:[to.slice(0,5)+'01-01',to],hep:['2020-01-01',to]}[k]}
-function crReload(g){const G=crObj(g);if(g==='lys'){S.ly.sum=undefined;lyLoad('sum')}else if(g==='lyl'){S.ly.ledger=undefined;lyLoad('ledger')}else{G.sum=undefined;(({kl:klLoad,bp:bpLoad,gw:wLoadSum,kg:kLoadSum,m3:mLoadSum,hc:hcLoadSum,om:omLoadSum,oi:()=>{},qfr:qfRepLoad,au:()=>auLoad(),qrr:()=>{}})[g]||(()=>{}))()}render()}
+function crReload(g){const G=crObj(g);if(g==='lys'){S.ly.sum=undefined;lyLoad('sum')}else if(g==='lyl'){S.ly.ledger=undefined;lyLoad('ledger')}else{G.sum=undefined;(({kl:klLoad,bp:bpLoad,gw:wLoadSum,kg:kLoadSum,m3:mLoadSum,hc:hcLoadSum,om:omLoadSum,oi:()=>{},qfr:qfRepLoad,au:()=>auLoad(),qrr:()=>{},srp:srpLoad})[g]||(()=>{}))()}render()}
 function crRange(g){const G=crInit(crObj(g));archNeed(G.from);const n=Math.round((parse(G.to)-parse(G.from))/864e5)+1,lbl=G.per&&G.per!=='ozel'?(CR_PER.find(x=>x[0]===G.per)||[])[1]:'Özel aralık';
   return `<div class="cr-bar"><div class="seg">${CR_PER.map(([k,l])=>`<button data-a="cr-per" data-g="${g}" data-k="${k}" aria-pressed="${G.per===k}">${l}</button>`).join('')}</div>
    <label class="cr-d">Başlangıç<input class="in" type="date" data-c="cr-d" data-g="${g}" data-f="from" value="${G.from}" max="${G.to}"></label><label class="cr-d">Bitiş<input class="in" type="date" data-c="cr-d" data-g="${g}" data-f="to" value="${G.to}" min="${G.from}" max="${today()}"></label></div>
@@ -5885,7 +5885,7 @@ async function qfRepLoad(){const G=crInit(crObj('qfr'));G.sum=null;
 async function qfAdminLoad(force){if(!force&&S.qfa&&Date.now()-S.qfa.at<60000)return;try{const r=await call('staff_forms_admin');S.qfa={L:r||[],at:Date.now()}}catch(e){S.qfa={L:[],at:Date.now(),err:msg(e)}}if(S.ui.tab==='anketler')render()}
 const qfPct=(a,b)=>b>0?Math.round(a/b*100):null;
 function qfRapor(){const G=crInit(crObj('qfr'));if(G.sum===undefined){qfRepLoad()}if(!S.qfa)qfAdminLoad();
-  const R=G.sum,forms=(S.qfa&&S.qfa.L)||[],users=(S.d.profiles||[]).filter(p=>p.role!=='owner');
+  const R=G.sum,forms=(S.qfa&&S.qfa.L)||[],users=(S.d.profiles||[]).filter(p=>p.role!=='owner'&&!isSysP(p));
   const flt=`<div class="row" style="gap:10px;flex-wrap:wrap;margin:8px 0"><label class="cr-d">Anket<select class="in" data-c="qfr-f"><option value="">Tüm anketler</option>${forms.map(f=>`<option value="${f.id}" ${G.form===f.id?'selected':''}>${esc(f.title)}</option>`).join('')}</select></label>
     <label class="cr-d">Kişi<select class="in" data-c="qfr-u"><option value="">Herkes</option>${users.map(p=>`<option value="${p.id}" ${G.user===p.id?'selected':''}>${esc(p.full_name)}</option>`).join('')}</select></label><span class="sp"></span>
     ${R&&R.runs&&R.runs.length?csvBtn('qf-csv','',1):''}<button class="btn sm" data-a="qf-rref">${ic('activity','sm')} Yenile</button></div>`;
@@ -7009,7 +7009,11 @@ function svStModal(id){const x=S.d.service_orders.find(s=>s.id===id);if(!x)retur
   modal(`<h2>Durumu elle değiştir</h2><p class="sub">${esc(x.ticket_no)} · ${esc(x.device)} · şu an: <b>${esc(SVL[x.status])}</b>. Normalde kartın üzerindeki ana düğmeyi kullanın; bu pencere düzeltme ve iptal içindir.</p>
    <div class="form"><label class="f full">Yeni durum<select class="in" id="stm-s">${opts(SV.filter(o=>st.includes(o[0])),x.status)}</select></label></div><div class="err" id="f-err" hidden></div>
    <div class="actions"><button class="btn" data-a="close">Vazgeç</button><button class="btn pri" data-a="sv-stm-save" data-id="${id}">Kaydet</button></div>`)}
-const isStaffP=p=>p.active!==false&&p.role!=='owner';
+/* sistem hesapları (Web Sitesi): satış yazar ama personel değildir; personel listelerinde ve raporlarda görünmez (220) */
+const sysIds=()=>{const v=((S.d&&S.d.app_settings)||[]).find(x=>x.key==='sistem_hesaplari'),k=v?v.value:'';if(sysIds._k!==k){sysIds._k=k;try{sysIds._s=new Set(k?JSON.parse(k):[])}catch(e){sysIds._s=new Set()}}return sysIds._s};
+const isSysP=p=>!!p&&sysIds().has(p.id);
+const siteRaporV=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_rapor_v'));
+const isStaffP=p=>p.active!==false&&p.role!=='owner'&&!isSysP(p);
 const staffOpts=()=>S.d.profiles.filter(isStaffP).map(p=>[p.id,p.full_name]);
 /* satışı yapan: sahip kendi adına satış yapabilir (prim yazılmaz) */
 const sellerOpts=()=>[...(S.me&&S.me.role==='owner'?[[S.user.id,'Ben (işletme sahibi · prim yok)']]:[]),...staffOpts()];
@@ -7255,9 +7259,9 @@ function srMonths(){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7)-1,out=[];for
 function srRange(){const G=crInit(crObj('rsr'));archNeed(G.from);return [G.from,G.to]}
 function srRows(kind){const d=S.d,ok=sl=>sl&&sl.status!=='iptal',out=[];
   if(kind==='dev'){d.sale_items.forEach(i=>{if(i.returned)return;const sl=d.saleMap.get(i.sale_id);if(!ok(sl))return;const p=d.productMap.get(i.product_id)||{};
-    out.push({date:dayOf(sl.sold_at),sub:p.sub||'Belirtilmemiş',cat:p.cat||'-',qty:1,rev:Number(i.price)-Number(i.discount),name:p.model||'Cihaz'})})}
+    out.push({date:dayOf(sl.sold_at),sub:p.sub||'Belirtilmemiş',cat:p.cat||'-',qty:1,rev:Number(i.price)-Number(i.discount),name:p.model||'Cihaz',ch:sl.channel==='site'?'site':'magaza'})})}
   else{d.sale_accessory_items.forEach(l=>{const sl=d.saleMap.get(l.sale_id);if(!ok(sl))return;const a=d.accMap.get(l.accessory_id)||{},q=Number(l.qty),rq=q-Number(l.returned_qty||0);if(rq<=0)return;
-    out.push({date:dayOf(sl.sold_at),sub:a.category||'Kategorisiz',cat:a.category||'Kategorisiz',qty:rq,rev:(q*Number(l.unit_price)-Number(l.discount||0))*rq/q,name:a.name||'Ürün',id:l.accessory_id})})}
+    out.push({date:dayOf(sl.sold_at),sub:a.category||'Kategorisiz',cat:a.category||'Kategorisiz',qty:rq,rev:(q*Number(l.unit_price)-Number(l.discount||0))*rq/q,name:a.name||'Ürün',id:l.accessory_id,ch:sl.channel==='site'?'site':'magaza'})})}
   return out}
 /* ---- Cihaz yanı aksesuar: cihaz satılan satışa eklenen aksesuarlar (satıştan otomatik işaretlenir; eski satışlar dahil) ---- */
 const attIs=sale_id=>S.d.devSales.has(sale_id);
@@ -7318,7 +7322,8 @@ function vSatisRapor(){
   <div class="row"><div class="seg">${[['dev','Cihazlar'],['acc','Aksesuarlar'],['att','Cihaz yanı aksesuar']].map(([v,t])=>`<button data-a="sa-k" data-v="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>${k==='dev'?`<div class="seg">${[['sub','Alt kategori'],['cat','Ana kategori · alt kategori']].map(([v,t])=>`<button data-a="sa-g" data-v="${v}" aria-pressed="${g===v}">${t}</button>`).join('')}</div>`:''}</div>
   ${crRange('rsr')}`;
   if(k==='att')return head+srAtt(lo,hi,plo,phi,span);
-  const tiles=`<div class="grid g4">${tile(k==='dev'?'Satılan cihaz':'Satılan aksesuar',tq+' adet',pq?'önceki '+span+' gün: '+pq+' adet':'önceki dönemde satış yok')}${tile('Ciro',money(tr),pr>0?'önceki döneme göre '+((tr-pr)/pr*100>0?'+':'')+((tr-pr)/pr*100).toFixed(1).replace('.',',')+'%':'önceki dönem yok')}${tile('Ortalama satış fiyatı',tq?money(tr/tq):'-',k==='dev'?'cihaz başına':'adet başına')}${tile('Son 6 ayın en iyi ayı',bestM&&bestM.v>0?bestM.l:'-',bestM&&bestM.v>0?money(bestM.v):'satış yok')}</div>`;
+  const tiles=`<div class="grid g4">${tile(k==='dev'?'Satılan cihaz':'Satılan aksesuar',tq+' adet',pq?'önceki '+span+' gün: '+pq+' adet':'önceki dönemde satış yok')}${tile('Ciro',money(tr),pr>0?'önceki döneme göre '+((tr-pr)/pr*100>0?'+':'')+((tr-pr)/pr*100).toFixed(1).replace('.',',')+'%':'önceki dönem yok')}${tile('Ortalama satış fiyatı',tq?money(tr/tq):'-',k==='dev'?'cihaz başına':'adet başına')}${tile('Son 6 ayın en iyi ayı',bestM&&bestM.v>0?bestM.l:'-',bestM&&bestM.v>0?money(bestM.v):'satış yok')}</div>`+(siteRaporV()?(()=>{const sw=cur.filter(r=>r.ch==='site'),wr=sum(sw,r=>r.rev),wq=sum(sw,r=>r.qty);
+    return `<div class="card" style="padding:10px 14px"><b>Kanala göre</b> · Mağaza <b>${money(tr-wr)}</b> <span class="sub">(${tq-wq} adet)</span> · Web sitesi <b>${money(wr)}</b> <span class="sub">(${wq} adet)</span> · Toplam <b>${money(tr)}</b>${wr>0?` <a class="lnk" href="#site" data-a="srp-go">Web sitesi raporu</a>`:''}</div>`})():'');
   if(k==='dev')return head+tiles+tbl(g==='cat'?'Ana kategori · alt kategori bazında satış':'Alt kategori bazında satış','Alt kategori',keys)+mx('Son 6 ay · '+(g==='cat'?'ana kategori · alt kategori':'alt kategori')+' karşılaştırması','Alt kategori',gk,40)
    +`<div class="sub">Satış tarihine göre; iptal edilen satışlar ve iade edilen cihazlar dahil değildir. Ciro cihaz bazlı indirim düşülmüş fiyattır (satış geneli indirimi ve takas dahil değil). "Önceki dönem" seçtiğiniz aralığın hemen öncesindeki aynı uzunluktaki dönemdir. Maliyet ve kâr için Raporlar > Kazanç Raporu (yalnız işletme sahibi).</div>`;
   const prods=srAgg(cur.map(r=>({...r,pk:r.name})),r=>r.name),pprods=srAgg(prv,r=>r.name),pk=[...new Set([...prods.keys(),...pprods.keys()])].map(x=>({k:x,c:prods.get(x)||{qty:0,rev:0},p:pprods.get(x)||{qty:0,rev:0}})).sort((a,b)=>b.c.rev-a.c.rev);
@@ -7404,6 +7409,7 @@ function rpTiles(){const o=isOwner(),vc=can('view_cost');
    ['satis','satisrapor','bars','Satış Raporu','Kategori ve alt kategori bazında adet ve ciro; cihaz yanı aksesuar',rpTab('satisrapor'),()=>ymNav('satisrapor')],
    ['satis','kazanc','trend','Kazanç Raporu','Cihaz, aksesuar ve teknik servis kazancı; hepsi bir arada',rpTab('kazancrapor'),()=>ymNav('kazancrapor',()=>{S.ui.krt='hepsi'})],
    ['satis','sahip','wallet','İşletme Sahibi Kazancı','Satış kazancından tüm giderler düşüldükten sonra kalan',rpTab('kazancrapor')&&o,()=>ymNav('kazancrapor',()=>{S.ui.krt='sahip'})],
+   ['satis','site','cart','Web Sitesi Raporu','Site siparişleri: ciro, ödeme ve teslim şekli, en çok satanlar, indirim kodu ve puan',typeof siteRaporV==='function'&&siteRaporV()&&can('manage_site_orders|view_all_sales'),()=>ymNav('site',()=>{S.ui.sit='rapor'})],
    ['satis','iade','undo','İade ve Değişim','İadeler, değişimler, nedenler ve firma kırılımı',rpTab('iadeler'),()=>ymNav('iadeler')],
    ['satis','teklif','file','Teklif Dönüşüm Raporu','Tekliflerin ne kadarı satışa / alışa döndü',rpTab('teklif'),()=>ymNav('teklif',()=>{S.ui.qrep=true})],
    ['stok','sermaye','pie','Sermaye Raporu','Stokta bağlı para, kategori ve stok yaşına göre',rpTab('sermaye'),()=>ymNav('sermaye')],
@@ -8557,7 +8563,7 @@ function vHedef(){
     return `<div class="card"><div class="row"><h2 style="margin:0">${esc(r.name)}</h2><div class="sp"></div>${mg?`<button class="btn sm" data-a="target-edit" data-staff="${r.staff_id||''}" data-name="${esc(r.name)}">Hedefi düzenle</button>`:''}</div>
     ${wd?`<div class="sub" style="margin-top:8px">Çalışma günü: <b>${WT}</b> gün · ${cur?`geçen ${WE} · kalan ${WL}`:past?'ay tamamlandı':'henüz başlamadı'} · planlı <b>${hrsTxt(Number(r.work_hours_total))}</b>${Number(r.clock_hours)>0?` · giriş-çıkış kaydı ${r.clock_days} gün / ${hrsTxt(Number(r.clock_hours))}`:''}</div>
       ${avg!=null?`<div class="sub">Çalışılan gün başına ort. ciro: <b>${money(avg)}</b>${T>0&&WT>0?` · hedef için günlük ort. gereken <b>${money(T/WT)}</b>`:''}</div>`:WT===0?'<div class="sub">Bu ay çalışma günü yok.</div>':''}`:(!r.is_store?`<div class="sub" style="margin-top:8px">Çalışma düzeni tanımlı değil: takvim günü esas alındı (Vardiya sekmesinden düzen ekleyin).</div>`:'')}
-    ${tgCatHtml(r,c)}<div class="tgsec">Toplam (tüm satışlar)</div>
+    ${tgCatHtml(r,c)}<div class="tgsec">Toplam (${r.is_store&&siteRaporV()?'mağaza satışları · web sitesi hariç':'tüm satışlar'})</div>
     ${T>0?`<div class="sub" style="margin-top:8px">Aylık ciro hedefi: <b>${money(mt)}</b> / ${money(T)}</div>${bar(mt,T)}
       <div class="sub">${mt>=T?'<b class="pos">Hedef tamamlandı</b>':cur?`Kalan ${money(T-mt)} · ${WL} ${wd?'çalışma günü':'gün'} içinde günde ort. <b>${money(need)}</b> gerekir`:`Eksik ${money(T-mt)}`}${proj!=null&&cur?` · bu tempoyla ay sonu <b class="${proj>=T?'pos':'neg'}">${money(proj)}</b>`:''}</div>`:`<div class="sub" style="margin-top:8px">Aylık ciro hedefi tanımlı değil. Gerçekleşen: <b>${money(mt)}</b></div>`}
     ${C>0?`<div class="sub" style="margin-top:10px">Aylık satış adedi: <b>${num(mc)}</b> / ${num(C)}</div>${bar(mc,C)}`:`<div class="sub" style="margin-top:6px">${num(mc)} satış adedi</div>`}
@@ -8570,7 +8576,7 @@ function targetModal(staff,name){
   const f=(id,l,k,step,dot)=>`<label class="f">${dot?`<span><span class="kdot ${dot}" style="display:inline-block;margin-right:6px"></span>${l}</span>`:l}<input class="in" id="${id}" type="number" min="0" step="${step}" inputmode="${step==1?'numeric':'decimal'}" value="${v(k)}"></label>`;
   modal(`<h2>${esc(name)} · ${MONN[parse(m).getMonth()]} hedefi</h2>
    <div class="tgsec" style="margin-top:4px">Kategori hedefleri</div>
-   <p class="sub" style="margin:2px 0 8px">${st?'Mağaza için cihaz ve aksesuarda hem ciro hem adet hedefi belirlenir.':'Personel için cihazda <b>satış adedi</b>, aksesuarda <b>ciro</b> hedefi belirlenir.'}</p>
+   <p class="sub" style="margin:2px 0 8px">${st?'Mağaza için cihaz ve aksesuarda hem ciro hem adet hedefi belirlenir.'+(siteRaporV()?' Web sitesi satışları mağaza hedefine sayılmaz.':''):'Personel için cihazda <b>satış adedi</b>, aksesuarda <b>ciro</b> hedefi belirlenir.'}</p>
    <div class="form">${st?f('tg-da','Cihaz · aylık ciro (₺)','dev_amount_target',1,'b')+f('tg-dc','Cihaz · aylık satış adedi','dev_count_target',1,'b')+f('tg-aa','Aksesuar · aylık ciro (₺)','acc_amount_target',1,'p')+f('tg-ac','Aksesuar · aylık satış adedi','acc_count_target',1,'p')
      :f('tg-dc','Cihaz · aylık satış adedi','dev_count_target',1,'b')+f('tg-aa','Aksesuar · aylık ciro (₺)','acc_amount_target',1,'p')+(pmAccV()?f('tg-ad','Aksesuar · günlük ciro (₺)','acc_daily_target',1,'p')+'<p class="sub full" style="margin:0">Günlük aksesuar hedefi: kişinin o günkü kendi aksesuar cirosu bu tutarı geçtiği her gün için prim yazılır.</p>':'')}</div>
    ${S.catOff?'<p class="sub neg">Kategori hedefleri için 041 dosyası çalıştırılmalı.</p>':''}
@@ -8674,7 +8680,7 @@ const egDoneFor=(t,uid)=>{const g=egProg(t,uid);return !!(g&&g.completed_version
 const egDone=t=>egDoneFor(t);
 const egAsg=(t,uid)=>(S.d.training_assignments||[]).find(a=>a.training_id===t.id&&a.user_id===(uid||S.user.id));
 const egVisibleFor=(t,p)=>p&&p.active&&((!t.assigned_only&&p.role!=='owner'&&(!t.roles||t.roles.includes(p.role)))||!!egAsg(t,p.id));
-const egTargets=t=>(S.d.profiles||[]).filter(p=>p.role!=='owner'&&egVisibleFor(t,p));
+const egTargets=t=>(S.d.profiles||[]).filter(p=>p.role!=='owner'&&!isSysP(p)&&egVisibleFor(t,p));
 const egForMe=t=>t.active&&egVisibleFor(t,S.me);
 const egDue=(t,uid)=>{const a=egAsg(t,uid);return a&&a.due_date||t.due_date||null};
 const egModeL=t=>({onay:'Onay ile',sinav:'Sınav ile (geçme %'+t.pass_pct+')',acma:'Açınca'}[t.completion||'acma']);
@@ -8822,7 +8828,7 @@ async function egSave(){const st=S.eg||{},g2=id=>document.getElementById(id),tit
 /* ---- durum: kişi kişi, hatırlatma, kişiye atama ---- */
 function egStatus(id){const t=(S.d.trainings||[]).find(x=>x.id===id);if(!t)return;
   const rows=egTargets(t).map(p=>{const g=egProg(t,p.id);return{p,g,dn:egDoneFor(t,p.id),a:egAsg(t,p.id)}}).sort((a,b)=>a.dn-b.dn||a.p.full_name.localeCompare(b.p.full_name,'tr'));
-  const n=rows.filter(r=>r.dn).length,others=(S.d.profiles||[]).filter(p=>p.active&&p.role!=='owner'&&!egAsg(t,p.id));
+  const n=rows.filter(r=>r.dn).length,others=(S.d.profiles||[]).filter(p=>p.active&&p.role!=='owner'&&!isSysP(p)&&!egAsg(t,p.id));
   modal(`<h2>${esc(t.title)} · durum</h2><p class="sub">${n}/${rows.length} kişi tamamladı · ${egModeL(t)}${t.version>1?` · güncel sürüm ${t.version}`:''}${t.due_date?' · son tarih '+fmtDate(t.due_date):''}</p>
     <div class="tw"><table><tr><th style="text-align:left">Kişi</th><th>Durum</th><th>Tamamlama</th>${t.completion==='sinav'?'<th>Puan</th>':''}<th>Açma</th><th>Son tarih</th><th></th></tr>${rows.map(({p,g,dn,a})=>`<tr><td style="text-align:left"><a href="#egitim" data-a="eg-hist" data-id="${p.id}">${esc(p.full_name)}</a></td>
       <td>${dn?'<span class="pill sold">Tamamladı</span>':g&&g.opened_version===t.version?`<span class="pill warn">${t.completion==='sinav'?'Sınav bekliyor':'Onay bekliyor'}</span>`:g?'<span class="pill warn">Eski sürümü açtı</span>':'<span class="pill">Açmadı</span>'}</td>
@@ -8850,12 +8856,12 @@ function egPathModal(id){const pt=(S.d.training_paths||[]).find(x=>x.id===id)||{
     <div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="eg-paths">Geri</button><button class="btn pri" data-a="eg-path-save">Kaydet</button></div>`)}
 function egPathList(T){T=T||(S.d.trainings||[]).filter(t=>t.active);const sel=S.egp.sel;
   return T.map(t=>{const k=sel.indexOf(t.id);return `<label class="chk" style="display:flex"><input type="checkbox" data-c="egps" value="${t.id}" ${k>=0?'checked':''}> <b style="min-width:22px">${k>=0?k+1+'.':''}</b> ${esc(t.title)}</label>`}).join('')||'<div class="sub">Önce eğitim yükleyin.</div>'}
-function egPathAssign(id){const pt=(S.d.training_paths||[]).find(x=>x.id===id);const ppl=(S.d.profiles||[]).filter(p=>p.active&&p.role!=='owner');
+function egPathAssign(id){const pt=(S.d.training_paths||[]).find(x=>x.id===id);const ppl=(S.d.profiles||[]).filter(p=>p.active&&p.role!=='owner'&&!isSysP(p));
   modal(`<h2>${esc(pt.name)} · ata</h2><p class="sub">Seçilen kişilere paketteki eğitimler atanır; son tarih bugünden ${pt.due_days} gün sonra. Zaten atanmış eğitimler tekrar atanmaz.</p>
     <div class="form"><div class="f full">${ppl.map(p=>`<label class="chk"><input type="checkbox" class="ep-u" value="${p.id}"> ${esc(p.full_name)} <span class="sub">${p.role==='manager'?'Müdür':'Personel'}</span></label>`).join('')}</div></div>
     <div class="err" id="f-err" hidden></div><div class="actions"><button class="btn" data-a="eg-paths">Geri</button><button class="btn pri" data-a="eg-path-assign-save" data-id="${id}">Ata</button></div>`)}
 /* ---- kişi bazında geçmiş + belge ---- */
-function egPeople(){const ppl=(S.d.profiles||[]).filter(p=>p.active&&p.role!=='owner'),T=(S.d.trainings||[]).filter(t=>t.active);
+function egPeople(){const ppl=(S.d.profiles||[]).filter(p=>p.active&&p.role!=='owner'&&!isSysP(p)),T=(S.d.trainings||[]).filter(t=>t.active);
   modal(`<h2>Kişi bazında eğitim durumu</h2><div class="tw"><table><tr><th style="text-align:left">Kişi</th><th>Tamamlanan</th><th>Bekleyen</th><th>Geciken</th><th></th></tr>${ppl.map(p=>{const mine=T.filter(t=>egVisibleFor(t,p)),dn=mine.filter(t=>egDoneFor(t,p.id)).length,lt=mine.filter(t=>!egDoneFor(t,p.id)&&egDue(t,p.id)&&egDue(t,p.id)<today()).length;
     return `<tr><td style="text-align:left">${esc(p.full_name)}</td><td>${dn}/${mine.length}</td><td>${mine.length-dn}</td><td class="${lt?'neg':''}">${lt||'—'}</td><td><button class="btn sm" data-a="eg-hist" data-id="${p.id}">Geçmiş</button></td></tr>`}).join('')}</table></div>
     <div class="actions"><button class="btn" data-a="close">Kapat</button></div>`)}
@@ -9329,7 +9335,7 @@ function ymUsers(){const d=S.d,uaN={on:d.profiles.filter(p=>p.active).length,off
     ${S.udel&&S.udel.length?`<button class="btn" data-a="ua-dellog">Silinenler (${S.udel.length})</button>`:''}<button class="btn pri" data-a="ua-new">${ic('userplus')}Kullanıcı ekle</button></div>
    <p class="sub" style="margin-top:0">Kullanıcı ekleme, şifre sıfırlama, giriş bilgisi, pasife alma ve silme buradan yapılır. <b>Sil</b> yalnız hiç işlemi olmayan kullanıcıda çalışır. İşten ayrılan kişiyi <b>Pasife al</b>: giriş yapamaz, satış ve prim geçmişi korunur; liste varsayılan olarak yalnız aktif kullanıcıları gösterir. Prim ve satış hedefleri <a href="#primler">Primler</a> ve <a href="#hedef">Hedefler</a> ekranlarında; iletişim ve çalışma şekli <a href="#personel">Personeller</a>'de.</p>
    <div class="tw"><table><tr><th>Ad</th><th style="text-align:left">Giriş ve işlemler</th><th>Rol</th><th>Durum</th></tr>
-   ${uaList().map(p=>{const u=S.ul&&S.ul.get(p.id),own=p.role==='owner'&&S.me.role!=='owner',can=uaCan(p);return `<tr${p.active?'':' class="ua-off" style="opacity:.62"'}><td><input class="in" style="width:150px" value="${esc(p.full_name)}" data-c="pname" data-id="${p.id}" ${own?'disabled':''}></td>
+   ${uaList().map(p=>{const u=S.ul&&S.ul.get(p.id),own=p.role==='owner'&&S.me.role!=='owner',can=uaCan(p);return `<tr${p.active?'':' class="ua-off" style="opacity:.62"'}><td><input class="in" style="width:150px" value="${esc(p.full_name)}" data-c="pname" data-id="${p.id}" ${own?'disabled':''}>${isSysP(p)?'<div><span class="pill" title="Siteden gelen satışlar bu hesap adına yazılır. Personel listelerinde, ekip raporlarında, hedef ve primde görünmez.">Sistem hesabı · Web Sitesi</span></div>':''}</td>
     <td class="ua-cell" style="min-width:190px;text-align:left">${u?`<b>${esc(loginShow(u.login))}</b><div class="sub">${esc(fmtSeen(u.last_sign_in_at))}</div>`:S.ul===false?'<span class="sub">—</span>':'<span class="sub">…</span>'}
      ${p.must_change_password&&p.active?'<div><span class="pill warn">Şifre değiştirmesi bekleniyor</span></div>':''}
      ${can?`<div class="row" style="gap:4px;margin-top:4px">${p.active?`<button class="btn sm" data-a="ua-reset" data-id="${p.id}">Şifre sıfırla</button><button class="btn sm" data-a="ua-login" data-id="${p.id}">Giriş bilgisi</button><button class="btn sm" data-a="ua-off" data-id="${p.id}">Pasife al</button>`
@@ -10856,7 +10862,7 @@ const NL={
   accessories:{t:'Aksesuar',ic:'headphones',tab:()=>'aksesuar',L:()=>(S.d.accessories||[]).filter(a=>a.active!==false).sort((a,b)=>String(a.name).localeCompare(String(b.name),'tr')),
     lab:r=>r.name,sub:r=>nlJ(r.barcode,r.is_service?'Hizmet':r.stock_qty!=null?r.stock_qty+' adet':''),q:r=>[r.name,r.barcode,r.sku,r.category].join(' '),
     go:r=>{S.ui.aq=r.name;if(r.active===false)S.ui.ainact=true}},
-  profiles:{t:'Personel',ic:'users',tab:()=>'personel',L:()=>(S.d.profiles||[]).filter(p=>p.active!==false&&p.role!=='owner').sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr')),
+  profiles:{t:'Personel',ic:'users',tab:()=>'personel',L:()=>(S.d.profiles||[]).filter(p=>p.active!==false&&p.role!=='owner'&&!isSysP(p)).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr')),
     lab:r=>r.full_name,sub:r=>(typeof PC_ROLE!=='undefined'&&PC_ROLE[r.role])||'',q:r=>[r.full_name].join(' '),
     can:r=>r.id===S.user.id||(typeof pcAll==='function'&&pcAll()),go:r=>{S.ui.pk=r.id;S.ui.pkt='genel';S.ui.pcm=monthStart(today())}},
   tasks:{t:'Görev',ic:'check',tab:()=>'gorev',L:()=>(S.d.tasks||[]).slice().sort(nlBy('created_at')),
@@ -11506,7 +11512,7 @@ function brkExcuse(id){const b=(S.d.breaks||[]).find(x=>x.id===id);if(!b)return 
   <div class="err" id="f-err" hidden></div>
   <div class="actions"><button class="btn" data-a="close">Sonra</button>${b.review?'':`<button class="btn pri" data-a="brk-exc-save" data-id="${b.id}">Mazereti gönder</button>`}</div>`)}
 /* yönetici: mola ayarları */
-function brkSetModal(){const R=brkR(),team=S.d.profiles.filter(p=>p.active!==false&&p.role!=='owner');
+function brkSetModal(){const R=brkR(),team=S.d.profiles.filter(p=>p.active!==false&&p.role!=='owner'&&!isSysP(p));
   const num=(k,t,mn,mx,h)=>`<label class="f">${t}<input class="in" type="number" id="brs-${k}" min="${mn}" max="${mx}" value="${R[k]}">${h?`<span class="sub">${h}</span>`:''}</label>`;
   const chk=(k,t)=>`<label class="chk full"><input type="checkbox" id="brs-${k}" ${R[k]?'checked':''}> ${t}</label>`;
   modal(`<div class="nt-mh"><h2 style="margin:0">${ic('coffee')} Mola ayarları</h2><div class="sp"></div><button class="ib" data-a="close" aria-label="Kapat">${ic('x')}</button></div>
@@ -12304,7 +12310,7 @@ function pcPrim(sid){const m=S.ui.pcm||monthStart(today()),mg=can('manage_entitl
    ${card?`<div style="margin-top:12px">${card}</div>`:''}
    ${C.length?`<div class="card"><h2>Düzeltme kayıtları</h2>${C.map(x=>`<div class="item" style="padding:5px 0"><div class="main"><b>${x.amount>0?'+':'−'}${money(Math.abs(x.amount))}</b><div class="meta"><span>${esc(x.reason||'')}</span><span>${fmtTime(x.at)} · ${esc(hkName(x.actor))}</span></div></div></div>`).join('')}</div>`:''}
    <p class="sub">Primler satışlardan otomatik hesaplanır. Ay bitince işletme sahibi primi inceleyip kesinleştirir (Personeller › Prim dönemleri ya da bordro). Kesinleşen döneme sonradan gelen farklar (iade, düzeltme) ayrı kayıt olarak hakedişe yazılır.</p>`}
-function ppView(){if(S.hp===undefined)loadPrim();const cur=monthStart(today()),M=Array.from({length:6},(_,i)=>addMonths(cur,-i)),sts=S.d.profiles.filter(p=>p.role!=='owner');
+function ppView(){if(S.hp===undefined)loadPrim();const cur=monthStart(today()),M=Array.from({length:6},(_,i)=>addMonths(cur,-i)),sts=S.d.profiles.filter(p=>p.role!=='owner'&&!isSysP(p));
   return M.map(m=>{const pp=(S.d.prim_periods||[]).find(x=>x.period===m),ended=m<cur;
     const rows=sts.map(p=>{const live=hkPrim(p.id,m),snap=pp?Number((pp.snapshot||{})[p.id]||0):null,corr=sum((S.d.prim_corrections||[]).filter(x=>x.staff_id===p.id&&x.period===m),x=>x.amount);return{p,live,snap,corr,diff:pp?live-snap-corr:0}}).filter(r=>r.live||r.snap);
     return `<div class="card"><div class="row"><h2 style="flex:1;margin:0">${MONN[parse(m).getMonth()]} ${parse(m).getFullYear()}</h2>${pp?`<span class="pill ok">Kesinleşti ${fmtDate(pp.finalized_at)} · ${esc(hkName(pp.finalized_by))}</span>`:ended?`<button class="btn pri" data-a="pp-close" data-m="${m}">İncele ve kesinleştir</button>`:'<span class="pill">Ay sürüyor</span>'}</div>
@@ -12827,7 +12833,7 @@ const EDGE_V={sadakat:'2026.12.12',eposta:'2026.12.11','push-notify':'2026.12.07
 const SYS_MIGS=['001_temel_cekirdek.sql', '002_konsinye_guncelleme.sql', '003_servis_siparis_teklif.sql', '004_belgeler_fotograf.sql', '005_vardiya_gorev.sql', '006_hedefler.sql', '007_push_bildirim.sql', '008_aksesuar.sql', '009_fire_kaydi.sql', '010_barkod.sql', '011_alislar_kur.sql', '012_kasa_gunsonu.sql', '013_masraflar.sql', '014_aksesuar_varyant.sql', '015_yatirimci_raporu.sql', '016_garanti_taksit.sql', '017_cari_kartlari.sql', '018_teklif_sihirbazi.sql', '019_stok_sayim.sql', '020_siparis_aksesuar.sql', '021_eksikler.sql', '022_teknik_servis.sql', '023_iadeler.sql', '024_degisim.sql', '025_servis_baglantisi.sql', '026_hakedisler.sql', '027_sahip_kasasi.sql', '028_calisma_duzeni.sql', '029_iskonto.sql', '030_vadeli_alim.sql', '031_aksesuar_dolar_maliyet.sql', '032_primler.sql', '033_cihaz_kontrol.sql', '034_kontrol_cari_duzeltme.sql', '035_kontrol_tablet_saat.sql', '036_alt_kategori_af_mf.sql', '037_toplu_alim_cihaz.sql', '038_kazanc_raporlari_sahip.sql', '039_isletme_profili.sql', '040_fiyat_onerisi.sql', '041_kategori_hedefleri.sql', '042_vardiya_hatirlatma.sql', '043_bildirim_altyapisi.sql', '044_bildirimler.sql', '045_musteri_turleri.sql', '046_egitimler.sql', '047_egitim_gelistirme.sql', '048_kullanici_yonetimi.sql', '049_kullanici_silme_pasif.sql', '050_ortak_bilgisayar.sql', '051_canli_guncelleme.sql', '052_hizli_yenileme.sql', '053_bildirim_ekleri.sql', '054_notlar.sql', '055_musteri_kanali.sql', '056_banka_komisyon.sql', '057_odeal_cekim_komisyonu.sql', '058_satis_ekrani.sql', '059_hizmet_urunleri.sql', '060_sadakat.sql', '061_sadakat_whatsapp.sql', '062_garanti_paketleri.sql', '063_garanti_devir_portal.sql', '064_sms_dogrulama.sql', '065_koruma_paketleri.sql', '066_uc_al_iki_ode.sql', '067_bir_alana_bir_bedava.sql', '068_hediye_ceki.sql', '069_prim_sistemi.sql', '070_prim_magaza_hedefleri.sql', '071_prim_cihaz_hedefleri.sql', '072_personel_karti.sql', '073_kampanya_tarih_araligi.sql', '074_not_baglantilari.sql', '075_kataloglar.sql', '076_garanti_belgesi.sql', '077_mola_takibi.sql', '078_mola_bordro.sql', '079_mesai_gec_erken.sql', '080_personel_yetkileri.sql', '081_ekip_performansi.sql', '082_kasa_gorunumu.sql', '083_eski_model_indirimi.sql', '084_sadakat_vip.sql', '085_sadakat_odul_urunu.sql', '086_alis_odeme_hesaplari.sql', '087_aksesuar_pasif_sil.sql', '088_toplu_alim_sahip.sql', '089_stok_cihaz_onarim.sql', '090_ozel_indirim.sql', '091_sadakat_uyelik.sql', '092_dogumgunu_sms.sql', '093_eposta_otomasyonu.sql', '094_anket_yorum.sql', '095_mudur_urun_alisi.sql', '096_isletme_iletisim.sql', '097_aksesuar_etiket.sql', '098_denetim_duzeltmeleri.sql', '099_yedekleme.sql', '100_donemsel_yukleme.sql', '101_sistem_durumu.sql', '102_yedek_tetik_duzeltme.sql', '103_sunucu_cagri_suresi.sql', '104_claude_baglayici.sql', '105_egitim_sunumlari.sql', '106_egitim_telefon.sql', '107_kontrol_nfc_magsafe.sql', '108_egitim_kampanyalar.sql', '109_aranan_cihaz.sql', '110_telefon_yenileme.sql', '111_geri_kazanma.sql', '112_bekleyen_cihaz.sql', '113_kayip_onleme.sql', '114_nakit_akisi.sql', '115_alis_karliligi.sql', '116_servis_takip.sql', '117_aksesuar_siparis.sql', '118_magaza_ekrani.sql', '119_kvkk_silme.sql', '120_fiyat_alarmi.sql', '121_portal_gizlilik.sql', '122_servis_garanti_kontrol.sql', '123_musteri_tek_bakis.sql', '124_etiket_yenileme.sql', '125_portal_fisler.sql', '126_personel_ekrani.sql', '127_personel_anketleri.sql', '128_aranacaklar.sql', '129_alis_rehberi.sql', '130_online_degerleme.sql', '131_depolama_kurali.sql', '132_ekran_yetkileri.sql', '133_mukerrer_musteri.sql', '134_personel_karnesi.sql', '135_islem_gecmisi.sql', '136_mukerrer_yetki_duzeltme.sql', '137_nakit_bildirim_duzeltme.sql', '138_kontrol_hesap_airdrop.sql', '139_teklif_ikinci_kontrol.sql', '140_teklif_hatirlatma.sql', '141_bildirim_eklemeleri.sql', '142_cihaz_silme.sql', '143_musteri_telefon_modeli.sql', '144_talep_hatirlatma.sql', '145_degerleme_eposta.sql', '146_karne_personel_anketleri.sql', '147_giris_kayitlari.sql', '148_egitim_kontrol_takip.sql', '149_masraf_alis_belge.sql', '150_degisiklik_senkron.sql', '151_prim_pos_payi.sql', '152_brut_maas.sql', '153_prim_aksesuar_hedefleri.sql', '154_gunluk_aksesuar_her_gun.sql', '155_alis_iskonto_tl.sql', '156_isletme_sahibi_kazanci.sql', 
 '157_sadakat_gunluk_sinir.sql', '158_eposta_eklemeleri.sql', '159_firma_sil_pasif.sql', '160_musteri_sil_esnaf.sql', '161_tavsiye_magaza.sql', '162_firma_etiketleri.sql', '163_sahip_iki_adim.sql'];
 // Web sitesi SQL dosyaları (201'den başlar; isteğe bağlı, site açılınca kurulur)
-const SITE_MIGS=['201_site_siparisler.sql', '202_site_stok_ayirma.sql', '203_site_aksesuar_katalog.sql', '204_site_paketler.sql', '205_site_icerik.sql', '206_site_kopru.sql', '207_site_ayarlar.sql', '208_site_uyelik_puan.sql', '209_site_personel.sql', '210_site_icerik_ekranlari.sql', '211_site_kusur_puan.sql', '212_site_kod_magaza.sql', '213_site_siparis_olustur.sql', '214_site_eposta.sql', '215_site_siparislerim.sql', '216_site_cihazini_sat.sql', '217_site_oturum_duzeltme.sql', '218_site_kaplama_secenek_model.sql', '219_site_ic_fonksiyon_yetki.sql'];
+const SITE_MIGS=['201_site_siparisler.sql', '202_site_stok_ayirma.sql', '203_site_aksesuar_katalog.sql', '204_site_paketler.sql', '205_site_icerik.sql', '206_site_kopru.sql', '207_site_ayarlar.sql', '208_site_uyelik_puan.sql', '209_site_personel.sql', '210_site_icerik_ekranlari.sql', '211_site_kusur_puan.sql', '212_site_kod_magaza.sql', '213_site_siparis_olustur.sql', '214_site_eposta.sql', '215_site_siparislerim.sql', '216_site_cihazini_sat.sql', '217_site_oturum_duzeltme.sql', '218_site_kaplama_secenek_model.sql', '219_site_ic_fonksiyon_yetki.sql', '220_site_sistem_hesabi.sql'];
 const SYS_FN={sadakat:{l:'Sadakat portalı ve SMS doğrulama',m:60,f:'sadakat_index.ts',k:'Sadakat 2. aşama (SMS doğrulama)'},eposta:{l:'E-posta otomasyonu',m:93,f:'eposta_index.ts',k:'E-posta otomasyonu'},
   'push-notify':{l:'Telefon bildirimleri',m:43,f:'push-notify index.ts',k:'Telefon bildirimleri'},'user-admin':{l:'Kullanıcı yönetimi',m:48,f:'user-admin index.ts',k:'Kullanıcı yönetimi'},yedek:{l:'Yedekleme',m:99,f:'yedek_index.ts',k:'Otomatik yedekleme'},
   'cepos-asistan':{l:'Claude bağlayıcısı',m:104,f:'cepos-asistan_index.ts',k:'Claude bağlayıcısı',opt:true}};
@@ -13190,17 +13196,51 @@ async function soLoad(){const S2=S.so={ld:1,list:[],err:''};
     const {data,error}=await q;if(error)throw error;S2.list=data||[]}
   catch(e){S2.err=msg(e)}
   S2.ld=2;if(S.ui.tab==='site')render()}
-function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();if(t==='kod'&&S.wc===undefined)wcLoad();if(t==='model'&&S.tml===undefined)tmLoad();
+function soAfter(){const t=siteTab();if(t==='siparis'&&!S.so)soLoad();if(['icerik','kategori','sss','aksesuar'].includes(t)&&S.sic===undefined)sicLoad();if(t==='ayar'&&S.sst===undefined)sstLoad();if(t==='kod'&&S.wc===undefined)wcLoad();if(t==='model'&&S.tml===undefined)tmLoad();if(t==='rapor'&&crObj('srp').sum===undefined)srpLoad();
   if(S.ui.soOpen&&S.so&&S.so.ld===2){const id=S.ui.soOpen;S.ui.soOpen=null;if(S.so.list.some(o=>o.id===id))soModal(id)}}
 const kodInst=()=>!!(S.d&&(S.d.app_settings||[]).some(x=>x.key==='site_kod_v'));
-const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site'],...(mdlInst()?[['model','Telefon modelleri','manage_site']]:[])]:[]),...(kodInst()?[['kod','İndirim kodları','manage_site']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
+const siteTabs=()=>[['siparis','Siparişler','manage_site_orders'],...(sicInst()?[['icerik','Ana sayfa','manage_site'],['kategori','Kategoriler','manage_site'],['sss','SSS','manage_site'],['aksesuar','Aksesuar kataloğu','manage_site'],...(mdlInst()?[['model','Telefon modelleri','manage_site']]:[])]:[]),...(kodInst()?[['kod','İndirim kodları','manage_site']]:[]),...(siteRaporV()?[['rapor','Rapor','manage_site_orders|view_all_sales']]:[]),['ayar','Ayarlar','manage_site|manage_site_orders']].filter(t=>can(t[2]));
 const siteTab=()=>{const T=siteTabs();return T.some(t=>t[0]===S.ui.sit)?S.ui.sit:(T[0]||[''])[0]};
 function vSite(){
   if(!siteInst())return '<h1>Web Sitesi</h1><div class="card empty">Web sitesi bölümü henüz kurulmadı (209_site_personel.sql).</div>';
   const T=siteTabs(),t=siteTab();
   return `<div class="row"><h1>Web Sitesi</h1><div class="sp"></div>${t==='siparis'?'<button class="btn" data-a="so-reload">Yenile</button>':''}</div>
    ${T.length>1?`<div class="seg ly-tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="${t===k?'on':''}" aria-selected="${t===k}" data-a="site-tab" data-k="${k}">${l}</button>`).join('')}</div>`:''}
-   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():t==='kod'?vKod():t==='model'?vTm():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
+   ${t==='siparis'?vSoList():t==='ayar'?vSiteAyar():t==='kod'?vKod():t==='model'?vTm():t==='rapor'?vSrp():['icerik','kategori','sss','aksesuar'].includes(t)?vSic(t):''}`}
+/* Web Sitesi › Rapor (220): site siparişlerinin özeti; personel raporlarından ayrı */
+const SRP_PAY={kart:'Kart',havale:'Havale / EFT',magaza:'Mağazada ödeme'},SRP_TES={kargo:'Kargo',magaza:'Mağazadan teslim'},SRP_K={cihaz:'Cihaz',aksesuar:'Aksesuar',paket:'Paket',garanti:'Ömür Boyu Garanti'};
+async function srpLoad(){const G=crInit(crObj('srp'));G.sum=null;
+  try{G.sum=await call('site_rapor',{p_from:G.from,p_to:G.to})||{}}catch(e){G.sum={err:msg(e)}}
+  if(S.ui.tab==='site')render()}
+function vSrp(){const G=crInit(crObj('srp')),head=crRange('srp'),r=G.sum;
+  if(!r)return head+'<div class="card empty">Rapor yükleniyor…</div>';
+  if(r.err)return head+`<div class="note bad">${esc(r.err)}</div>`;
+  const pct=(a,b)=>b>0?' · %'+num(Math.round(a*1000/b)/10):'';
+  const tbl=(title,lab,rows,cols)=>`<div class="card" style="flex:1;min-width:280px"><h3 style="margin-top:0">${title}</h3>${rows.length?`<div class="tw"><table class="ly-t"><tr><th style="text-align:left">${lab}</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>
+    ${rows.map(x=>`<tr><td style="text-align:left;white-space:normal">${x._l}</td>${cols.map(c=>`<td>${c[1](x)}</td>`).join('')}</tr>`).join('')}</table></div>`:'<div class="sub">Bu aralıkta kayıt yok.</div>'}</div>`;
+  const G2=Number(r.gerceklesen)||0,ciro=Number(r.ciro)||0;
+  const odeme=(r.odeme||[]).map(x=>({...x,_l:esc(SRP_PAY[x.k]||x.k)})),teslim=(r.teslim||[]).map(x=>({...x,_l:esc(SRP_TES[x.k]||x.k)}));
+  const kod=(r.kodlar||[]).map(x=>({...x,_l:`<b>${esc(x.k)}</b>`})),urun=(r.urunler||[]).map(x=>({...x,_l:`${esc(x.title)} <span class="sub">${esc(SRP_K[x.kind]||x.kind)}</span>`}));
+  return head+`<div class="ly-kpis">
+    ${lyTile('Gerçekleşen sipariş',num(G2),num(r.siparis)+' siparişten')}
+    ${lyTile('Ciro',money(ciro),'ödenen ve gönderilen siparişler')}
+    ${lyTile('Ortalama sepet',money(Number(r.ortalama)||0))}
+    ${lyTile('Ödeme bekleyen',num(r.bekleyen),money(Number(r.bekleyen_tutar)||0))}
+    ${lyTile('İptal',num(r.iptal),Number(r.sure_doldu)?num(r.sure_doldu)+' tanesinin ödeme süresi doldu':'')}
+    ${lyTile('İade',num(r.iade),Number(r.iade)?money(Number(r.iade_tutar)||0):'')}
+    ${lyTile('Kullanılan puan',num(r.puan),'1 puan = 1 ₺')}
+    ${lyTile('İndirim kodu indirimi',money(Number(r.indirim)||0))}
+    ${lyTile('Alınan kargo ücreti',money(Number(r.kargo_ucreti)||0),'500 ₺ altı siparişler')}
+   </div>
+   <div class="row" style="gap:12px;align-items:stretch;flex-wrap:wrap">
+    ${tbl('Ödeme yöntemi','Yöntem',odeme,[['Sipariş',x=>num(x.n)+pct(x.n,G2)],['Tutar',x=>money(Number(x.t))]])}
+    ${tbl('Teslim şekli','Şekil',teslim,[['Sipariş',x=>num(x.n)+pct(x.n,G2)],['Tutar',x=>money(Number(x.t))]])}
+   </div>
+   <div class="row" style="gap:12px;align-items:stretch;flex-wrap:wrap">
+    ${tbl('En çok satanlar','Ürün',urun,[['Adet',x=>num(x.q)],['Ciro',x=>money(Number(x.r))]])}
+    ${tbl('İndirim kodları','Kod',kod,[['Kullanım',x=>num(x.n)],['İndirim',x=>money(Number(x.t))]])}
+   </div>
+   <p class="sub">Tarih, siparişin verildiği gündür. Gerçekleşen: ödendi, hazırlanıyor, kargoda ve teslim edildi durumundaki siparişler. Site satışları personel raporlarına, ekip hedeflerine ve mağaza hedefine sayılmaz.</p>`}
 function vSoList(){const so=S.so,f=S.ui.sof||'aktif';
   if(!so||so.ld===1)return '<div class="card empty">Siparişler yükleniyor…</div>';
   if(so.err)return `<div class="note bad">${esc(so.err)}</div>`;
@@ -13333,6 +13373,7 @@ function vSiteOdeme(v,mg){const iban=sstV(v,'havale_iban'),ad=sstV(v,'havale_hes
     <p class="sub">Eşiğin altındaki siparişlerde (aksesuar) kullandığın koli ya da zarf. Site kargo fiyatını bu ölçüye göre Geliver'den alır. Dördünü de boş bırakırsan sitede kargo kapalı kalır.</p></div>`}
 Object.assign(A,{
   'site-tab'(t){S.ui.sit=t.dataset.k;render()},
+  'srp-go'(t,e){if(e)e.preventDefault();S.ui.sit='rapor';location.hash='#site'},
   'so-reload'(){S.so=null;render()},
   'wc-edit'(t){wcModal(t.dataset.id)},
   async 'wc-save'(t){const code=wcNorm(g('wc-code')),kind=g('wc-kind'),val=psNum(g('wc-val')),min=psNum(g('wc-min')),mx=g('wc-max'),st=g('wc-st'),en=g('wc-en');
