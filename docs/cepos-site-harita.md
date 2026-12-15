@@ -89,6 +89,7 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/migrations/220_site_sistem_hesabi.sql` | Web Sitesi personeli sistem hesabı olur (personel raporlarında görünmez); mağaza hedefi site satışlarını saymaz; `site_rapor` (Web Sitesi › Rapor) |
 | `supabase/migrations/221_site_prim_magaza.sql` | Mağaza aksesuar cirosuna bakan primler web sitesi satışlarını saymaz |
 | `supabase/migrations/222_takas_destegi.sql` | Takas Desteği kuponu: `trade_coupons`, `takas_destegi_public` (sitedeki tutar), `web_kod_quote` (ödeme sayfasında kod denetimi), site siparişinde kuponun ayrılması ve kullanılması |
+| `supabase/migrations/223_takas_eposta_onizleme.sql` | Takas Desteği kuponu e-postası için önizleme / deneme örneği ve tür listesi |
 | `supabase/tests/site_kaplama_secenek_model.test.sql` | 21 test: seçenek adı kuralları, stoksuz varyantın katalogda ve siparişte davranışı, varyantsız hizmetin katalogda görünmemesi, telefon listesi yetkisi |
 
 ### Köprü nasıl çalışır (E7)

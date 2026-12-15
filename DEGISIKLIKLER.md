@@ -2,6 +2,11 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 16.12.2026 — Düzeltme: Takas Desteği e-postası önizleme, deneme ve ayar kaydı (223)
+
+- **Ne:** E-posta Bildirimleri'nde "Takas Desteği kuponu" için **Önizle** ve **Deneme gönder** "Bilinmeyen bildirim türü" hatası veriyordu; ayrıca e-posta ayarları kaydedilirken yeni tür tanınmadığı için kayıt reddedilecekti. Örnek veri ve tür listesine `takas_kupon` eklendi (varsayılan açık).
+- **Neyi etkiler:** `em_sample` ve `_em_defaults` canlıdaki hâlinden kopyalanıp yalnız yeni tür eklendi. Diğer e-posta türleri değişmez. Testler: 4 yeni test; toplam 361, hepsi geçti.
+
 ## 16.12.2026 — Düzeltme: Kampanyalar ekranı açılmıyordu
 
 - **Ne:** Takas Desteği eklenirken hediye çeki kampanyasını bulan satır (`hcCamp`) yanlışlıkla silinmişti; Kampanyalar ekranı açılmıyor, hediye çeki kullanılan yerler hata veriyordu. Satır geri kondu.
