@@ -2,6 +2,12 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 15.12.2026 — Aksesuar kataloğu: fotoğrafsız varyantlar toplu yayına alınmaz
+
+- **Ne:** Bir ana ürünün ayarlarını tüm varyantlarına uygularken ikinci bir kutu çıkar: "fotoğrafı olmayanları yayına alma" (fotoğraflı ve fotoğrafsız varyant sayısıyla). Kutu işaretli gelir. İşaretliyken açıklama, maddeler, sıra ve "tüm telefonlara uyar" yine bütün varyantlara yazılır, ama yalnız fotoğrafı olan varyantlar yayına alınır. Kayıttan sonra kaç varyantın yayında olduğu ve kaç fotoğrafsız varyantın yayına alınmadığı yazılır.
+- **Neden:** Kaplamanın 150 seçeneğinin bir kısmının fotoğrafı yok; bunların sitede görünmesi istenmiyor.
+- **Neyi etkiler:** Yalnız Web Sitesi › Aksesuar kataloğundaki toplu kayıt. Kutu kaldırılırsa eskisi gibi hepsi yayına alınır. Veritabanı değişmedi.
+
 ## 14.12.2026 — Kaplama: çok seçenekli ve stoksuz varyant, telefon modelleri (218)
 
 - **Ne:**
