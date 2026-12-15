@@ -2,6 +2,17 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 16.12.2026 — Takas Desteği Kampanyası: otomatik kupon, e-posta, mağazada ve sitede kullanım (222)
+
+- **Ne:**
+  - Kampanyalar'a **Takas Desteği Kampanyası** eklendi: indirim tutarı (başlangıç 1.000 ₺), isteğe bağlı geçerlilik süresi (boş = süresiz), aç/kapa; kupon listesi (kullanılabilir, sitede ayrıldı, kullanıldı, süresi doldu, iptal), elle kupon ve iptal (yalnız sahip).
+  - Cihazını Sat talebi **"Cihaz alındı"** olarak kapatılınca müşteriye kendiliğinden kupon (TAKAS-XXXXXX) üretilir; talepte e-posta varsa **"Takas Desteği kuponu"** e-postası gider (E-posta Bildirimleri'nden kapatılabilir).
+  - **Satış ekranı:** "Takas" düğmesiyle kod girilir, indirim seçilen telefonun satırına yazılır; kupon satışla birlikte "kullanıldı" olur. Satış iptal edilirse kupon geri açılır. İndirim yetkisi olmayan personel kuponla birlikte başka elle indirim giremez.
+  - **Site:** ödeme sayfasındaki indirim kodu alanı Takas Desteği kuponunu da tanır; indirim yalnız telefon tutarına uygulanır. Kupon siparişe ayrılır; sipariş iptal olursa ya da ödeme süresi dolarsa geri açılır, satışa çevrilince kullanıldı olur. Sitedeki Takas Desteği kutusu tutarı kampanyadan okur.
+  - "eposta" Edge Function kodu depoya alındı (canlıdaki 2026.12.11 sürümü, ayrı kayıtta olduğu gibi), üzerine `takas_kupon` şablonu eklendi (sürüm 2026.12.16).
+- **Neden:** Sahip kararı: Cihazını Sat ile telefonunu satan müşteriye yeni telefonunda kullanacağı indirim kuponu.
+- **Neyi etkiler:** Yeni tablo `trade_coupons` ve yeni fonksiyonlar. Kampanya türü ve e-posta türü kısıtları yeni türle genişletildi. Sitenin kendi sipariş fonksiyonları (`web_order_create`, `_web_order_to_sale`) takas kuponu satırlarıyla güncellendi; indirim kodu akışı aynen sürer. Mevcut satış fonksiyonları değişmedi (kupon satışı saran yeni `takas_sale` fonksiyonuyla yapılır). Testler: 1 yeni test dosyası (42 test); toplam 357, hepsi geçti.
+
 ## 16.12.2026 — Mağaza primi site satışlarını saymaz; analizlerde Web Sitesi satırı gizlendi (221)
 
 - **Ne:**

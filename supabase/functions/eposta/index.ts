@@ -1,5 +1,5 @@
 // CepOS e-posta Edge Function (093, 094: memnuniyet anketi + Google yorum isteği; 158: servis teklifi, hazır servis hatırlatması, iade makbuzu,
-// hediye çeki, sahibe özet, geri dönen e-posta / şikâyet takibi): müşteriye otomatik e-postalar (Resend ile gönderim) + önizleme + deneme + bildirimden çıkma.
+// hediye çeki, sahibe özet, geri dönen e-posta / şikâyet takibi; 222: Takas Desteği kuponu): müşteriye otomatik e-postalar (Resend ile gönderim) + önizleme + deneme + bildirimden çıkma.
 // Supabase > Edge Functions > adı tam olarak "eposta". "Verify JWT" KAPALI olmalı: zamanlanmış iş ve e-postadaki
 // "bildirimlerden çık" bağlantısı giriş yapmadan çağırır; CepOS işlemleri bu kodun içinde oturum anahtarıyla doğrulanır.
 //
@@ -20,7 +20,7 @@ const fail = (error: string, status = 400) => out({ error }, status);
 
 // ---- sürüm (CepOS › Yönetim › Sistem durumu). Kod her değiştiğinde SURUM da değişir. Eksik gizli anahtarların yalnız ADI,
 // yalnız oturum açmış kullanıcıya gösterilir; değerler hiçbir zaman dönmez.
-const SURUM = '2026.12.11';
+const SURUM = '2026.12.16';
 const GEREKLI: string[] = ['RESEND_API_KEY', 'EMAIL_FROM'];
 async function surum(req: Request) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -29,7 +29,7 @@ async function surum(req: Request) {
   return { fn: 'eposta', surum: SURUM, ...(eksik ? { eksik } : {}) };
 }
 const RESEND_URL = 'https://api.resend.com/emails';
-export const KINDS = ['hosgeldin', 'fis', 'puan_hazir', 'puan_sure', 'odul', 'dogumgunu', 'servis_kabul', 'servis_hazir', 'garanti_bitis', 'rezervasyon', 'anket', 'yorum_istegi', 'cihaz_bulundu', 'yenileme', 'geri_kazan', 'fiyat_alarmi', 'fiyat_dustu', 'teklif_hatirlat', 'degerleme', 'servis_teklif', 'servis_hatirlat', 'iade', 'hediye_ceki', 'sahip_ozet'];
+export const KINDS = ['hosgeldin', 'fis', 'puan_hazir', 'puan_sure', 'odul', 'dogumgunu', 'servis_kabul', 'servis_hazir', 'garanti_bitis', 'rezervasyon', 'anket', 'yorum_istegi', 'cihaz_bulundu', 'yenileme', 'geri_kazan', 'fiyat_alarmi', 'fiyat_dustu', 'teklif_hatirlat', 'degerleme', 'servis_teklif', 'servis_hatirlat', 'iade', 'hediye_ceki', 'sahip_ozet', 'takas_kupon'];
 
 // ===================================================================== biçim yardımcıları
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
@@ -398,6 +398,21 @@ export function build(kind: string, d: any, R: Rules, S: Shop): Mail {
             ...L.map((l) => [`${l.name}${n(l.qty) > 1 ? ' × ' + num(l.qty) : ''}${l.detail ? ' · ' + l.detail : ''}`, money(l.amount) + (l.reason && RET_R[l.reason] ? ` (${RET_R[l.reason]})` : '')] as [string, unknown])]),
           note('Kartınıza yapılan iadelerin hesabınıza yansıması bankanıza göre birkaç iş günü sürebilir. Sorunuz olursa bu e-postayı yanıtlayabilirsiniz.', '', 'ℹ️')],
         legal: 'Bu e-posta bilgi amaçlıdır; mali belge (fatura / iade faturası) yerine geçmez.' };
+    }
+    case 'takas_kupon': {
+      // 222 · Takas Desteği kuponu: Cihazını Sat ile telefonunu bize satan müşteriye (sahip kararı, 16.12.2026; "sen" diliyle)
+      const amt = money(d.amount || 1000), code = String(d.code || 'TAKAS-ÖRNEK'), site = String(d.site_url || 'https://ankailetisimtr.com');
+      return { eyebrow: 'TAKAS DESTEĞİ', icon: '🎉', title: `Tebrikler${hi(d)}! ${amt} indirim kuponu kazandın`,
+        subject: `Tebrikler! ${amt} Takas Desteği kuponun hazır 🎉`, pre: `Kupon kodun ${code}. Yeni telefonunda mağazada ya da sitede kullan.`,
+        intro: intro(R, kind, d, `Tebrikler {ad}, takas desteği kampanyamız dahilinde ${amt} indirim kuponu kazandın! Telefonunu bize sattığın için teşekkür ederiz. Bizden alacağın yeni telefonda bu kuponu kullanabilirsin.`),
+        blocks: [stat('Takas Desteği kupon kodun', code, `${amt} indirim${d.expires_on ? ' · son gün ' + fdate(d.expires_on) : ''}`),
+          h2('Nasıl kullanırım?'),
+          steps([['Mağazada', 'Telefonunu seçtikten sonra kasada kupon kodunu söylemen yeterli.'],
+            ['ankailetisimtr.com\'da', 'Telefonunu sepete ekle, ödeme adımındaki "İndirim kodu" alanına kupon kodunu yaz.']]),
+          button('Telefonlara göz at', site),
+          note(`Kupon <b>yalnız telefon alışverişinde</b> ve <b>tek sefer</b> kullanılır; sitede başka bir indirim koduyla birleşmez.${d.expires_on ? ' Son kullanma tarihi: <b>' + esc(fdate(d.expires_on)) + '</b>.' : ''}`,
+            'Kupon yalnız telefon alışverişinde ve tek sefer kullanılır.', '🎁')],
+        why: 'Bu e-postayı Cihazını Sat ile telefonunu mağazamıza sattığın için aldın.' };
     }
     case 'hediye_ceki': {
       return { eyebrow: 'HEDİYE ÇEKİ', icon: '🎁', title: d.gift ? 'Size bir hediye çeki tanımlandı' : 'Hediye çekinize bakiye yüklendi',
