@@ -2,6 +2,14 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 16.12.2026 — Mağaza primi site satışlarını saymaz; analizlerde Web Sitesi satırı gizlendi (221)
+
+- **Ne:**
+  - Prim hesabında "mağazanın aksesuar cirosu" (aylık mağaza aksesuar ciro hedefi primi, mağaza günlük/aylık aksesuar hedefi primleri, kapsamı "mağazanın tüm satışları" olan aksesuar ciro payı) artık web sitesi satışlarını saymaz (sahip kararı, 16.12.2026). Primler ekranında "web sitesi hariç" yazar. Personelin kendi cirosu değişmez.
+  - Satış analizlerindeki personele göre tablolarda Web Sitesi satırı gösterilmez (sahip kararı): özel indirim, iade (satan personele göre), cihaz yanı aksesuar, teklif raporu, kampanya/paket/hediye çeki özetlerindeki personel listeleri, Kayıp Önleme personel karşılaştırması. Toplam kutuları değişmez.
+- **Neden:** Mağaza hedefi (220) gibi mağaza primi de yalnız mağaza satışına bakmalı; Web Sitesi bir çalışan değil.
+- **Neyi etkiler:** Yalnız `_prim_acc_ciro` fonksiyonunun mağaza (kişi verilmeyen) hâli. Kapatılmış prim ayları değişmez; açık ay yeniden hesaplanır. Testler: 1 yeni test dosyası (4 test); toplam 315, hepsi geçti.
+
 ## 16.12.2026 — Web Sitesi hesabı personel raporlarından ayrıldı, Web Sitesi › Rapor (220)
 
 - **Ne:**
