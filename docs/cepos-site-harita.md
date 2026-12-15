@@ -85,6 +85,7 @@ CepOS 1 Ocak 2027'de canlıya geçiyor. Mevcut tabloların, fonksiyonların ve E
 | `supabase/migrations/216_site_cihazini_sat.sql` | Sitede Cihazını Sat: değerleme talebine teslim yolu, ödeme tercihi, takas bonusu; site bilgi ve talep işlemleri |
 | `supabase/tests/site_cihazini_sat.test.sql` | 17 test: ayarların okunması, mağaza ve kargo talebi, takas bonusu, aynı cihazda talebin güncellenmesi, hatalar, yetki |
 | `supabase/migrations/218_site_kaplama_secenek_model.sql` | Çok seçenekli varyant (seçenek adları), stoksuz ana ürün, telefon modeli listesi; katalog ve puan önizlemesi stoksuz varyantları da kapsar |
+| `supabase/migrations/219_site_ic_fonksiyon_yetki.sql` | Aksesuar uyumluluk yardımcısı yalnız site fonksiyonlarının içinden çalışır |
 | `supabase/tests/site_kaplama_secenek_model.test.sql` | 21 test: seçenek adı kuralları, stoksuz varyantın katalogda ve siparişte davranışı, varyantsız hizmetin katalogda görünmemesi, telefon listesi yetkisi |
 
 ### Köprü nasıl çalışır (E7)

@@ -2,6 +2,15 @@
 
 Her değişiklikte: tarih, ne eklendi, neden, neyi etkiler. Sade Türkçe.
 
+## 16.12.2026 — Sistem durumu uyarıları düzeltildi (219)
+
+- **Ne:**
+  - Web sitesinin aksesuar uyumluluk yardımcısı (`_site_acc_fits`) personel hesaplarına kapatıldı (219). Bunu kullanan katalog ve paket listeleri eskisi gibi çalışır.
+  - Yönetim › Sistem durumu artık web sitesi SQL dosyalarını (201–219) tanıyor: "Uygulamadan yeni SQL dosyası kurulu" uyarısı yerine "Web sitesi SQL dosyaları: kurulu / toplam" satırı çıkar; eksik varsa sarı uyarı verir.
+  - `sadakat` Edge Function için beklenen sürüm 2026.12.12'ye güncellendi (site işlemleri eklenmiş sürüm; 12.12.2026'da yayınlandı).
+- **Neden:** Son site güncellemelerinden sonra Sistem durumu 1 sorun, 2 uyarı gösteriyordu; üçü de denetim ekranının yeni site eklemelerini tanımamasından ya da 203'teki bir yetki ayarından kaynaklanıyordu.
+- **Neyi etkiler:** Yalnız Sistem durumu ekranı ve bir iç fonksiyonun yetkisi. Mağaza akışları değişmez. Testler: 1 yeni test dosyası (4 test); katalog testi yerel veritabanındaki eski kayıtlardan etkilenmeyecek şekilde düzeltildi. Toplam 283, hepsi geçti.
+
 ## 15.12.2026 — Ana sayfa slaytı: görsel slayt ve 3D telefon seçimi
 
 - **Ne:** Web Sitesi › Ana sayfa slaytında "Bağlantı" listesine üçüncü seçenek eklendi: "Bir sayfa (görsel slayt)". Bu seçenekte bir cihaz değil, sitedeki bir sayfa seçilir (Yenilenmiş, Sıfır, 2. El Telefonlar, Aksesuarlar, Kaplamalar). Her slayta ayrıca "Vitrindeki 3D telefon" seçimi eklendi (Otomatik ya da hazır 3D modellerden biri). Slayt listesinde görsel slaytın sayfası ve seçilen 3D telefon yazar.
